@@ -1,2 +1,0 @@
-# GPSol
-Competition's prototype
