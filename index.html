@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Green Hub — Cổng Sản Phẩm Xanh &amp; So Sánh Giá (Demo)</title>
+  <link rel="stylesheet" href="CSS/general-style.css"> 
+</head>
+
+<body>
+  <header>
+    <div class="container header-inner">
+      <a href="#top" class="brand">
+        <div class="brand-logo" aria-hidden="true">G</div>
+        <div>
+          <div class="brand-title">Green Hub</div>
+          <div class="brand-sub">Cổng lọc sản phẩm xanh · Demo Vòng Sơ Khảo</div>
+        </div>
+      </a>
+      <div class="header-actions">
+        <button type="button" id="btn-notify" class="btn btn-soft">🔔 Thử nhắc nhở xanh</button>
+        <button type="button" id="btn-view-json" class="btn btn-outline">{ } Xem JSON mẫu</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+    <!-- 1. Tìm kiếm & Lọc tiêu chí xanh -->
+    <section class="hero" aria-label="Tìm kiếm và lọc sản phẩm xanh">
+      <div class="search-box">
+        <div class="search-row">
+          <input
+            type="text"
+            id="search-input"
+            class="search-input"
+            placeholder="Tìm sản phẩm xanh (ví dụ: túi rác, bình nước, bàn chải tre...)"
+          />
+          <button type="button" id="btn-clear-search" class="btn btn-outline">Xóa lọc</button>
+        </div>
+        <div class="filter-pills" id="filter-pills">
+          <span class="filter-label">Tiêu chí xanh:</span>
+          <button type="button" class="pill active" data-filter="all">Tất cả</button>
+          <button type="button" class="pill" data-filter="plastic-free">Không nhựa</button>
+          <button type="button" class="pill" data-filter="biodegradable">Tự hủy sinh học</button>
+          <button type="button" class="pill" data-filter="fair-price">Giá tương đương đồ thường</button>
+        </div>
+      </div>
+
+      <!-- 2. Green Tracker cá nhân (lưu trong localStorage) -->
+      <div class="tracker-card">
+        <div class="tracker-stats">
+          <div>
+            <div class="tracker-main">Green Tracker cá nhân (lưu tự động)</div>
+            <div>
+              <span class="tracker-value" id="tracker-grams">0g</span>
+              <span>nhựa đã giảm · <strong id="tracker-count">0</strong> lần chọn đồ xanh</span>
+            </div>
+          </div>
+          <div class="progress-wrap">
+            <div class="progress-label">
+              <span>Mục tiêu tuần</span>
+              <span id="tracker-percent">0% (0 / 500g)</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="tracker-bar"></div>
+            </div>
+          </div>
+        </div>
+        <div class="tracker-actions">
+          <button type="button" id="btn-reset-tracker" class="btn btn-ghost-light">Đặt lại 0g</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Chọn gian hàng riêng theo từng siêu thị / sàn TMĐT -->
+    <section aria-label="Chọn gian hàng đối tác">
+      <div class="section-head">
+        <h2 class="section-title">Gian hàng đối tác (Dữ liệu giả lập)</h2>
+        <span class="section-note">Mỗi siêu thị/sàn có gian hàng riêng để không bị lẫn sản phẩm</span>
+      </div>
+      <div class="store-tabs" id="store-tabs"></div>
+    </section>
+
+    <!-- 4. Lưới sản phẩm gắn Thẻ căn cước xanh -->
+    <section aria-label="Danh sách sản phẩm xanh">
+      <div class="section-head">
+        <h2 class="section-title" id="catalog-heading">Tất cả sản phẩm đã kiểm định</h2>
+        <span class="section-note" id="result-count">0 sản phẩm</span>
+      </div>
+      <div class="product-grid" id="product-grid"></div>
+    </section>
+  </main>
+
+  <!-- 5. Modal So sánh chéo & Chuyển hướng mua hàng -->
+  <div class="modal-backdrop" id="compare-modal" role="dialog" aria-modal="true" aria-labelledby="modal-product-title">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <h3 id="modal-product-title" style="font-size: 18px; font-weight: 700;">Chi tiết sản phẩm</h3>
+          <p id="modal-product-sub" style="font-size: 13px; color: var(--muted); margin-top: 2px;"></p>
+        </div>
+        <button type="button" class="modal-close" id="btn-close-compare" aria-label="Đóng">×</button>
+      </div>
+      <div id="modal-green-id" class="green-id-box"></div>
+      <h4 style="font-size: 14px; font-weight: 700; margin-top: 14px;">So sánh giá giữa các gian hàng</h4>
+      <div class="offer-list" id="modal-offer-list"></div>
+      <div class="qr-box" id="modal-qr-box">
+        <svg width="72" height="72" viewBox="0 0 36 36" aria-hidden="true" style="background:#fff; padding:4px; border-radius:8px; border:1px solid #dce5df;">
+          <rect x="2" y="2" width="10" height="10" fill="#18241d"/>
+          <rect x="4" y="4" width="6" height="6" fill="#fff"/>
+          <rect x="6" y="6" width="2" height="2" fill="#18241d"/>
+          <rect x="24" y="2" width="10" height="10" fill="#18241d"/>
+          <rect x="26" y="4" width="6" height="6" fill="#fff"/>
+          <rect x="28" y="6" width="2" height="2" fill="#18241d"/>
+          <rect x="2" y="24" width="10" height="10" fill="#18241d"/>
+          <rect x="4" y="26" width="6" height="6" fill="#fff"/>
+          <rect x="6" y="28" width="2" height="2" fill="#18241d"/>
+          <rect x="15" y="4" width="6" height="3" fill="#1b7f4b"/>
+          <rect x="14" y="14" width="8" height="8" fill="#1b7f4b"/>
+          <rect x="25" y="16" width="8" height="4" fill="#18241d"/>
+          <rect x="15" y="26" width="10" height="6" fill="#18241d"/>
+        </svg>
+        <div>
+          <div style="font-weight: 700; font-size: 14px;" id="qr-title">Mã QR ưu đãi tại quầy</div>
+          <div style="font-size: 12.5px; color: var(--muted);" id="qr-desc">Quét tại quầy thu ngân siêu thị để nhận ưu đãi sản phẩm xanh.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Xem dữ liệu JSON mẫu -->
+  <div class="modal-backdrop" id="json-modal" role="dialog" aria-modal="true" aria-labelledby="json-modal-title">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <h3 id="json-modal-title" style="font-size: 17px; font-weight: 700;">Cấu trúc dữ liệu JSON mẫu (Mock Data)</h3>
+          <p style="font-size: 12.5px; color: var(--muted);">Bạn có thể tách phần này ra file <code>data.json</code> khi code trên máy.</p>
+        </div>
+        <button type="button" class="modal-close" id="btn-close-json" aria-label="Đóng">×</button>
+      </div>
+      <pre class="json-preview" id="json-preview"></pre>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+
+  <script src="JS/general-JS.js"></script>
+</body>
+</html>

@@ -1,0 +1,424 @@
+// =========================================================
+// 1. DỮ LIỆU JSON MẪU (ĐỐI TÁC GIẢ LẬP + THẺ CĂN CƯỚC XANH)
+// =========================================================
+const SAMPLE_DATA = {
+  stores: [
+    { id: "all", name: "Tất cả gian hàng", meta: "Xem tổng hợp toàn hệ thống" },
+    { id: "mart_xanh", name: "Siêu thị Xanh Demo", meta: "Gian hàng siêu thị · Có mã QR quầy" },
+    { id: "san_eco", name: "Sàn Eco Demo", meta: "Gian hàng TMĐT · Chuyển link mua" }
+  ],
+  products: [
+    {
+      id: "p1",
+      name: "Túi rác tự hủy sinh học (30 túi)",
+      icon: "🌿",
+      storeId: "mart_xanh",
+      storeName: "Siêu thị Xanh Demo",
+      filters: ["biodegradable", "fair-price"],
+      badges: ["Tự hủy sinh học", "Giá tương đương"],
+      ecoReason: "Làm từ tinh bột ngô PLA, phân hủy hoàn toàn sau 6–12 tháng thay vì nhựa PE.",
+      plasticSavedGrams: 120,
+      price: 39000,
+      conventionalPrice: 35000,
+      offers: [
+        { storeId: "mart_xanh", storeName: "Siêu thị Xanh Demo", type: "supermarket", price: 39000, note: "Kệ B2 - Tầng 1" },
+        { storeId: "san_eco", storeName: "Sàn Eco Demo", type: "ecommerce", price: 42000, note: "Giao nhanh 2h" }
+      ]
+    },
+    {
+      id: "p2",
+      name: "Bàn chải đánh răng thân tre",
+      icon: "🎋",
+      storeId: "san_eco",
+      storeName: "Sàn Eco Demo",
+      filters: ["plastic-free", "biodegradable", "fair-price"],
+      badges: ["Không nhựa", "Giá tương đương"],
+      ecoReason: "Cán tre tự nhiên xử lý nhiệt, thay thế hoàn toàn cán nhựa PP khó tái chế.",
+      plasticSavedGrams: 45,
+      price: 25000,
+      conventionalPrice: 24000,
+      offers: [
+        { storeId: "san_eco", storeName: "Sàn Eco Demo", type: "ecommerce", price: 25000, note: "Freeship đơn từ 99k" },
+        { storeId: "mart_xanh", storeName: "Siêu thị Xanh Demo", type: "supermarket", price: 28000, note: "Kệ Chăm sóc cá nhân" }
+      ]
+    },
+    {
+      id: "p3",
+      name: "Nước rửa chén sinh học bồ hòn 500ml",
+      icon: "🫧",
+      storeId: "mart_xanh",
+      storeName: "Siêu thị Xanh Demo",
+      filters: ["biodegradable"],
+      badges: ["Gốc thực vật", "An toàn nguồn nước"],
+      ecoReason: "Chiết xuất saponin từ quả bồ hòn, không chất tẩy SLS/SLES gây hại thủy sinh.",
+      plasticSavedGrams: 95,
+      price: 68000,
+      conventionalPrice: 52000,
+      offers: [
+        { storeId: "mart_xanh", storeName: "Siêu thị Xanh Demo", type: "supermarket", price: 68000, note: "Có trạm refill giảm 10%" },
+        { storeId: "san_eco", storeName: "Sàn Eco Demo", type: "ecommerce", price: 72000, note: "Gian hàng chính hãng" }
+      ]
+    },
+    {
+      id: "p4",
+      name: "Bộ 4 ống hút inox kèm cọ rửa",
+      icon: "🥤",
+      storeId: "san_eco",
+      storeName: "Sàn Eco Demo",
+      filters: ["plastic-free", "fair-price"],
+      badges: ["Không nhựa", "Dùng 5+ năm"],
+      ecoReason: "Inox 304 an toàn thực phẩm, thay thế hàng trăm ống hút nhựa dùng một lần.",
+      plasticSavedGrams: 150,
+      price: 49000,
+      conventionalPrice: 45000,
+      offers: [
+        { storeId: "san_eco", storeName: "Sàn Eco Demo", type: "ecommerce", price: 49000, note: "Tặng túi vải đựng" },
+        { storeId: "mart_xanh", storeName: "Siêu thị Xanh Demo", type: "supermarket", price: 55000, note: "Kệ Gia dụng xanh" }
+      ]
+    },
+    {
+      id: "p5",
+      name: "Hộp cơm bã mía 1 ngăn (20 hộp)",
+      icon: "🥡",
+      storeId: "mart_xanh",
+      storeName: "Siêu thị Xanh Demo",
+      filters: ["plastic-free", "biodegradable"],
+      badges: ["Không nhựa", "Tự hủy sinh học"],
+      ecoReason: "Ép từ sợi bã mía tự nhiên, chịu nhiệt tới 100°C và không sinh độc tố như hộp xốp.",
+      plasticSavedGrams: 200,
+      price: 54000,
+      conventionalPrice: 36000,
+      offers: [
+        { storeId: "mart_xanh", storeName: "Siêu thị Xanh Demo", type: "supermarket", price: 54000, note: "Kệ C1 - Đồ dùng 1 lần" },
+        { storeId: "san_eco", storeName: "Sàn Eco Demo", type: "ecommerce", price: 58000, note: "Giao trong ngày" }
+      ]
+    },
+    {
+      id: "p6",
+      name: "Túi vải canvas đi chợ gấp gọn",
+      icon: "🛍️",
+      storeId: "san_eco",
+      storeName: "Sàn Eco Demo",
+      filters: ["plastic-free", "fair-price"],
+      badges: ["Không nhựa", "Giá tương đương"],
+      ecoReason: "Vải cotton thô chịu tải 10kg, giúp từ chối trung bình 3–5 túi nilon mỗi lần đi chợ.",
+      plasticSavedGrams: 80,
+      price: 35000,
+      conventionalPrice: 35000,
+      offers: [
+        { storeId: "san_eco", storeName: "Sàn Eco Demo", type: "ecommerce", price: 35000, note: "Nhiều màu lựa chọn" },
+        { storeId: "mart_xanh", storeName: "Siêu thị Xanh Demo", type: "supermarket", price: 39000, note: "Ngay quầy thu ngân" }
+      ]
+    }
+  ]
+};
+
+// =========================================================
+// 2. QUẢN LÝ TRẠNG THÁI & LOCALSTORAGE (GREEN TRACKER)
+// =========================================================
+const STORAGE_KEY = "greenhub_tracker_v1";
+const WEEKLY_GOAL_GRAMS = 500;
+
+const state = {
+  selectedStore: "all",
+  selectedFilter: "all",
+  searchQuery: "",
+  tracker: loadTracker()
+};
+
+function loadTracker() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      return {
+        grams: Number(parsed.grams) || 0,
+        count: Number(parsed.count) || 0
+      };
+    }
+  } catch (e) {
+    // An toàn nếu trình duyệt chặn localStorage
+  }
+  return { grams: 0, count: 0 };
+}
+
+function saveTracker() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state.tracker));
+  } catch (e) {
+    // Bỏ qua nếu không ghi được
+  }
+}
+
+function formatVND(num) {
+  return num.toLocaleString("vi-VN") + " đ";
+}
+
+function showToast(title, message) {
+  const stack = document.getElementById("toast-stack");
+  const toast = document.createElement("div");
+  toast.className = "toast";
+  toast.innerHTML = `<div class="toast-title">${title}</div><div>${message}</div>`;
+  stack.appendChild(toast);
+  setTimeout(() => {
+    toast.remove();
+  }, 3600);
+}
+
+// =========================================================
+// 3. RENDER GIAO DIỆN
+// =========================================================
+function renderTracker() {
+  const { grams, count } = state.tracker;
+  const pct = Math.min(100, Math.round((grams / WEEKLY_GOAL_GRAMS) * 100));
+  document.getElementById("tracker-grams").textContent = `${grams}g`;
+  document.getElementById("tracker-count").textContent = count;
+  document.getElementById("tracker-percent").textContent = `${pct}% (${grams} / ${WEEKLY_GOAL_GRAMS}g)`;
+  document.getElementById("tracker-bar").style.width = `${pct}%`;
+}
+
+function renderStoreTabs() {
+  const container = document.getElementById("store-tabs");
+  container.innerHTML = "";
+  SAMPLE_DATA.stores.forEach((store) => {
+    const count = store.id === "all"
+      ? SAMPLE_DATA.products.length
+      : SAMPLE_DATA.products.filter((p) => p.storeId === store.id).length;
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `store-tab ${state.selectedStore === store.id ? "active" : ""}`;
+    btn.innerHTML = `
+      <div>
+        <div class="store-tab-name">${store.name}</div>
+        <div class="store-tab-meta">${store.meta}</div>
+      </div>
+      <span class="store-count">${count} món</span>
+    `;
+    btn.addEventListener("click", () => {
+      state.selectedStore = store.id;
+      renderStoreTabs();
+      renderProducts();
+    });
+    container.appendChild(btn);
+  });
+}
+
+function getFilteredProducts() {
+  const q = state.searchQuery.trim().toLowerCase();
+  return SAMPLE_DATA.products.filter((p) => {
+    const matchStore = state.selectedStore === "all" || p.storeId === state.selectedStore;
+    const matchFilter = state.selectedFilter === "all" || p.filters.includes(state.selectedFilter);
+    const matchQuery = !q ||
+      p.name.toLowerCase().includes(q) ||
+      p.ecoReason.toLowerCase().includes(q) ||
+      p.badges.some((b) => b.toLowerCase().includes(q));
+    return matchStore && matchFilter && matchQuery;
+  });
+}
+
+function renderProducts() {
+  const grid = document.getElementById("product-grid");
+  const items = getFilteredProducts();
+  const activeStore = SAMPLE_DATA.stores.find((s) => s.id === state.selectedStore);
+
+  document.getElementById("catalog-heading").textContent =
+    state.selectedStore === "all" ? "Tất cả sản phẩm đã kiểm định" : `Gian hàng: ${activeStore.name}`;
+  document.getElementById("result-count").textContent = `${items.length} sản phẩm`;
+
+  grid.innerHTML = "";
+  if (items.length === 0) {
+    grid.innerHTML = `
+      <div class="empty-state">
+        Không tìm thấy sản phẩm phù hợp với bộ lọc hiện tại. Hãy thử xóa từ khóa hoặc chọn "Tất cả gian hàng".
+      </div>
+    `;
+    return;
+  }
+
+  items.forEach((p) => {
+    const diff = p.price - p.conventionalPrice;
+    const compareText = diff <= 0
+      ? "Bằng giá đồ thường"
+      : `+${formatVND(diff)} so với đồ thường`;
+
+    const card = document.createElement("article");
+    card.className = "product-card";
+    card.innerHTML = `
+      <div class="card-top">
+        <div class="product-icon" aria-hidden="true">${p.icon}</div>
+        <span class="store-chip">${p.storeName}</span>
+      </div>
+      <h3 class="product-name">${p.name}</h3>
+      <div class="green-id-box">
+        <div class="green-id-title">Thẻ căn cước xanh · Giảm ${p.plasticSavedGrams}g nhựa</div>
+        <div class="badge-row">
+          ${p.badges.map((b) => `<span class="eco-badge">${b}</span>`).join("")}
+        </div>
+        <p class="eco-reason">${p.ecoReason}</p>
+      </div>
+      <div class="price-row">
+        <span class="price-main">${formatVND(p.price)}</span>
+        <span class="price-compare">${compareText}</span>
+      </div>
+      <div class="card-actions">
+        <button type="button" class="btn btn-outline btn-compare">So sánh giá</button>
+        <button type="button" class="btn btn-primary btn-track">Chọn (+${p.plasticSavedGrams}g)</button>
+      </div>
+    `;
+
+    card.querySelector(".btn-compare").addEventListener("click", () => openCompareModal(p));
+    card.querySelector(".btn-track").addEventListener("click", () => recordGreenChoice(p));
+    grid.appendChild(card);
+  });
+}
+
+function recordGreenChoice(product) {
+  state.tracker.grams += product.plasticSavedGrams;
+  state.tracker.count += 1;
+  saveTracker();
+  renderTracker();
+  showToast(
+    "Đã ghi nhận Green Tracker!",
+    `+${product.plasticSavedGrams}g nhựa được giảm từ "${product.name}".`
+  );
+}
+
+// =========================================================
+// 4. MODAL SO SÁNH CHÉO & MÃ QR / LINK CHUYỂN HƯỚNG
+// =========================================================
+function openCompareModal(product) {
+  document.getElementById("modal-product-title").textContent = `${product.icon} ${product.name}`;
+  document.getElementById("modal-product-sub").textContent =
+    `Giá đồ thường tham chiếu: ${formatVND(product.conventionalPrice)}`;
+  document.getElementById("modal-green-id").innerHTML = `
+    <div class="green-id-title">Chứng nhận &amp; Tác động: Giảm ${product.plasticSavedGrams}g nhựa</div>
+    <p class="eco-reason">${product.ecoReason}</p>
+  `;
+
+  const qrBox = document.getElementById("modal-qr-box");
+  qrBox.classList.remove("visible");
+
+  const minPrice = Math.min(...product.offers.map((o) => o.price));
+  const offerList = document.getElementById("modal-offer-list");
+  offerList.innerHTML = "";
+
+  product.offers.forEach((offer) => {
+    const isBest = offer.price === minPrice;
+    const row = document.createElement("div");
+    row.className = `offer-item ${isBest ? "offer-best" : ""}`;
+    const actionText = offer.type === "supermarket" ? "Hiện mã QR quầy" : "Đến nơi bán";
+
+    row.innerHTML = `
+      <div>
+        <div style="font-weight:700; font-size:14.5px;">
+          ${offer.storeName} ${isBest ? '<span class="eco-badge">Giá tốt nhất</span>' : ""}
+        </div>
+        <div style="font-size:12.5px; color:var(--muted);">${offer.note}</div>
+      </div>
+      <div style="display:flex; align-items:center; gap:10px;">
+        <strong style="color:var(--primary-dark);">${formatVND(offer.price)}</strong>
+        <button type="button" class="btn btn-primary btn-offer-action">${actionText}</button>
+      </div>
+    `;
+
+    row.querySelector(".btn-offer-action").addEventListener("click", () => {
+      recordGreenChoice(product);
+      if (offer.type === "supermarket") {
+        document.getElementById("qr-title").textContent = `Mã QR tại ${offer.storeName}`;
+        document.getElementById("qr-desc").textContent =
+          `Vị trí: ${offer.note}. Đưa mã này tại quầy để tích điểm Green Hub.`;
+        qrBox.classList.add("visible");
+      } else {
+        showToast(
+          "Chuyển hướng sang sàn TMĐT (Demo)",
+          `Đang mở trang "${product.name}" tại ${offer.storeName} với giá ${formatVND(offer.price)}.`
+        );
+      }
+    });
+
+    offerList.appendChild(row);
+  });
+
+  document.getElementById("compare-modal").classList.add("open");
+}
+
+// =========================================================
+// 5. GẮN SỰ KIỆN ĐIỀU KHIỂN
+// =========================================================
+document.getElementById("search-input").addEventListener("input", (e) => {
+  state.searchQuery = e.target.value;
+  renderProducts();
+});
+
+document.getElementById("btn-clear-search").addEventListener("click", () => {
+  state.searchQuery = "";
+  state.selectedFilter = "all";
+  state.selectedStore = "all";
+  document.getElementById("search-input").value = "";
+  document.querySelectorAll("#filter-pills .pill").forEach((el) => {
+    el.classList.toggle("active", el.dataset.filter === "all");
+  });
+  renderStoreTabs();
+  renderProducts();
+});
+
+document.querySelectorAll("#filter-pills .pill").forEach((pill) => {
+  pill.addEventListener("click", () => {
+    state.selectedFilter = pill.dataset.filter;
+    document.querySelectorAll("#filter-pills .pill").forEach((el) => el.classList.remove("active"));
+    pill.classList.add("active");
+    renderProducts();
+  });
+});
+
+document.getElementById("btn-reset-tracker").addEventListener("click", () => {
+  state.tracker = { grams: 0, count: 0 };
+  saveTracker();
+  renderTracker();
+  showToast("Đã đặt lại Green Tracker", "Bộ đếm tác động xanh đã về 0g để bạn test lại.");
+});
+
+document.getElementById("btn-notify").addEventListener("click", () => {
+  showToast(
+    "Nhắc nhở sống xanh từ Green Hub",
+    "Hôm nay đi siêu thị? Đừng quên chọn Túi rác tự hủy hoặc mang túi vải để giảm thêm 80g nhựa nhé!"
+  );
+  if ("Notification" in window && Notification.permission === "granted") {
+    new Notification("Green Hub", {
+      body: "Gợi ý hôm nay: Túi rác tự hủy sinh học đang có giá tốt tại Siêu thị Xanh Demo!"
+    });
+  } else if ("Notification" in window && Notification.permission !== "denied") {
+    Notification.requestPermission().catch(() => {});
+  }
+});
+
+document.getElementById("btn-close-compare").addEventListener("click", () => {
+  document.getElementById("compare-modal").classList.remove("open");
+});
+
+document.getElementById("compare-modal").addEventListener("click", (e) => {
+  if (e.target.id === "compare-modal") {
+    e.currentTarget.classList.remove("open");
+  }
+});
+
+document.getElementById("btn-view-json").addEventListener("click", () => {
+  document.getElementById("json-preview").textContent = JSON.stringify(SAMPLE_DATA, null, 2);
+  document.getElementById("json-modal").classList.add("open");
+});
+
+document.getElementById("btn-close-json").addEventListener("click", () => {
+  document.getElementById("json-modal").classList.remove("open");
+});
+
+document.getElementById("json-modal").addEventListener("click", (e) => {
+  if (e.target.id === "json-modal") {
+    e.currentTarget.classList.remove("open");
+  }
+});
+
+// Khởi tạo giao diện ban đầu
+renderTracker();
+renderStoreTabs();
+renderProducts();
