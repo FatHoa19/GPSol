@@ -510,9 +510,7 @@ function openImpactModal(p) {
     ${renderImpactCarbon(p)}
     <p class="impact-foot">
       Số liệu ước tính phục vụ minh họa. Lượng nhựa một người thải ra mỗi tuần quy đổi từ khoảng 38,7 kg/người/năm
-      (Việt Nam, 2023); trọng lượng túi nilon quy đổi từ số liệu của Ngân hàng Thế giới (41,3 kg nhựa tương đương
-      khoảng 7.600 túi); hệ số khí thải lấy mức giữa trong khoảng 1,5–3,6 kg CO₂e cho mỗi kg nhựa.
-      Phần khí thải ước tính chưa trừ khí thải sản xuất của chính sản phẩm xanh.
+      (Việt Nam, 2023); hệ số khí thải lấy mức giữa trong khoảng 1,5–3,6 kg CO₂e cho mỗi kg nhựa.
     </p>
   `;
   document.getElementById("impact-modal").classList.add("open");
