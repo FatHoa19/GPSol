@@ -1,6 +1,16 @@
 // =========================================================
 // 1. DỮ LIỆU JSON MẪU (ĐỐI TÁC GIẢ LẬP + THẺ CĂN CƯỚC XANH)
 // =========================================================
+// Nhãn hiển thị cho từng filter (dùng để render thẻ xanh và tìm kiếm)
+const FILTER_LABELS = {
+  "biodegradable": "Tự hủy sinh học",
+  "plastic-free": "Không nhựa",
+  "fair-price": "Giá tương đương",
+  "plant-based": "Gốc thực vật",
+  "water-safe": "An toàn nguồn nước",
+  "durable": "Dùng 5+ năm"
+};
+
 const SAMPLE_DATA = {
   stores: [
     { id: "all", name: "Tất cả gian hàng", meta: "Xem tổng hợp toàn hệ thống" },
@@ -15,7 +25,6 @@ const SAMPLE_DATA = {
       storeId: "mart_xanh",
       storeName: "Siêu thị Xanh Demo",
       filters: ["biodegradable", "fair-price"],
-      badges: ["Tự hủy sinh học", "Giá tương đương"],
       ecoReason: "Làm từ tinh bột ngô PLA, phân hủy hoàn toàn sau 6–12 tháng thay vì nhựa PE.",
       plasticSavedGrams: 120,
       price: 39000,
@@ -32,7 +41,6 @@ const SAMPLE_DATA = {
       storeId: "san_eco",
       storeName: "Sàn Eco Demo",
       filters: ["plastic-free", "biodegradable", "fair-price"],
-      badges: ["Không nhựa", "Giá tương đương"],
       ecoReason: "Cán tre tự nhiên xử lý nhiệt, thay thế hoàn toàn cán nhựa PP khó tái chế.",
       plasticSavedGrams: 45,
       price: 25000,
@@ -48,8 +56,7 @@ const SAMPLE_DATA = {
       icon: "🫧",
       storeId: "mart_xanh",
       storeName: "Siêu thị Xanh Demo",
-      filters: ["biodegradable"],
-      badges: ["Gốc thực vật", "An toàn nguồn nước"],
+      filters: ["biodegradable", "plant-based", "water-safe"],
       ecoReason: "Chiết xuất saponin từ quả bồ hòn, không chất tẩy SLS/SLES gây hại thủy sinh.",
       plasticSavedGrams: 95,
       price: 68000,
@@ -65,8 +72,7 @@ const SAMPLE_DATA = {
       icon: "🥤",
       storeId: "san_eco",
       storeName: "Sàn Eco Demo",
-      filters: ["plastic-free", "fair-price"],
-      badges: ["Không nhựa", "Dùng 5+ năm"],
+      filters: ["plastic-free", "fair-price", "durable"],
       ecoReason: "Inox 304 an toàn thực phẩm, thay thế hàng trăm ống hút nhựa dùng một lần.",
       plasticSavedGrams: 150,
       price: 49000,
@@ -83,7 +89,6 @@ const SAMPLE_DATA = {
       storeId: "mart_xanh",
       storeName: "Siêu thị Xanh Demo",
       filters: ["plastic-free", "biodegradable"],
-      badges: ["Không nhựa", "Tự hủy sinh học"],
       ecoReason: "Ép từ sợi bã mía tự nhiên, chịu nhiệt tới 100°C và không sinh độc tố như hộp xốp.",
       plasticSavedGrams: 200,
       price: 54000,
@@ -100,7 +105,6 @@ const SAMPLE_DATA = {
       storeId: "san_eco",
       storeName: "Sàn Eco Demo",
       filters: ["plastic-free", "fair-price"],
-      badges: ["Không nhựa", "Giá tương đương"],
       ecoReason: "Vải cotton thô chịu tải 10kg, giúp từ chối trung bình 3–5 túi nilon mỗi lần đi chợ.",
       plasticSavedGrams: 80,
       price: 35000,
@@ -212,7 +216,7 @@ function getFilteredProducts() {
     const matchQuery = !q ||
       p.name.toLowerCase().includes(q) ||
       p.ecoReason.toLowerCase().includes(q) ||
-      p.badges.some((b) => b.toLowerCase().includes(q));
+      p.filters.some((f) => (FILTER_LABELS[f] || f).toLowerCase().includes(q));
     return matchStore && matchFilter && matchQuery;
   });
 }
@@ -253,7 +257,7 @@ function renderProducts() {
       <div class="green-id-box">
         <div class="green-id-title">Thẻ căn cước xanh · Giảm ${p.plasticSavedGrams}g nhựa</div>
         <div class="badge-row">
-          ${p.badges.map((b) => `<span class="eco-badge">${b}</span>`).join("")}
+          ${p.filters.map((f) => `<span class="eco-badge">${FILTER_LABELS[f] || f}</span>`).join("")}
         </div>
         <p class="eco-reason">${p.ecoReason}</p>
       </div>
