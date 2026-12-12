@@ -14,7 +14,7 @@ const FILTER_LABELS = {
 const SAMPLE_DATA = {
   stores: [
     { id: "all", name: "Tất cả gian hàng", meta: "Xem tổng hợp toàn hệ thống" },
-    { id: "mart_xanh", name: "Siêu thị Xanh Demo", type: "supermarket", meta: "Gian hàng siêu thị · Có mã QR quầy" },
+    { id: "mart_xanh", name: "Siêu thị Xanh Demo", type: "supermarket", meta: "Gian hàng siêu thị · Mua trực tiếp tại quầy" },
     { id: "san_eco", name: "Sàn Eco Demo", type: "ecommerce", meta: "Gian hàng TMĐT · Chuyển link mua" }
   ],
   products: [
@@ -339,6 +339,7 @@ function renderProducts() {
           ${p.filters.map((f) => `<span class="eco-badge">${FILTER_LABELS[f] || f}</span>`).join("")}
         </div>
         <p class="eco-reason">${p.ecoReason}</p>
+        <button type="button" class="btn btn-soft btn-impact">🌍 Lợi ích môi trường</button>
       </div>
       <div class="price-row">
         <span class="price-main">${formatVND(p.price)}</span>
@@ -351,6 +352,7 @@ function renderProducts() {
     `;
 
     card.querySelector(".btn-compare").addEventListener("click", () => openCompareModal(p));
+    card.querySelector(".btn-impact").addEventListener("click", () => openImpactModal(p));
     card.querySelector(".btn-track").addEventListener("click", () => recordGreenChoice(p));
     grid.appendChild(card);
   });
@@ -368,7 +370,7 @@ function recordGreenChoice(product) {
 }
 
 // =========================================================
-// 4. MODAL SO SÁNH CHÉO & MÃ QR / LINK CHUYỂN HƯỚNG
+// 4. MODAL SO SÁNH GIÁ GIỮA CÁC SẢN PHẨM CÙNG LOẠI
 // =========================================================
 function openCompareModal(product) {
   document.getElementById("modal-product-title").textContent = `${product.icon} ${product.name}`;
@@ -378,9 +380,6 @@ function openCompareModal(product) {
     <div class="green-id-title">Chứng nhận &amp; Tác động: Giảm ${product.plasticSavedGrams}g nhựa</div>
     <p class="eco-reason">${product.ecoReason}</p>
   `;
-
-  const qrBox = document.getElementById("modal-qr-box");
-  qrBox.classList.remove("visible");
 
   const items = [product, ...getSimilarProducts(product)].sort((a, b) => a.price - b.price);
   const minPrice = items[0].price;
@@ -392,7 +391,9 @@ function openCompareModal(product) {
     const store = SAMPLE_DATA.stores.find((s) => s.id === item.storeId);
     const row = document.createElement("div");
     row.className = `offer-item ${isBest ? "offer-best" : ""}`;
-    const actionText = store.type === "supermarket" ? "Hiện mã QR quầy" : "Đến nơi bán";
+    const actionButton = store.type === "supermarket"
+      ? ""
+      : '<button type="button" class="btn btn-primary btn-offer-action">Đến nơi bán</button>';
     const viewingText = item.id === product.id ? " (đang xem)" : "";
 
     row.innerHTML = `
@@ -404,29 +405,114 @@ function openCompareModal(product) {
       </div>
       <div style="display:flex; align-items:center; gap:10px;">
         <strong style="color:var(--primary-dark);">${formatVND(item.price)}</strong>
-        <button type="button" class="btn btn-primary btn-offer-action">${actionText}</button>
+        ${actionButton}
       </div>
     `;
 
-    row.querySelector(".btn-offer-action").addEventListener("click", () => {
-      recordGreenChoice(item);
-      if (store.type === "supermarket") {
-        document.getElementById("qr-title").textContent = `Mã QR tại ${item.storeName}`;
-        document.getElementById("qr-desc").textContent =
-          `Vị trí: ${item.note}. Đưa mã này tại quầy để tích điểm Green Hub.`;
-        qrBox.classList.add("visible");
-      } else {
+    const actionBtn = row.querySelector(".btn-offer-action");
+    if (actionBtn) {
+      actionBtn.addEventListener("click", () => {
+        recordGreenChoice(item);
         showToast(
           "Chuyển hướng sang sàn TMĐT (Demo)",
           `Đang mở trang "${item.name}" tại ${item.storeName} với giá ${formatVND(item.price)}.`
         );
-      }
-    });
+      });
+    }
 
     offerList.appendChild(row);
   });
 
   document.getElementById("compare-modal").classList.add("open");
+}
+
+// =========================================================
+// 4b. POPUP "LỢI ÍCH MÔI TRƯỜNG" (đồ họa so sánh tác động)
+// =========================================================
+// Các hằng số dưới đây là số liệu ước tính phục vụ demo, nên kiểm tra lại nguồn trước khi công bố.
+const PLASTIC_WEEKLY_PER_PERSON_G = 744; // ≈ 38,7 kg nhựa/người/năm (Việt Nam, 2023) chia 52 tuần
+const GRAMS_PER_PLASTIC_BAG = 5.4;       // ≈ 41,3 kg nhựa ≈ 7.600 túi nilon (World Bank)
+const CO2E_G_PER_G_PLASTIC = 2;          // nhựa phổ biến ≈ 1,5–3,6 kg CO2e/kg; lấy mức giữa là 2
+
+// Hình tròn có diện tích tỉ lệ với số gram nhựa
+function impactBubble(grams, icon, caption, variant) {
+  const size = Math.min(150, Math.max(40, Math.round(150 * Math.sqrt(grams / PLASTIC_WEEKLY_PER_PERSON_G))));
+  return `
+    <div class="impact-bubble-col">
+      <div class="impact-bubble ${variant}" style="width:${size}px; height:${size}px;">
+        <span style="font-size:${Math.round(size * 0.45)}px;">${icon}</span>
+      </div>
+      <div class="impact-bubble-value">${grams} g</div>
+      <div class="impact-bubble-caption">${caption}</div>
+    </div>
+  `;
+}
+
+function renderImpactPlastic(p) {
+  const pct = Math.round((p.plasticSavedGrams / PLASTIC_WEEKLY_PER_PERSON_G) * 100);
+  const bags = Math.max(1, Math.round(p.plasticSavedGrams / GRAMS_PER_PLASTIC_BAG));
+  return `
+    <section class="impact-section">
+      <h4>Lượng nhựa bạn giảm được</h4>
+      <div class="impact-bubbles">
+        ${impactBubble(p.plasticSavedGrams, "♻️", "Giảm được khi mua sản phẩm này", "saved")}
+        ${impactBubble(PLASTIC_WEEKLY_PER_PERSON_G, "🗑️", "Một người Việt thải ra trong 1 tuần", "weekly")}
+      </div>
+      <p class="impact-text">
+        Bằng khoảng <strong>${pct}%</strong> lượng nhựa một người thải ra trong 1 tuần,
+        tương đương khoảng <strong>${bags} túi nilon</strong> dùng một lần.
+      </p>
+    </section>
+  `;
+}
+
+function renderImpactCarbon(p) {
+  // Nếu sản phẩm có số liệu thật (p.co2 = { green, conventional } tính bằng g CO2e) thì vẽ biểu đồ so sánh
+  if (p.co2 && p.co2.green != null && p.co2.conventional != null) {
+    const max = Math.max(p.co2.green, p.co2.conventional);
+    const cut = Math.round((1 - p.co2.green / p.co2.conventional) * 100);
+    return `
+      <section class="impact-section">
+        <h4>Khí thải để sản xuất (g CO₂e)</h4>
+        <div class="impact-bar-row">
+          Sản phẩm này: <strong>${p.co2.green} g</strong>
+          <div class="impact-bar-track"><div class="impact-bar green" style="width:${(p.co2.green / max) * 100}%"></div></div>
+        </div>
+        <div class="impact-bar-row">
+          Sản phẩm truyền thống: <strong>${p.co2.conventional} g</strong>
+          <div class="impact-bar-track"><div class="impact-bar conventional" style="width:${(p.co2.conventional / max) * 100}%"></div></div>
+        </div>
+        <p class="impact-text">${cut >= 0 ? `Thấp hơn khoảng <strong>${cut}%</strong>.` : `Cao hơn khoảng <strong>${-cut}%</strong>.`}</p>
+      </section>
+    `;
+  }
+
+  // Chưa có số liệu riêng: ước tính khí thải của việc sản xuất lượng nhựa không phải dùng
+  const co2 = Math.round(p.plasticSavedGrams * CO2E_G_PER_G_PLASTIC);
+  return `
+    <section class="impact-section">
+      <h4>Khí thải nhà kính tránh được (ước tính)</h4>
+      <div class="impact-stat">≈ ${co2} g CO₂e</div>
+      <p class="impact-text">
+        Là lượng khí thải từ việc sản xuất ${p.plasticSavedGrams} g nhựa mà bạn không cần dùng đến.
+      </p>
+    </section>
+  `;
+}
+
+function openImpactModal(p) {
+  document.getElementById("impact-product-sub").textContent = `${p.icon} ${p.name}`;
+  document.getElementById("impact-body").innerHTML = `
+    ${renderImpactPlastic(p)}
+    ${renderImpactCarbon(p)}
+    <p class="impact-foot">
+      Số liệu ước tính phục vụ minh họa. Lượng nhựa một người thải ra mỗi tuần quy đổi từ khoảng 38,7 kg/người/năm
+      (Việt Nam, 2023); trọng lượng túi nilon quy đổi từ số liệu của Ngân hàng Thế giới (41,3 kg nhựa tương đương
+      khoảng 7.600 túi); hệ số khí thải lấy mức giữa trong khoảng 1,5–3,6 kg CO₂e cho mỗi kg nhựa.
+      Phần khí thải ước tính chưa trừ khí thải sản xuất của chính sản phẩm xanh.
+    </p>
+  `;
+  document.getElementById("impact-modal").classList.add("open");
 }
 
 // =========================================================
@@ -485,6 +571,16 @@ document.getElementById("btn-close-compare").addEventListener("click", () => {
 
 document.getElementById("compare-modal").addEventListener("click", (e) => {
   if (e.target.id === "compare-modal") {
+    e.currentTarget.classList.remove("open");
+  }
+});
+
+document.getElementById("btn-close-impact").addEventListener("click", () => {
+  document.getElementById("impact-modal").classList.remove("open");
+});
+
+document.getElementById("impact-modal").addEventListener("click", (e) => {
+  if (e.target.id === "impact-modal") {
     e.currentTarget.classList.remove("open");
   }
 });

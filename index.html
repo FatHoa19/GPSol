@@ -102,29 +102,22 @@
         <button type="button" class="modal-close" id="btn-close-compare" aria-label="Đóng">×</button>
       </div>
       <div id="modal-green-id" class="green-id-box"></div>
-      <h4 style="font-size: 14px; font-weight: 700; margin-top: 14px;">So sánh giá giữa các gian hàng</h4>
+      <h4 style="font-size: 14px; font-weight: 700; margin-top: 14px;">So sánh giá giữa các sản phẩm cùng loại</h4>
       <div class="offer-list" id="modal-offer-list"></div>
-      <div class="qr-box" id="modal-qr-box">
-        <svg width="72" height="72" viewBox="0 0 36 36" aria-hidden="true" style="background:#fff; padding:4px; border-radius:8px; border:1px solid #dce5df;">
-          <rect x="2" y="2" width="10" height="10" fill="#18241d"/>
-          <rect x="4" y="4" width="6" height="6" fill="#fff"/>
-          <rect x="6" y="6" width="2" height="2" fill="#18241d"/>
-          <rect x="24" y="2" width="10" height="10" fill="#18241d"/>
-          <rect x="26" y="4" width="6" height="6" fill="#fff"/>
-          <rect x="28" y="6" width="2" height="2" fill="#18241d"/>
-          <rect x="2" y="24" width="10" height="10" fill="#18241d"/>
-          <rect x="4" y="26" width="6" height="6" fill="#fff"/>
-          <rect x="6" y="28" width="2" height="2" fill="#18241d"/>
-          <rect x="15" y="4" width="6" height="3" fill="#1b7f4b"/>
-          <rect x="14" y="14" width="8" height="8" fill="#1b7f4b"/>
-          <rect x="25" y="16" width="8" height="4" fill="#18241d"/>
-          <rect x="15" y="26" width="10" height="6" fill="#18241d"/>
-        </svg>
+    </div>
+  </div>
+
+  <!-- Modal Lợi ích môi trường -->
+  <div class="modal-backdrop" id="impact-modal" role="dialog" aria-modal="true" aria-labelledby="impact-modal-title">
+    <div class="modal">
+      <div class="modal-head">
         <div>
-          <div style="font-weight: 700; font-size: 14px;" id="qr-title">Mã QR ưu đãi tại quầy</div>
-          <div style="font-size: 12.5px; color: var(--muted);" id="qr-desc">Quét tại quầy thu ngân siêu thị để nhận ưu đãi sản phẩm xanh.</div>
+          <h3 id="impact-modal-title" style="font-size: 18px; font-weight: 700;">🌍 Lợi ích môi trường</h3>
+          <p id="impact-product-sub" style="font-size: 13px; color: var(--muted); margin-top: 2px;"></p>
         </div>
+        <button type="button" class="modal-close" id="btn-close-impact" aria-label="Đóng">×</button>
       </div>
+      <div id="impact-body"></div>
     </div>
   </div>
 

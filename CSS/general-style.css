@@ -550,21 +550,6 @@ button:active {
   background: #f5fbf7;
 }
 
-.qr-box {
-  margin-top: 14px;
-  padding: 14px;
-  border-radius: 12px;
-  background: var(--surface-soft);
-  display: none;
-  align-items: center;
-  gap: 14px;
-  flex-wrap: wrap;
-}
-
-.qr-box.visible {
-  display: flex;
-}
-
 pre.json-preview {
   background: #141e18;
   color: #d8f3dc;
@@ -573,6 +558,110 @@ pre.json-preview {
   font-size: 12px;
   overflow-x: auto;
   line-height: 1.45;
+}
+
+/* Popup Lợi ích môi trường */
+.btn-impact {
+  margin-top: 10px;
+}
+
+.impact-section {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.impact-section h4 {
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.impact-bubbles {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  gap: 12px;
+  min-height: 200px;
+}
+
+.impact-bubble-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  max-width: 45%;
+}
+
+.impact-bubble {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  margin-bottom: 8px;
+}
+
+.impact-bubble.saved {
+  background: var(--primary-light);
+  border: 2px solid var(--primary);
+}
+
+.impact-bubble.weekly {
+  background: var(--surface-soft);
+  border: 2px solid #b0bec5;
+}
+
+.impact-bubble-value {
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.impact-bubble-caption {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.impact-text {
+  margin-top: 12px;
+  font-size: 14px;
+}
+
+.impact-stat {
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--primary-dark);
+}
+
+.impact-bar-row {
+  margin-bottom: 10px;
+  font-size: 13px;
+}
+
+.impact-bar-track {
+  height: 16px;
+  margin-top: 4px;
+  background: var(--surface-soft);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.impact-bar {
+  height: 100%;
+  border-radius: 6px;
+}
+
+.impact-bar.green {
+  background: var(--primary);
+}
+
+.impact-bar.conventional {
+  background: #90a4ae;
+}
+
+.impact-foot {
+  margin-top: 16px;
+  font-size: 11.5px;
+  color: var(--muted);
 }
 
 /* Toast Notification (Simulates Mobile Push / Action Feedback) */
