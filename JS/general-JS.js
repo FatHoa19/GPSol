@@ -467,7 +467,7 @@ document.getElementById("btn-reset-tracker").addEventListener("click", () => {
 
 document.getElementById("btn-notify").addEventListener("click", () => {
   showToast(
-    "Nhắc nhở sống xanh từ Green Hub",
+    "Nhắc nhở sống xanh từ GPSol",
     "Hôm nay đi siêu thị? Đừng quên chọn Túi rác tự hủy hoặc mang túi vải để giảm thêm 80g nhựa nhé!"
   );
   if ("Notification" in window && Notification.permission === "granted") {
