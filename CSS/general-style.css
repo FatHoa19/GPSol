@@ -153,6 +153,7 @@ button:active {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 16px;
+  margin-top: 10px;
   box-shadow: var(--shadow);
 }
 

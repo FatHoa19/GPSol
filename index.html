@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Green Hub — Cổng Sản Phẩm Xanh &amp; So Sánh Giá (Demo)</title>
+  <title>GPSol (Demo)</title>
   <link rel="stylesheet" href="CSS/general-style.css"> 
 </head>
 
@@ -13,8 +13,8 @@
       <a href="#top" class="brand">
         <div class="brand-logo" aria-hidden="true">G</div>
         <div>
-          <div class="brand-title">Green Hub</div>
-          <div class="brand-sub">Cổng lọc sản phẩm xanh · Demo Vòng Sơ Khảo</div>
+          <div class="brand-title">Homepage</div>
+          <div class="brand-sub">Cổng lọc sản phẩm xanh · Demo</div>
         </div>
       </a>
       <div class="header-actions">
@@ -23,29 +23,10 @@
       </div>
     </div>
   </header>
-<!-- hello -->
+
   <main id="top" class="container">
     <!-- 1. Tìm kiếm & Lọc tiêu chí xanh -->
     <section class="hero" aria-label="Tìm kiếm và lọc sản phẩm xanh">
-      <div class="search-box">
-        <div class="search-row">
-          <input
-            type="text"
-            id="search-input"
-            class="search-input"
-            placeholder="Tìm sản phẩm xanh (ví dụ: túi rác, bình nước, bàn chải tre...)"
-          />
-          <button type="button" id="btn-clear-search" class="btn btn-outline">Xóa lọc</button>
-        </div>
-        <div class="filter-pills" id="filter-pills">
-          <span class="filter-label">Tiêu chí xanh:</span>
-          <button type="button" class="pill active" data-filter="all">Tất cả</button>
-          <button type="button" class="pill" data-filter="plastic-free">Không nhựa</button>
-          <button type="button" class="pill" data-filter="biodegradable">Tự hủy sinh học</button>
-          <button type="button" class="pill" data-filter="fair-price">Giá tương đương đồ thường</button>
-        </div>
-      </div>
-
       <!-- 2. Green Tracker cá nhân (lưu trong localStorage) -->
       <div class="tracker-card">
         <div class="tracker-stats">
@@ -68,6 +49,25 @@
         </div>
         <div class="tracker-actions">
           <button type="button" id="btn-reset-tracker" class="btn btn-ghost-light">Đặt lại 0g</button>
+        </div>
+      </div>
+
+      <div class="search-box">
+        <div class="search-row">
+          <input
+            type="text"
+            id="search-input"
+            class="search-input"
+            placeholder="Tìm sản phẩm xanh (ví dụ: túi rác, bình nước, bàn chải tre...)"
+          />
+          <button type="button" id="btn-clear-search" class="btn btn-outline">Xóa lọc</button>
+        </div>
+        <div class="filter-pills" id="filter-pills">
+          <span class="filter-label">Tiêu chí xanh:</span>
+          <button type="button" class="pill active" data-filter="all">Tất cả</button>
+          <button type="button" class="pill" data-filter="plastic-free">Không nhựa</button>
+          <button type="button" class="pill" data-filter="biodegradable">Tự hủy sinh học</button>
+          <button type="button" class="pill" data-filter="fair-price">Giá tương đương đồ thường</button>
         </div>
       </div>
     </section>
