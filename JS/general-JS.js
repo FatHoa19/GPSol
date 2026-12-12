@@ -403,11 +403,14 @@ function openCompareModal(product) {
         </div>
         <div style="font-size:12.5px; color:var(--muted);">${item.name}${viewingText} · ${item.note}</div>
       </div>
-      <div style="display:flex; align-items:center; gap:10px;">
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
         <strong style="color:var(--primary-dark);">${formatVND(item.price)}</strong>
+        <button type="button" class="btn btn-soft btn-impact-row">🌍 Lợi ích môi trường</button>
         ${actionButton}
       </div>
     `;
+
+    row.querySelector(".btn-impact-row").addEventListener("click", () => openImpactModal(item));
 
     const actionBtn = row.querySelector(".btn-offer-action");
     if (actionBtn) {
