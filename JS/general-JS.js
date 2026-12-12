@@ -14,13 +14,14 @@ const FILTER_LABELS = {
 const SAMPLE_DATA = {
   stores: [
     { id: "all", name: "Tất cả gian hàng", meta: "Xem tổng hợp toàn hệ thống" },
-    { id: "mart_xanh", name: "Siêu thị Xanh Demo", meta: "Gian hàng siêu thị · Có mã QR quầy" },
-    { id: "san_eco", name: "Sàn Eco Demo", meta: "Gian hàng TMĐT · Chuyển link mua" }
+    { id: "mart_xanh", name: "Siêu thị Xanh Demo", type: "supermarket", meta: "Gian hàng siêu thị · Có mã QR quầy" },
+    { id: "san_eco", name: "Sàn Eco Demo", type: "ecommerce", meta: "Gian hàng TMĐT · Chuyển link mua" }
   ],
   products: [
     {
       id: "p1",
       name: "Túi rác tự hủy sinh học (30 túi)",
+      category: "trash-bag",
       icon: "🌿",
       storeId: "mart_xanh",
       storeName: "Siêu thị Xanh Demo",
@@ -29,14 +30,12 @@ const SAMPLE_DATA = {
       plasticSavedGrams: 120,
       price: 39000,
       conventionalPrice: 35000,
-      offers: [
-        { storeId: "mart_xanh", storeName: "Siêu thị Xanh Demo", type: "supermarket", price: 39000, note: "Kệ B2 - Tầng 1" },
-        { storeId: "san_eco", storeName: "Sàn Eco Demo", type: "ecommerce", price: 42000, note: "Giao nhanh 2h" }
-      ]
+      note: "Kệ B2 - Tầng 1"
     },
     {
       id: "p2",
       name: "Bàn chải đánh răng thân tre",
+      category: "toothbrush",
       icon: "🎋",
       storeId: "san_eco",
       storeName: "Sàn Eco Demo",
@@ -45,14 +44,12 @@ const SAMPLE_DATA = {
       plasticSavedGrams: 45,
       price: 25000,
       conventionalPrice: 24000,
-      offers: [
-        { storeId: "san_eco", storeName: "Sàn Eco Demo", type: "ecommerce", price: 25000, note: "Freeship đơn từ 99k" },
-        { storeId: "mart_xanh", storeName: "Siêu thị Xanh Demo", type: "supermarket", price: 28000, note: "Kệ Chăm sóc cá nhân" }
-      ]
+      note: "Freeship đơn từ 99k"
     },
     {
       id: "p3",
       name: "Nước rửa chén sinh học bồ hòn 500ml",
+      category: "dish-soap",
       icon: "🫧",
       storeId: "mart_xanh",
       storeName: "Siêu thị Xanh Demo",
@@ -61,14 +58,12 @@ const SAMPLE_DATA = {
       plasticSavedGrams: 95,
       price: 68000,
       conventionalPrice: 52000,
-      offers: [
-        { storeId: "mart_xanh", storeName: "Siêu thị Xanh Demo", type: "supermarket", price: 68000, note: "Có trạm refill giảm 10%" },
-        { storeId: "san_eco", storeName: "Sàn Eco Demo", type: "ecommerce", price: 72000, note: "Gian hàng chính hãng" }
-      ]
+      note: "Có trạm refill giảm 10%"
     },
     {
       id: "p4",
       name: "Bộ 4 ống hút inox kèm cọ rửa",
+      category: "straw",
       icon: "🥤",
       storeId: "san_eco",
       storeName: "Sàn Eco Demo",
@@ -77,14 +72,12 @@ const SAMPLE_DATA = {
       plasticSavedGrams: 150,
       price: 49000,
       conventionalPrice: 45000,
-      offers: [
-        { storeId: "san_eco", storeName: "Sàn Eco Demo", type: "ecommerce", price: 49000, note: "Tặng túi vải đựng" },
-        { storeId: "mart_xanh", storeName: "Siêu thị Xanh Demo", type: "supermarket", price: 55000, note: "Kệ Gia dụng xanh" }
-      ]
+      note: "Tặng túi vải đựng"
     },
     {
       id: "p5",
       name: "Hộp cơm bã mía 1 ngăn (20 hộp)",
+      category: "food-box",
       icon: "🥡",
       storeId: "mart_xanh",
       storeName: "Siêu thị Xanh Demo",
@@ -93,14 +86,12 @@ const SAMPLE_DATA = {
       plasticSavedGrams: 200,
       price: 54000,
       conventionalPrice: 36000,
-      offers: [
-        { storeId: "mart_xanh", storeName: "Siêu thị Xanh Demo", type: "supermarket", price: 54000, note: "Kệ C1 - Đồ dùng 1 lần" },
-        { storeId: "san_eco", storeName: "Sàn Eco Demo", type: "ecommerce", price: 58000, note: "Giao trong ngày" }
-      ]
+      note: "Kệ C1 - Đồ dùng 1 lần"
     },
     {
       id: "p6",
       name: "Túi vải canvas đi chợ gấp gọn",
+      category: "shopping-bag",
       icon: "🛍️",
       storeId: "san_eco",
       storeName: "Sàn Eco Demo",
@@ -109,10 +100,91 @@ const SAMPLE_DATA = {
       plasticSavedGrams: 80,
       price: 35000,
       conventionalPrice: 35000,
-      offers: [
-        { storeId: "san_eco", storeName: "Sàn Eco Demo", type: "ecommerce", price: 35000, note: "Nhiều màu lựa chọn" },
-        { storeId: "mart_xanh", storeName: "Siêu thị Xanh Demo", type: "supermarket", price: 39000, note: "Ngay quầy thu ngân" }
-      ]
+      note: "Nhiều màu lựa chọn"
+    },
+    {
+      id: "p7",
+      name: "Túi rác phân hủy sinh học PLA (30 túi)",
+      icon: "🌱",
+      storeId: "san_eco",
+      storeName: "Sàn Eco Demo",
+      category: "trash-bag",
+      filters: ["biodegradable"],
+      ecoReason: "Sản xuất từ bột ngô, phân hủy trong môi trường ủ compost, không chứa hạt vi nhựa.",
+      plasticSavedGrams: 120,
+      price: 42000,
+      conventionalPrice: 35000,
+      note: "Giao nhanh 2h"
+    },
+    {
+      id: "p8",
+      name: "Bàn chải tre than hoạt tính",
+      icon: "🎋",
+      storeId: "mart_xanh",
+      storeName: "Siêu thị Xanh Demo",
+      category: "toothbrush",
+      filters: ["plastic-free", "biodegradable"],
+      ecoReason: "Cán tre mộc, lông chải sợi than hoạt tính, phần cán phân hủy hoàn toàn sau khi bỏ.",
+      plasticSavedGrams: 45,
+      price: 28000,
+      conventionalPrice: 24000,
+      note: "Kệ Chăm sóc cá nhân"
+    },
+    {
+      id: "p9",
+      name: "Nước rửa chén enzyme vỏ cam 500ml",
+      icon: "🫧",
+      storeId: "san_eco",
+      storeName: "Sàn Eco Demo",
+      category: "dish-soap",
+      filters: ["biodegradable", "plant-based", "water-safe"],
+      ecoReason: "Enzyme từ vỏ cam chanh, không chứa SLS/SLES và an toàn cho hệ sinh vật thủy sinh.",
+      plasticSavedGrams: 95,
+      price: 72000,
+      conventionalPrice: 52000,
+      note: "Gian hàng chính hãng"
+    },
+    {
+      id: "p10",
+      name: "Bộ 4 ống hút inox cong kèm cọ rửa",
+      icon: "🥤",
+      storeId: "mart_xanh",
+      storeName: "Siêu thị Xanh Demo",
+      category: "straw",
+      filters: ["plastic-free", "durable"],
+      ecoReason: "Inox 304 dùng được nhiều năm, thay thế hàng trăm ống hút nhựa dùng một lần.",
+      plasticSavedGrams: 150,
+      price: 55000,
+      conventionalPrice: 45000,
+      note: "Kệ Gia dụng xanh"
+    },
+    {
+      id: "p11",
+      name: "Hộp cơm giấy bã mía 2 ngăn (20 hộp)",
+      icon: "🥡",
+      storeId: "san_eco",
+      storeName: "Sàn Eco Demo",
+      category: "food-box",
+      filters: ["plastic-free", "biodegradable"],
+      ecoReason: "Ép từ sợi bã mía, chịu nhiệt và dầu mỡ tốt, thay thế hộp xốp dùng một lần.",
+      plasticSavedGrams: 200,
+      price: 58000,
+      conventionalPrice: 36000,
+      note: "Giao trong ngày"
+    },
+    {
+      id: "p12",
+      name: "Túi vải bố đi chợ quai dài",
+      icon: "🛍️",
+      storeId: "mart_xanh",
+      storeName: "Siêu thị Xanh Demo",
+      category: "shopping-bag",
+      filters: ["plastic-free", "fair-price"],
+      ecoReason: "Vải bố dày chịu tải tốt, dùng lại nhiều lần thay cho túi nilon đi chợ.",
+      plasticSavedGrams: 80,
+      price: 39000,
+      conventionalPrice: 35000,
+      note: "Ngay quầy thu ngân"
     }
   ]
 };
@@ -206,6 +278,13 @@ function renderStoreTabs() {
     });
     container.appendChild(btn);
   });
+}
+
+// Sản phẩm cùng category (chỉ lấy từ catalog thật), trừ chính nó
+function getSimilarProducts(product) {
+  return SAMPLE_DATA.products.filter(
+    (p) => p.category === product.category && p.id !== product.id
+  );
 }
 
 function getFilteredProducts() {
@@ -303,40 +382,43 @@ function openCompareModal(product) {
   const qrBox = document.getElementById("modal-qr-box");
   qrBox.classList.remove("visible");
 
-  const minPrice = Math.min(...product.offers.map((o) => o.price));
+  const items = [product, ...getSimilarProducts(product)].sort((a, b) => a.price - b.price);
+  const minPrice = items[0].price;
   const offerList = document.getElementById("modal-offer-list");
   offerList.innerHTML = "";
 
-  product.offers.forEach((offer) => {
-    const isBest = offer.price === minPrice;
+  items.forEach((item) => {
+    const isBest = item.price === minPrice;
+    const store = SAMPLE_DATA.stores.find((s) => s.id === item.storeId);
     const row = document.createElement("div");
     row.className = `offer-item ${isBest ? "offer-best" : ""}`;
-    const actionText = offer.type === "supermarket" ? "Hiện mã QR quầy" : "Đến nơi bán";
+    const actionText = store.type === "supermarket" ? "Hiện mã QR quầy" : "Đến nơi bán";
+    const viewingText = item.id === product.id ? " (đang xem)" : "";
 
     row.innerHTML = `
       <div>
         <div style="font-weight:700; font-size:14.5px;">
-          ${offer.storeName} ${isBest ? '<span class="eco-badge">Giá tốt nhất</span>' : ""}
+          ${item.storeName} ${isBest ? '<span class="eco-badge">Giá tốt nhất</span>' : ""}
         </div>
-        <div style="font-size:12.5px; color:var(--muted);">${offer.note}</div>
+        <div style="font-size:12.5px; color:var(--muted);">${item.name}${viewingText} · ${item.note}</div>
       </div>
       <div style="display:flex; align-items:center; gap:10px;">
-        <strong style="color:var(--primary-dark);">${formatVND(offer.price)}</strong>
+        <strong style="color:var(--primary-dark);">${formatVND(item.price)}</strong>
         <button type="button" class="btn btn-primary btn-offer-action">${actionText}</button>
       </div>
     `;
 
     row.querySelector(".btn-offer-action").addEventListener("click", () => {
-      recordGreenChoice(product);
-      if (offer.type === "supermarket") {
-        document.getElementById("qr-title").textContent = `Mã QR tại ${offer.storeName}`;
+      recordGreenChoice(item);
+      if (store.type === "supermarket") {
+        document.getElementById("qr-title").textContent = `Mã QR tại ${item.storeName}`;
         document.getElementById("qr-desc").textContent =
-          `Vị trí: ${offer.note}. Đưa mã này tại quầy để tích điểm Green Hub.`;
+          `Vị trí: ${item.note}. Đưa mã này tại quầy để tích điểm Green Hub.`;
         qrBox.classList.add("visible");
       } else {
         showToast(
           "Chuyển hướng sang sàn TMĐT (Demo)",
-          `Đang mở trang "${product.name}" tại ${offer.storeName} với giá ${formatVND(offer.price)}.`
+          `Đang mở trang "${item.name}" tại ${item.storeName} với giá ${formatVND(item.price)}.`
         );
       }
     });
