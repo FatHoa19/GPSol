@@ -76,7 +76,7 @@
     <section aria-label="Chọn gian hàng đối tác">
       <div class="section-head">
         <h2 class="section-title">Gian hàng đối tác (Dữ liệu giả lập)</h2>
-        <span class="section-note">Mỗi siêu thị/sàn có gian hàng riêng để không bị lẫn sản phẩm</span>
+        <span class="section-note">Nhấn đúp chuột vào tab gian hàng để xem thống kê hôm nay!</span>
       </div>
       <div class="store-tabs" id="store-tabs"></div>
     </section>
@@ -136,6 +136,20 @@
   </div>
 
   <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+
+  <!-- Modal Thống kê lượt vào Gian hàng đối tác -->
+  <div class="modal-backdrop" id="store-stats-modal" role="dialog" aria-modal="true" aria-labelledby="store-stats-title">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <h3 id="store-stats-title" style="font-size: 18px; font-weight: 700;">Thống kê gian hàng hôm nay</h3>
+          <p id="store-stats-sub" style="font-size: 13px; color: var(--muted); margin-top: 2px;"></p>
+        </div>
+        <button type="button" class="modal-close" id="btn-close-store-stats" aria-label="Đóng">×</button>
+      </div>
+      <div id="store-stats-body"></div>
+    </div>
+  </div>
 
   <script src="JS/general-JS.js"></script>
 </body>
