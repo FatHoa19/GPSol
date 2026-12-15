@@ -253,31 +253,48 @@ function renderTracker() {
   document.getElementById("tracker-bar").style.width = `${pct}%`;
 }
 
+function updateActiveStoreTab() {
+  document.querySelectorAll("#store-tabs .store-tab").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.storeId === state.selectedStore);
+  });
+}
+
 function renderStoreTabs() {
   const container = document.getElementById("store-tabs");
-  container.innerHTML = "";
-  SAMPLE_DATA.stores.forEach((store) => {
-    const count = store.id === "all"
-      ? SAMPLE_DATA.products.length
-      : SAMPLE_DATA.products.filter((p) => p.storeId === store.id).length;
+  if (container.children.length === 0) {
+    SAMPLE_DATA.stores.forEach((store) => {
+      const count = store.id === "all"
+        ? SAMPLE_DATA.products.length
+        : SAMPLE_DATA.products.filter((p) => p.storeId === store.id).length;
 
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = `store-tab ${state.selectedStore === store.id ? "active" : ""}`;
-    btn.innerHTML = `
-      <div>
-        <div class="store-tab-name">${store.name}</div>
-        <div class="store-tab-meta">${store.meta}</div>
-      </div>
-      <span class="store-count">${count} món</span>
-    `;
-    btn.addEventListener("click", () => {
-      state.selectedStore = store.id;
-      renderStoreTabs();
-      renderProducts();
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "store-tab";
+      btn.dataset.storeId = store.id;
+      btn.title = "Nhấp để xem sản phẩm · Nháy đúp để xem lượt ghé hôm nay";
+      btn.innerHTML = `
+        <div>
+          <div class="store-tab-name">${store.name}</div>
+          <div class="store-tab-meta">${store.meta}</div>
+        </div>
+        <span class="store-count">${count} món</span>
+      `;
+
+      btn.addEventListener("click", () => {
+        state.selectedStore = store.id;
+        if (store.id !== "all") recordStoreVisitOnce(store.id);
+        updateActiveStoreTab();
+        renderProducts();
+      });
+
+      btn.addEventListener("dblclick", () => {
+        openStoreStatsModal(store.id);
+      });
+
+      container.appendChild(btn);
     });
-    container.appendChild(btn);
-  });
+  }
+  updateActiveStoreTab();
 }
 
 // Sản phẩm cùng category (chỉ lấy từ catalog thật), trừ chính nó
@@ -363,6 +380,12 @@ function recordGreenChoice(product) {
   state.tracker.count += 1;
   saveTracker();
   renderTracker();
+
+  if (dailyStoreStats.statsByStore[product.storeId]) {
+    dailyStoreStats.statsByStore[product.storeId].gramsSaved += product.plasticSavedGrams;
+    saveDailyStoreStats();
+  }
+
   showToast(
     "Đã ghi nhận Green Tracker!",
     `+${product.plasticSavedGrams}g nhựa được giảm từ "${product.name}".`
@@ -517,6 +540,174 @@ function openImpactModal(p) {
 }
 
 // =========================================================
+// 4c. THỐNG KÊ LƯỢT GHÉ GIAN HÀNG THEO NGÀY (AUTO 1 LẦN/NGÀY hoặc DBLCLICK)
+// =========================================================
+const STORE_STATS_KEY = "gpsol_store_stats_v1";
+const sessionVisitedStores = new Set();
+
+function getTodayKey() {
+  return new Date().toLocaleDateString("en-CA"); // YYYY-MM-DD theo giờ máy
+}
+
+function createInitialDailyStats(today, prevFollowed) {
+  const partnerStores = SAMPLE_DATA.stores.filter((s) => s.id !== "all");
+  const followedStores = Array.isArray(prevFollowed)
+    ? prevFollowed
+    : partnerStores.map((s) => s.id); // Mặc định theo dõi tất cả đối tác
+
+  const statsByStore = {};
+  partnerStores.forEach((s, idx) => {
+    statsByStore[s.id] = {
+      visits: 160 + idx * 55, // Số liệu giả lập đầu ngày cho demo
+      gramsSaved: 9500 + idx * 3200
+    };
+  });
+
+  return {
+    date: today,
+    lastAutoPopupDate: "",
+    followedStores,
+    statsByStore
+  };
+}
+
+function loadDailyStoreStats() {
+  const today = getTodayKey();
+  try {
+    const raw = localStorage.getItem(STORE_STATS_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed.date === today && parsed.statsByStore) {
+        return parsed;
+      }
+      // Sang ngày mới: reset số liệu ngày mới nhưng giữ nguyên danh sách đang theo dõi
+      return createInitialDailyStats(today, parsed.followedStores);
+    }
+  } catch (e) {}
+  return createInitialDailyStats(today);
+}
+
+let dailyStoreStats = loadDailyStoreStats();
+
+function saveDailyStoreStats() {
+  try {
+    localStorage.setItem(STORE_STATS_KEY, JSON.stringify(dailyStoreStats));
+  } catch (e) {}
+}
+
+function recordStoreVisitOnce(storeId) {
+  if (sessionVisitedStores.has(storeId) || !dailyStoreStats.statsByStore[storeId]) return;
+  sessionVisitedStores.add(storeId);
+  dailyStoreStats.statsByStore[storeId].visits += 1;
+  saveDailyStoreStats();
+}
+
+function toggleFollowStore(storeId) {
+  const idx = dailyStoreStats.followedStores.indexOf(storeId);
+  if (idx >= 0) {
+    dailyStoreStats.followedStores.splice(idx, 1);
+  } else {
+    dailyStoreStats.followedStores.push(storeId);
+  }
+  saveDailyStoreStats();
+}
+
+function openStoreStatsModal(storeId, isAuto = false) {
+  const titleEl = document.getElementById("store-stats-title");
+  const subEl = document.getElementById("store-stats-sub");
+  const bodyEl = document.getElementById("store-stats-body");
+  const partnerStores = SAMPLE_DATA.stores.filter((s) => s.id !== "all");
+
+  if (storeId === "all") {
+    const followed = partnerStores.filter((s) => dailyStoreStats.followedStores.includes(s.id));
+    const totalVisits = followed.reduce((sum, s) => sum + (dailyStoreStats.statsByStore[s.id]?.visits || 0), 0);
+    const totalGrams = followed.reduce((sum, s) => sum + (dailyStoreStats.statsByStore[s.id]?.gramsSaved || 0), 0);
+
+    titleEl.textContent = "📊 Lượt ghé các gian hàng bạn đang theo dõi";
+    subEl.textContent = isAuto
+      ? `Chào ngày mới (${dailyStoreStats.date}) · Tự động hiển thị 1 lần/ngày`
+      : `Cập nhật hôm nay (${dailyStoreStats.date}) · Nháy đúp "Tất cả gian hàng" để xem lại`;
+
+    const rowsHtml = followed.length
+      ? followed.map((s) => {
+          const st = dailyStoreStats.statsByStore[s.id];
+          return `
+            <div class="store-stat-row">
+              <div>
+                <strong>${s.name}</strong>
+                <div style="font-size:12px; color:var(--muted);">${s.meta}</div>
+              </div>
+              <div style="text-align:right;">
+                <strong>${st.visits.toLocaleString("vi-VN")} lượt</strong>
+                <div style="font-size:12px; color:var(--primary-dark);">-${(st.gramsSaved / 1000).toFixed(1)} kg nhựa</div>
+              </div>
+            </div>
+          `;
+        }).join("")
+      : `<p class="impact-text">Bạn chưa theo dõi gian hàng nào. Hãy nháy đúp vào một gian hàng cụ thể để bật theo dõi.</p>`;
+
+    bodyEl.innerHTML = `
+      <div class="store-stat-hero">
+        <div>
+          <div style="font-size:13px; color:var(--primary-dark); font-weight:600;">
+            Tổng lượt vào ${followed.length} gian hàng đang theo dõi hôm nay
+          </div>
+          <div class="impact-stat">${totalVisits.toLocaleString("vi-VN")} lượt</div>
+        </div>
+        <span class="eco-badge">Cộng đồng giảm ${(totalGrams / 1000).toFixed(1)} kg nhựa</span>
+      </div>
+      <div class="store-stat-list">${rowsHtml}</div>
+      <p class="impact-foot">
+        Mẹo: Nháy đúp vào từng gian hàng bên dưới để xem riêng hoặc tắt/bật theo dõi.
+      </p>
+    `;
+  } else {
+    const store = partnerStores.find((s) => s.id === storeId);
+    const st = dailyStoreStats.statsByStore[storeId];
+    const isFollowed = dailyStoreStats.followedStores.includes(storeId);
+
+    titleEl.textContent = `🏪 ${store.name}`;
+    subEl.textContent = `${store.meta} · Thống kê hôm nay (${dailyStoreStats.date})`;
+
+    bodyEl.innerHTML = `
+      <div class="store-stat-hero">
+        <div>
+          <div style="font-size:13px; color:var(--primary-dark); font-weight:600;">Lượt khách vào gian hàng hôm nay</div>
+          <div class="impact-stat">${st.visits.toLocaleString("vi-VN")} lượt</div>
+        </div>
+        <button type="button" id="btn-toggle-follow" class="btn ${isFollowed ? "btn-primary" : "btn-outline"}">
+          ${isFollowed ? "★ Đang theo dõi" : "☆ Theo dõi gian hàng"}
+        </button>
+      </div>
+      <section class="impact-section">
+        <h4>Tác động xanh tập thể tại gian hàng hôm nay</h4>
+        <p class="impact-text">
+          Khách hàng tại <strong>${store.name}</strong> đã cùng giảm được
+          <strong>${(st.gramsSaved / 1000).toFixed(2)} kg nhựa</strong> trong ngày hôm nay.
+        </p>
+      </section>
+      <p class="impact-foot">Popup gian hàng lẻ chỉ mở khi bạn nháy đúp để tránh làm phiền.</p>
+    `;
+
+    document.getElementById("btn-toggle-follow").addEventListener("click", () => {
+      toggleFollowStore(storeId);
+      openStoreStatsModal(storeId, false);
+    });
+  }
+
+  document.getElementById("store-stats-modal").classList.add("open");
+}
+
+function autoOpenDailyStorePopup() {
+  const today = getTodayKey();
+  if (dailyStoreStats.lastAutoPopupDate !== today) {
+    dailyStoreStats.lastAutoPopupDate = today;
+    saveDailyStoreStats();
+    openStoreStatsModal("all", true);
+  }
+}
+
+// =========================================================
 // 5. GẮN SỰ KIỆN ĐIỀU KHIỂN
 // =========================================================
 document.getElementById("search-input").addEventListener("input", (e) => {
@@ -586,6 +777,16 @@ document.getElementById("impact-modal").addEventListener("click", (e) => {
   }
 });
 
+document.getElementById("btn-close-store-stats").addEventListener("click", () => {
+  document.getElementById("store-stats-modal").classList.remove("open");
+});
+
+document.getElementById("store-stats-modal").addEventListener("click", (e) => {
+  if (e.target.id === "store-stats-modal") {
+    e.currentTarget.classList.remove("open");
+  }
+});
+
 document.getElementById("btn-view-json").addEventListener("click", () => {
   document.getElementById("json-preview").textContent = JSON.stringify(SAMPLE_DATA, null, 2);
   document.getElementById("json-modal").classList.add("open");
@@ -605,3 +806,4 @@ document.getElementById("json-modal").addEventListener("click", (e) => {
 renderTracker();
 renderStoreTabs();
 renderProducts();
+autoOpenDailyStorePopup();
