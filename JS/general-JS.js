@@ -558,7 +558,7 @@ function createInitialDailyStats(today, prevFollowed) {
   const statsByStore = {};
   partnerStores.forEach((s, idx) => {
     statsByStore[s.id] = {
-      visits: 160 + idx * 55, // Số liệu giả lập đầu ngày cho demo
+      visits: 160 + idx * 55, // 160 là số liệu giả lập đầu ngày cho demo
       gramsSaved: 9500 + idx * 3200
     };
   });
@@ -686,7 +686,6 @@ function openStoreStatsModal(storeId, isAuto = false) {
           <strong>${(st.gramsSaved / 1000).toFixed(2)} kg nhựa</strong> trong ngày hôm nay.
         </p>
       </section>
-      <p class="impact-foot">Popup gian hàng lẻ chỉ mở khi bạn nháy đúp để tránh làm phiền.</p>
     `;
 
     document.getElementById("btn-toggle-follow").addEventListener("click", () => {
