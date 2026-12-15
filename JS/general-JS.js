@@ -657,9 +657,6 @@ function openStoreStatsModal(storeId, isAuto = false) {
         <span class="eco-badge">Cộng đồng giảm ${(totalGrams / 1000).toFixed(1)} kg nhựa</span>
       </div>
       <div class="store-stat-list">${rowsHtml}</div>
-      <p class="impact-foot">
-        Mẹo: Nháy đúp vào từng gian hàng bên dưới để xem riêng hoặc tắt/bật theo dõi.
-      </p>
     `;
   } else {
     const store = partnerStores.find((s) => s.id === storeId);

@@ -658,12 +658,6 @@ pre.json-preview {
   background: #90a4ae;
 }
 
-.impact-foot {
-  margin-top: 16px;
-  font-size: 11.5px;
-  color: var(--muted);
-}
-
 /* Toast Notification (Simulates Mobile Push / Action Feedback) */
 .toast-stack {
   position: fixed;
