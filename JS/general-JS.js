@@ -1,197 +1,13 @@
-// =========================================================
-// 1. DỮ LIỆU JSON MẪU (ĐỐI TÁC GIẢ LẬP + THẺ CĂN CƯỚC XANH)
-// =========================================================
-// Nhãn hiển thị cho từng filter (dùng để render thẻ xanh và tìm kiếm)
-const FILTER_LABELS = {
-  "biodegradable": "Tự hủy sinh học",
-  "plastic-free": "Không nhựa",
-  "fair-price": "Giá tương đương",
-  "plant-based": "Gốc thực vật",
-  "water-safe": "An toàn nguồn nước",
-  "durable": "Dùng 5+ năm"
-};
 
-const SAMPLE_DATA = {
-  stores: [
-    { id: "all", name: "Tất cả gian hàng", meta: "Xem tổng hợp toàn hệ thống" },
-    { id: "mart_xanh", name: "Siêu thị Xanh Demo", type: "supermarket", meta: "Gian hàng siêu thị · Mua trực tiếp tại quầy" },
-    { id: "san_eco", name: "Sàn Eco Demo", type: "ecommerce", meta: "Gian hàng TMĐT · Chuyển link mua" }
-  ],
-  products: [
-    {
-      id: "p1",
-      name: "Túi rác tự hủy sinh học (30 túi)",
-      category: "trash-bag",
-      icon: "🌿",
-      storeId: "mart_xanh",
-      storeName: "Siêu thị Xanh Demo",
-      filters: ["biodegradable", "fair-price"],
-      ecoReason: "Làm từ tinh bột ngô PLA, phân hủy hoàn toàn sau 6–12 tháng thay vì nhựa PE.",
-      plasticSavedGrams: 120,
-      price: 39000,
-      conventionalPrice: 35000,
-      note: "Kệ B2 - Tầng 1"
-    },
-    {
-      id: "p2",
-      name: "Bàn chải đánh răng thân tre",
-      category: "toothbrush",
-      icon: "🎋",
-      storeId: "san_eco",
-      storeName: "Sàn Eco Demo",
-      filters: ["plastic-free", "biodegradable", "fair-price"],
-      ecoReason: "Cán tre tự nhiên xử lý nhiệt, thay thế hoàn toàn cán nhựa PP khó tái chế.",
-      plasticSavedGrams: 45,
-      price: 25000,
-      conventionalPrice: 24000,
-      note: "Freeship đơn từ 99k"
-    },
-    {
-      id: "p3",
-      name: "Nước rửa chén sinh học bồ hòn 500ml",
-      category: "dish-soap",
-      icon: "🫧",
-      storeId: "mart_xanh",
-      storeName: "Siêu thị Xanh Demo",
-      filters: ["biodegradable", "plant-based", "water-safe"],
-      ecoReason: "Chiết xuất saponin từ quả bồ hòn, không chất tẩy SLS/SLES gây hại thủy sinh.",
-      plasticSavedGrams: 95,
-      price: 68000,
-      conventionalPrice: 52000,
-      note: "Có trạm refill giảm 10%"
-    },
-    {
-      id: "p4",
-      name: "Bộ 4 ống hút inox kèm cọ rửa",
-      category: "straw",
-      icon: "🥤",
-      storeId: "san_eco",
-      storeName: "Sàn Eco Demo",
-      filters: ["plastic-free", "fair-price", "durable"],
-      ecoReason: "Inox 304 an toàn thực phẩm, thay thế hàng trăm ống hút nhựa dùng một lần.",
-      plasticSavedGrams: 150,
-      price: 49000,
-      conventionalPrice: 45000,
-      note: "Tặng túi vải đựng"
-    },
-    {
-      id: "p5",
-      name: "Hộp cơm bã mía 1 ngăn (20 hộp)",
-      category: "food-box",
-      icon: "🥡",
-      storeId: "mart_xanh",
-      storeName: "Siêu thị Xanh Demo",
-      filters: ["plastic-free", "biodegradable"],
-      ecoReason: "Ép từ sợi bã mía tự nhiên, chịu nhiệt tới 100°C và không sinh độc tố như hộp xốp.",
-      plasticSavedGrams: 200,
-      price: 54000,
-      conventionalPrice: 36000,
-      note: "Kệ C1 - Đồ dùng 1 lần"
-    },
-    {
-      id: "p6",
-      name: "Túi vải canvas đi chợ gấp gọn",
-      category: "shopping-bag",
-      icon: "🛍️",
-      storeId: "san_eco",
-      storeName: "Sàn Eco Demo",
-      filters: ["plastic-free", "fair-price"],
-      ecoReason: "Vải cotton thô chịu tải 10kg, giúp từ chối trung bình 3–5 túi nilon mỗi lần đi chợ.",
-      plasticSavedGrams: 80,
-      price: 35000,
-      conventionalPrice: 35000,
-      note: "Nhiều màu lựa chọn"
-    },
-    {
-      id: "p7",
-      name: "Túi rác phân hủy sinh học PLA (30 túi)",
-      icon: "🌱",
-      storeId: "san_eco",
-      storeName: "Sàn Eco Demo",
-      category: "trash-bag",
-      filters: ["biodegradable"],
-      ecoReason: "Sản xuất từ bột ngô, phân hủy trong môi trường ủ compost, không chứa hạt vi nhựa.",
-      plasticSavedGrams: 120,
-      price: 42000,
-      conventionalPrice: 35000,
-      note: "Giao nhanh 2h"
-    },
-    {
-      id: "p8",
-      name: "Bàn chải tre than hoạt tính",
-      icon: "🎋",
-      storeId: "mart_xanh",
-      storeName: "Siêu thị Xanh Demo",
-      category: "toothbrush",
-      filters: ["plastic-free", "biodegradable"],
-      ecoReason: "Cán tre mộc, lông chải sợi than hoạt tính, phần cán phân hủy hoàn toàn sau khi bỏ.",
-      plasticSavedGrams: 45,
-      price: 28000,
-      conventionalPrice: 24000,
-      note: "Kệ Chăm sóc cá nhân"
-    },
-    {
-      id: "p9",
-      name: "Nước rửa chén enzyme vỏ cam 500ml",
-      icon: "🫧",
-      storeId: "san_eco",
-      storeName: "Sàn Eco Demo",
-      category: "dish-soap",
-      filters: ["biodegradable", "plant-based", "water-safe"],
-      ecoReason: "Enzyme từ vỏ cam chanh, không chứa SLS/SLES và an toàn cho hệ sinh vật thủy sinh.",
-      plasticSavedGrams: 95,
-      price: 72000,
-      conventionalPrice: 52000,
-      note: "Gian hàng chính hãng"
-    },
-    {
-      id: "p10",
-      name: "Bộ 4 ống hút inox cong kèm cọ rửa",
-      icon: "🥤",
-      storeId: "mart_xanh",
-      storeName: "Siêu thị Xanh Demo",
-      category: "straw",
-      filters: ["plastic-free", "durable"],
-      ecoReason: "Inox 304 dùng được nhiều năm, thay thế hàng trăm ống hút nhựa dùng một lần.",
-      plasticSavedGrams: 150,
-      price: 55000,
-      conventionalPrice: 45000,
-      note: "Kệ Gia dụng xanh"
-    },
-    {
-      id: "p11",
-      name: "Hộp cơm giấy bã mía 2 ngăn (20 hộp)",
-      icon: "🥡",
-      storeId: "san_eco",
-      storeName: "Sàn Eco Demo",
-      category: "food-box",
-      filters: ["plastic-free", "biodegradable"],
-      ecoReason: "Ép từ sợi bã mía, chịu nhiệt và dầu mỡ tốt, thay thế hộp xốp dùng một lần.",
-      plasticSavedGrams: 200,
-      price: 58000,
-      conventionalPrice: 36000,
-      note: "Giao trong ngày"
-    },
-    {
-      id: "p12",
-      name: "Túi vải bố đi chợ quai dài",
-      icon: "🛍️",
-      storeId: "mart_xanh",
-      storeName: "Siêu thị Xanh Demo",
-      category: "shopping-bag",
-      filters: ["plastic-free", "fair-price"],
-      ecoReason: "Vải bố dày chịu tải tốt, dùng lại nhiều lần thay cho túi nilon đi chợ.",
-      plasticSavedGrams: 80,
-      price: 39000,
-      conventionalPrice: 35000,
-      note: "Ngay quầy thu ngân"
-    }
-  ]
-};
+// 1. DỮ LIỆU SẢN PHẨM & GIAN HÀNG
+// Nằm trong JS/app-data.js để cart.html dùng chung một nguồn dữ liệu
+// (nạp trước file này: <script src="JS/app-data.js">)
 
-// =========================================================
+
+
+
 // 2. QUẢN LÝ TRẠNG THÁI & LOCALSTORAGE (GREEN TRACKER)
-// =========================================================
+ 
 const STORAGE_KEY = "greenhub_tracker_v1";
 const WEEKLY_GOAL_GRAMS = 500;
 
@@ -241,9 +57,9 @@ function showToast(title, message) {
   }, 3600);
 }
 
-// =========================================================
+ 
 // 3. RENDER GIAO DIỆN
-// =========================================================
+ 
 function renderTracker() {
   const { grams, count } = state.tracker;
   const pct = Math.min(100, Math.round((grams / WEEKLY_GOAL_GRAMS) * 100));
@@ -341,9 +157,11 @@ function renderProducts() {
     const compareText = diff <= 0
       ? "Bằng giá đồ thường"
       : `+${formatVND(diff)} so với đồ thường`;
+    const qtyInCart = CartStore.qtyOf(p.id);
 
     const card = document.createElement("article");
-    card.className = "product-card";
+    card.className = qtyInCart > 0 ? "product-card in-cart" : "product-card";
+    card.dataset.productId = p.id;
     card.innerHTML = `
       <div class="card-top">
         <div class="product-icon" aria-hidden="true">${p.icon}</div>
@@ -362,15 +180,22 @@ function renderProducts() {
         <span class="price-main">${formatVND(p.price)}</span>
         <span class="price-compare">${compareText}</span>
       </div>
-      <div class="card-actions">
-        <button type="button" class="btn btn-outline btn-compare">So sánh giá</button>
-        <button type="button" class="btn btn-primary btn-track">Chọn (+${p.plasticSavedGrams}g)</button>
-      </div>
+      ${qtyInCart > 0
+        ? `<div class="card-incart">
+        <span class="incart-label"><svg class="ico" aria-hidden="true"><use href="#i-check"></use></svg>Trong giỏ</span>
+        <div class="qty-stepper">
+          <button type="button" data-act="dec" aria-label="Giảm số lượng ${p.name}"${qtyInCart <= 1 ? " disabled" : ""}><svg class="ico" aria-hidden="true"><use href="#i-minus"></use></svg></button>
+          <span class="qty-value">${qtyInCart}</span>
+          <button type="button" data-act="inc" aria-label="Tăng số lượng ${p.name}"><svg class="ico" aria-hidden="true"><use href="#i-plus"></use></svg></button>
+        </div>
+      </div>`
+        : `<div class="card-actions">
+        <button type="button" class="btn btn-outline" data-act="compare">So sánh giá</button>
+        <button type="button" class="btn btn-primary" data-act="add">Thêm vào giỏ</button>
+      </div>`}
     `;
 
-    card.querySelector(".btn-compare").addEventListener("click", () => openCompareModal(p));
     card.querySelector(".btn-impact").addEventListener("click", () => openImpactModal(p));
-    card.querySelector(".btn-track").addEventListener("click", () => recordGreenChoice(p));
     grid.appendChild(card);
   });
 }
@@ -392,9 +217,9 @@ function recordGreenChoice(product) {
   );
 }
 
-// =========================================================
+ 
 // 4. MODAL SO SÁNH GIÁ GIỮA CÁC SẢN PHẨM CÙNG LOẠI
-// =========================================================
+ 
 function openCompareModal(product) {
   document.getElementById("modal-product-title").textContent = `${product.icon} ${product.name}`;
   document.getElementById("modal-product-sub").textContent =
@@ -452,9 +277,9 @@ function openCompareModal(product) {
   document.getElementById("compare-modal").classList.add("open");
 }
 
-// =========================================================
+ 
 // 4b. POPUP "LỢI ÍCH MÔI TRƯỜNG" (đồ họa so sánh tác động)
-// =========================================================
+ 
 // Các hằng số dưới đây là số liệu ước tính phục vụ demo, nên kiểm tra lại nguồn trước khi công bố.
 const PLASTIC_WEEKLY_PER_PERSON_G = 744; // ≈ 38,7 kg nhựa/người/năm (Việt Nam, 2023) chia 52 tuần
 const GRAMS_PER_PLASTIC_BAG = 5.4;       // ≈ 41,3 kg nhựa ≈ 7.600 túi nilon (World Bank)
@@ -539,9 +364,9 @@ function openImpactModal(p) {
   document.getElementById("impact-modal").classList.add("open");
 }
 
-// =========================================================
+ 
 // 4c. THỐNG KÊ LƯỢT GHÉ GIAN HÀNG THEO NGÀY (AUTO 1 LẦN/NGÀY hoặc DBLCLICK)
-// =========================================================
+ 
 const STORE_STATS_KEY = "gpsol_store_stats_v1";
 const sessionVisitedStores = new Set();
 
@@ -703,9 +528,9 @@ function autoOpenDailyStorePopup() {
   }
 }
 
-// =========================================================
+ 
 // 5. GẮN SỰ KIỆN ĐIỀU KHIỂN
-// =========================================================
+ 
 document.getElementById("search-input").addEventListener("input", (e) => {
   state.searchQuery = e.target.value;
   renderProducts();
@@ -798,8 +623,244 @@ document.getElementById("json-modal").addEventListener("click", (e) => {
   }
 });
 
+// Gian hàng đang mở rộng trong mini cart (gian hàng vừa thêm sản phẩm)
+let expandedCartStore = null;
+
 // Khởi tạo giao diện ban đầu
 renderTracker();
 renderStoreTabs();
 renderProducts();
+initCartUi();
 autoOpenDailyStorePopup();
+
+ 
+// 6. GIỎ HÀNG — thao tác trên thẻ sản phẩm, nút header, drawer mini cart
+ 
+function cartModeInfo(store) {
+  const isSupermarket = store && store.type === "supermarket";
+  return {
+    chip: isSupermarket ? "Nhận tại quầy" : "Mở trên sàn",
+    icon: isSupermarket ? "i-store" : "i-bag"
+  };
+}
+
+function renderCartBadge() {
+  const units = CartStore.count();
+  const countEl = document.getElementById("cart-count");
+  const openBtn = document.getElementById("btn-open-cart");
+
+  if (countEl) {
+    countEl.textContent = units;
+    countEl.hidden = units === 0;
+  }
+  if (openBtn) {
+    openBtn.classList.toggle("is-active", units > 0);
+    openBtn.setAttribute("aria-label", `Giỏ hàng, ${units} sản phẩm`);
+  }
+}
+
+function miniCartRowHtml(row) {
+  const p = row.product;
+  return `
+    <div class="mini-row" data-id="${p.id}">
+      <span class="mini-icon" aria-hidden="true">${p.icon}</span>
+      <div>
+        <div class="mini-name">${p.name}</div>
+        <div class="mini-note">${formatVND(p.price)} · ${p.plasticSavedGrams} g</div>
+      </div>
+      <div class="mini-right">
+        <div class="qty-stepper">
+          <button type="button" data-act="dec" aria-label="Giảm số lượng ${p.name}"${row.qty <= 1 ? " disabled" : ""}><svg class="ico" aria-hidden="true"><use href="#i-minus"></use></svg></button>
+          <span class="qty-value">${row.qty}</span>
+          <button type="button" data-act="inc" aria-label="Tăng số lượng ${p.name}"><svg class="ico" aria-hidden="true"><use href="#i-plus"></use></svg></button>
+        </div>
+        <button type="button" class="mini-remove" data-act="remove" aria-label="Xóa ${p.name}"><svg class="ico" aria-hidden="true"><use href="#i-trash"></use></svg></button>
+      </div>
+    </div>
+  `;
+}
+
+function renderMiniCart() {
+  const body = document.getElementById("cart-drawer-body");
+  const foot = document.getElementById("cart-drawer-foot");
+  const sub = document.getElementById("cart-drawer-sub");
+  if (!body || !foot || !sub) return;
+
+  const groups = CartStore.grouped();
+  const totals = CartStore.totals();
+
+  sub.textContent = groups.length
+    ? `${totals.units} sản phẩm · ${groups.length} gian hàng`
+    : "Chưa có sản phẩm";
+
+  if (!groups.length) {
+    body.innerHTML = `
+      <div class="cart-drawer-empty">
+        Giỏ hàng trống.
+        <a class="btn btn-outline" href="cart.html">Xem sản phẩm</a>
+      </div>
+    `;
+    foot.innerHTML = "";
+    return;
+  }
+
+  if (!expandedCartStore || !groups.some((group) => group.store.id === expandedCartStore)) {
+    expandedCartStore = groups[0].store.id;
+  }
+
+  body.innerHTML = groups
+    .map((group) => {
+      const mode = cartModeInfo(group.store);
+      const isOpen = group.store.id === expandedCartStore;
+      return `
+        <div class="mini-store${isOpen ? " open" : ""}">
+          <button type="button" class="mini-store-head" data-toggle="${group.store.id}" aria-expanded="${isOpen}">
+            <span class="mini-store-icon" aria-hidden="true"><svg class="ico"><use href="#${mode.icon}"></use></svg></span>
+            <span class="mini-store-text">
+              <span class="mini-store-name">${group.store.name}</span>
+              <span class="mini-store-mode">${mode.chip}</span>
+            </span>
+            <span class="mini-store-right">
+              <span class="mini-store-amt">${formatVND(group.totals.subtotal)}</span>
+              <span class="mini-store-units">${group.totals.units} sản phẩm</span>
+            </span>
+            <svg class="ico mini-store-chev" aria-hidden="true"><use href="#${isOpen ? "i-chev-up" : "i-chev-down"}"></use></svg>
+          </button>
+          ${isOpen ? group.rows.map(miniCartRowHtml).join("") : ""}
+        </div>
+      `;
+    })
+    .join("");
+
+  foot.innerHTML = `
+    <div class="mini-foot-row mini-foot-total"><span>Tạm tính</span><b>${formatVND(totals.subtotal)}</b></div>
+    <div class="mini-foot-row"><span>Chênh lệch so với đồ thường</span><b>${CartStore.signedMoney(totals.delta)}</b></div>
+    <div class="mini-foot-grams"><span>Nhựa dự kiến giảm · ${totals.grams} g</span><em>Chưa ghi nhận</em></div>
+    <a class="btn btn-primary btn-block" href="cart.html">Xem giỏ hàng</a>
+  `;
+}
+
+function openCartDrawer() {
+  const drawer = document.getElementById("cart-drawer");
+  const scrim = document.getElementById("cart-scrim");
+  const openBtn = document.getElementById("btn-open-cart");
+  if (!drawer || !scrim) return;
+
+  renderMiniCart();
+  drawer.classList.add("open");
+  drawer.setAttribute("aria-hidden", "false");
+  scrim.classList.add("open");
+  document.body.classList.add("cart-drawer-open");
+  if (openBtn) openBtn.setAttribute("aria-expanded", "true");
+
+  const closeBtn = document.getElementById("btn-close-cart");
+  if (closeBtn) closeBtn.focus();
+}
+
+function closeCartDrawer() {
+  const drawer = document.getElementById("cart-drawer");
+  const scrim = document.getElementById("cart-scrim");
+  const openBtn = document.getElementById("btn-open-cart");
+  if (!drawer || !scrim) return;
+
+  drawer.classList.remove("open");
+  drawer.setAttribute("aria-hidden", "true");
+  scrim.classList.remove("open");
+  document.body.classList.remove("cart-drawer-open");
+  if (openBtn) {
+    openBtn.setAttribute("aria-expanded", "false");
+    openBtn.focus();
+  }
+}
+
+function addProductToCart(productId) {
+  const product = CartStore.productById(productId);
+  if (!product) return;
+
+  CartStore.add(productId, 1);
+  expandedCartStore = product.storeId;
+  showToast("Đã thêm vào giỏ", `${product.name} · ${formatVND(product.price)}`);
+}
+
+function handleProductGridClick(event) {
+  const card = event.target.closest(".product-card");
+  if (!card) return;
+
+  const actionEl = event.target.closest("[data-act]");
+  if (!actionEl) return;
+
+  const productId = card.dataset.productId;
+  const action = actionEl.dataset.act;
+
+  if (action === "add") {
+    addProductToCart(productId);
+    return;
+  }
+  if (action === "inc") {
+    CartStore.setQty(productId, CartStore.qtyOf(productId) + 1);
+    return;
+  }
+  if (action === "dec") {
+    CartStore.setQty(productId, CartStore.qtyOf(productId) - 1);
+    return;
+  }
+  if (action === "compare") {
+    const product = CartStore.productById(productId);
+    if (product) openCompareModal(product);
+  }
+}
+
+function handleCartDrawerClick(event) {
+  const toggle = event.target.closest("[data-toggle]");
+  if (toggle) {
+    const storeId = toggle.dataset.toggle;
+    expandedCartStore = expandedCartStore === storeId ? null : storeId;
+    renderMiniCart();
+    return;
+  }
+
+  const actionEl = event.target.closest("[data-act]");
+  if (!actionEl) return;
+
+  const row = event.target.closest(".mini-row");
+  if (!row) return;
+
+  const productId = row.dataset.id;
+  const action = actionEl.dataset.act;
+
+  if (action === "inc") CartStore.setQty(productId, CartStore.qtyOf(productId) + 1);
+  if (action === "dec") CartStore.setQty(productId, CartStore.qtyOf(productId) - 1);
+  if (action === "remove") CartStore.remove(productId);
+}
+
+function initCartUi() {
+  const openBtn = document.getElementById("btn-open-cart");
+  if (!openBtn) return;
+
+  const closeBtn = document.getElementById("btn-close-cart");
+  const scrim = document.getElementById("cart-scrim");
+  const drawerBody = document.getElementById("cart-drawer-body");
+  const productGrid = document.getElementById("product-grid");
+
+  openBtn.addEventListener("click", openCartDrawer);
+  if (closeBtn) closeBtn.addEventListener("click", closeCartDrawer);
+  if (scrim) scrim.addEventListener("click", closeCartDrawer);
+  if (drawerBody) drawerBody.addEventListener("click", handleCartDrawerClick);
+  if (productGrid) productGrid.addEventListener("click", handleProductGridClick);
+
+  document.addEventListener("keydown", (event) => {
+    const drawer = document.getElementById("cart-drawer");
+    if (event.key === "Escape" && drawer && drawer.classList.contains("open")) {
+      closeCartDrawer();
+    }
+  });
+
+  window.addEventListener("cart:change", () => {
+    renderCartBadge();
+    renderMiniCart();
+    renderProducts();
+  });
+
+  renderCartBadge();
+  renderMiniCart();
+}
