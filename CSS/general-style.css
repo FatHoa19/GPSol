@@ -11,6 +11,9 @@
   --accent: #0f766e;
   --amber-bg: #fef3c7;
   --amber-text: #92400e;
+  --danger: #a3392b;
+  --danger-bg: #fbeeec;
+  --danger-border: #e4c3bb;
   --radius: 14px;
   --shadow: 0 4px 18px rgba(18, 42, 28, 0.06);
 }
@@ -1507,21 +1510,6 @@ body.cart-drawer-open .toast-stack {
   margin-top: 10px;
 }
 
-.cart-link-out {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 10px;
-  padding: 0;
-  background: transparent;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--primary-dark);
-}
-
-.cart-link-out:hover {
-  text-decoration: underline;
-}
 
 .cart-suggest {
   background: var(--surface);
@@ -1666,5 +1654,762 @@ body.cart-drawer-open .toast-stack {
     flex-direction: column;
     align-items: flex-start;
     gap: 4px;
+  }
+}
+
+/* =========================================================
+   ĐƠN CỦA TÔI (orders.html)
+   Xác minh hoá đơn → trả lời câu hỏi phân loại → ghi nhận gram
+   ========================================================= */
+.orders-page {
+  padding-bottom: 56px;
+}
+
+/* Thẻ đơn đang chờ */
+.ord-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.ord-card + .ord-card {
+  margin-top: 12px;
+}
+
+.ord-card-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+
+.ord-code {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.ord-status-chip {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+.ord-status-chip.wait {
+  background: var(--amber-bg);
+  color: var(--amber-text);
+}
+
+.ord-status-chip.ready {
+  background: var(--primary-light);
+  color: var(--primary-dark);
+}
+
+.ord-store {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.ord-time {
+  margin-left: auto;
+  font-size: 11.5px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.ord-lines {
+  padding: 4px 18px;
+}
+
+.ord-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.ord-line:last-child {
+  border-bottom: 0;
+}
+
+.ord-line-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: var(--surface-soft);
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.ord-line-name {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.ord-line-meta {
+  font-size: 11.5px;
+  color: var(--muted);
+  margin-top: 1px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ord-line-grams {
+  margin-left: auto;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--primary-dark);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ord-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 18px;
+  background: #fbfdfb;
+  border-top: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+
+.ord-card-sum {
+  font-size: 12.5px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.ord-card-sum b {
+  color: var(--text);
+  font-size: 13.5px;
+}
+
+/* Danh sách đơn đã hoàn tất */
+.ord-done {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.ord-done-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 116px 84px 24px;
+  gap: 12px;
+  align-items: center;
+  padding: 13px 18px;
+  border-bottom: 1px solid var(--border);
+}
+
+.ord-done-row:last-child {
+  border-bottom: 0;
+}
+
+.ord-done-label {
+  font-size: 11.5px;
+  color: var(--muted);
+  margin-top: 1px;
+}
+
+.ord-done-score {
+  font-size: 12.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.ord-done-grams {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--primary-dark);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.ord-done-check {
+  color: var(--primary);
+  display: grid;
+  place-items: center;
+}
+
+.ord-empty {
+  background: var(--surface);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  padding: 22px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.ord-demo-note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 24px;
+  font-size: 12px;
+  color: var(--muted);
+  flex-wrap: wrap;
+}
+
+/* Panel 3 bước */
+.ord-sheet {
+  background: var(--surface);
+  border-radius: 16px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.24);
+  width: 100%;
+  max-width: 720px;
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.ord-sheet-head {
+  padding: 18px 22px 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.ord-sheet-title-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ord-sheet-title {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.ord-sheet-sub {
+  font-size: 12.5px;
+  color: var(--muted);
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ord-steps {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.ord-step {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.ord-step-dot {
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--surface);
+  color: var(--muted);
+}
+
+.ord-step.current {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.ord-step.current .ord-step-dot {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+
+.ord-step.done .ord-step-dot {
+  background: var(--primary-light);
+  border-color: #bcdcc8;
+  color: var(--primary-dark);
+}
+
+.ord-step-bar {
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+  min-width: 12px;
+}
+
+.ord-sheet-body {
+  padding: 20px 22px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.ord-sheet-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 22px;
+  border-top: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+
+.ord-foot-hint {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* Bước 1 — xác minh hoá đơn */
+.ord-receipt {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  background: #fbfdfb;
+}
+
+.ord-receipt-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.ord-receipt-code {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  margin-top: 4px;
+}
+
+.ord-receipt-meta {
+  font-size: 12.5px;
+  color: var(--muted);
+  margin-top: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ord-field {
+  margin-top: 16px;
+}
+
+.ord-field-label {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.ord-field-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ord-code-input {
+  flex: 1;
+  min-width: 180px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #fbfdfb;
+  color: var(--text);
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 14px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  outline: none;
+}
+
+.ord-code-input:focus {
+  border-color: var(--primary);
+  background: var(--surface);
+}
+
+.ord-code-input.is-error {
+  border-color: var(--danger);
+  background: var(--danger-bg);
+}
+
+.ord-field-error {
+  display: none;
+  font-size: 12px;
+  color: var(--danger);
+  margin-top: 6px;
+}
+
+.ord-field-error.show {
+  display: block;
+}
+
+.ord-scan {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.ord-scan-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--primary);
+  animation: ordPulse 0.9s ease-in-out infinite;
+}
+
+@keyframes ordPulse {
+  0%,
+  100% {
+    opacity: 0.3;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+}
+
+.ord-verified {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--primary-light);
+  border: 1px solid #bcdcc8;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--primary-dark);
+}
+
+/* Bước 2 — câu hỏi phân loại */
+.ord-q-progress {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ord-q-product {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.ord-q-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--surface-soft);
+  display: grid;
+  place-items: center;
+  font-size: 21px;
+  flex-shrink: 0;
+}
+
+.ord-q-name {
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.ord-q-meta {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 1px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ord-q-text {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.4;
+  margin-bottom: 14px;
+}
+
+.ord-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ord-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 13px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  text-align: left;
+  font-size: 14px;
+}
+
+.ord-option:hover:not(:disabled) {
+  border-color: var(--primary);
+  background: var(--surface-soft);
+}
+
+.ord-option:disabled {
+  cursor: default;
+}
+
+.ord-option-mark {
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  border: 1.5px solid #c4d6cb;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  color: transparent;
+}
+
+.ord-option-tag {
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.ord-option.is-correct {
+  border-color: var(--primary);
+  background: var(--primary-light);
+}
+
+.ord-option.is-correct .ord-option-mark {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+
+.ord-option.is-correct .ord-option-tag {
+  color: var(--primary-dark);
+}
+
+.ord-option.is-wrong {
+  border-color: #d98f81;
+  background: var(--danger-bg);
+}
+
+.ord-option.is-wrong .ord-option-mark {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #fff;
+}
+
+.ord-option.is-wrong .ord-option-tag {
+  color: var(--danger);
+}
+
+.ord-option.is-muted {
+  opacity: 0.55;
+}
+
+.ord-feedback {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #fbfdfb;
+  font-size: 13px;
+}
+
+.ord-feedback.ok {
+  border-color: #bcdcc8;
+  background: var(--primary-light);
+}
+
+.ord-feedback.bad {
+  border-color: var(--danger-border);
+  background: var(--danger-bg);
+}
+
+.ord-feedback-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+}
+
+.ord-feedback.ok .ord-feedback-title {
+  color: var(--primary-dark);
+}
+
+.ord-feedback.bad .ord-feedback-title {
+  color: var(--danger);
+}
+
+.ord-feedback-body {
+  margin-top: 4px;
+}
+
+/* Bước 3 — kết quả */
+.ord-result-hero {
+  text-align: center;
+  padding: 6px 0 4px;
+}
+
+.ord-result-score {
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.ord-result-score small {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.ord-result-grams {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.ord-result-grams b {
+  font-size: 20px;
+  color: var(--primary-dark);
+  font-variant-numeric: tabular-nums;
+}
+
+.ord-result-bar {
+  margin: 14px 0 4px;
+}
+
+.ord-result-bar-labels {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 11.5px;
+  color: var(--muted);
+  margin-bottom: 5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ord-result-track {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--surface-soft);
+  overflow: hidden;
+}
+
+.ord-result-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--primary);
+  transition: width 0.4s ease;
+}
+
+.ord-result-table {
+  margin-top: 18px;
+  border-top: 1px solid var(--border);
+}
+
+.ord-result-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 130px 130px 86px;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+
+.ord-result-row.head {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.ord-result-name {
+  font-weight: 600;
+}
+
+.ord-result-material {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 1px;
+  letter-spacing: 0.04em;
+}
+
+.ord-result-choice {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.35;
+}
+
+.ord-result-verdict {
+  text-align: right;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ord-result-verdict span {
+  margin-right: 4px;
+}
+
+.ord-result-verdict.ok {
+  color: var(--primary-dark);
+}
+
+.ord-result-verdict.bad {
+  color: var(--danger);
+}
+
+@media (max-width: 620px) {
+  .ord-done-row {
+    grid-template-columns: minmax(0, 1fr) 74px;
+    row-gap: 6px;
+  }
+
+  .ord-done-grams {
+    text-align: left;
+  }
+
+  .ord-step-name {
+    display: none;
+  }
+
+  .ord-result-row {
+    grid-template-columns: minmax(0, 1fr) 78px;
+  }
+
+  .ord-result-row.head span:nth-child(2),
+  .ord-result-row.head span:nth-child(3),
+  .ord-result-row .ord-result-choice {
+    display: none;
   }
 }

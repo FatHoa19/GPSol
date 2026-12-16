@@ -9,13 +9,13 @@ const cartCountEl = document.getElementById("cart-count");
 const CART_MODE = {
   supermarket: {
     chip: "Nhận tại quầy",
-    foot: "Mua trực tiếp tại quầy",
+    foot: "Mua trực tiếp tại quầy, xác minh bằng mã trên hoá đơn",
     action: "Xác nhận đã mua tại quầy"
   },
   ecommerce: {
-    chip: "Mở trên sàn",
-    foot: "Thanh toán trên sàn đối tác",
-    action: "Xem sản phẩm tại sàn"
+    chip: "Mua trên sàn",
+    foot: "Sàn gửi hoá đơn điện tử, đối chiếu tự động",
+    action: "Xác nhận đã đặt trên sàn"
   }
 };
 
@@ -145,11 +145,11 @@ function cartSummaryHtml(groups) {
       const mode = cartMode(group.store);
       const isSupermarket = group.store.type === "supermarket";
       const actionHtml = isSupermarket
-        ? `<button type="button" class="btn btn-primary btn-block" data-buy="${group.store.id}">
+        ? `<button type="button" class="btn btn-primary btn-block" data-buy="${group.store.id}" data-channel="instore">
              <svg class="ico" aria-hidden="true"><use href="#i-store"></use></svg>${mode.action}
            </button>`
-        : `<button type="button" class="cart-link-out" data-sell="${group.store.id}">
-             ${mode.action}<svg class="ico" aria-hidden="true"><use href="#i-external"></use></svg>
+        : `<button type="button" class="btn btn-outline btn-block" data-buy="${group.store.id}" data-channel="online">
+             <svg class="ico" aria-hidden="true"><use href="#i-external"></use></svg>${mode.action}
            </button>`;
 
       return `
@@ -178,7 +178,7 @@ function cartSummaryHtml(groups) {
         <span class="cart-pending-flag">Chưa ghi nhận</span>
       </div>
       <div class="cart-pending-figure">${all.grams}<small>g</small></div>
-      <div class="cart-pending-note">Ghi vào Green Tracker sau khi mua xong</div>
+      <div class="cart-pending-note">Ghi vào Green Tracker sau khi xác minh hoá đơn</div>
     </div>
 
     ${storeActions}
@@ -227,19 +227,32 @@ function showCartToast(title, message) {
   setTimeout(() => toast.remove(), 3600);
 }
 
-function confirmStorePurchase(storeId) {
+// Chốt một nhóm gian hàng thành đơn, rồi sang trang Đơn của tôi.
+// Mua tại quầy: đơn chờ xác minh (nhập mã hoá đơn giấy).
+// Mua trên sàn: sàn gửi hoá đơn điện tử nên đơn đã xác minh, vào thẳng câu hỏi.
+// Gram chỉ vào Green Tracker sau khi xác minh + trả lời câu hỏi.
+function confirmStorePurchase(storeId, channel) {
   const group = CartStore.grouped().find((g) => g.store.id === storeId);
   if (!group) return;
 
+  const online = channel === "online";
+  const order = OrdersStore.createFromCart(group, channel);
   const grams = group.totals.grams;
-  CartStore.addToTracker(grams, group.totals.units);
+  const questions = group.rows.length;
+
   CartStore.removeStore(storeId);
   renderCartPage();
 
   showCartToast(
-    "Đã ghi nhận mua tại quầy",
-    `+${grams} g nhựa từ ${group.store.name} đã vào Green Tracker.`
+    online ? "Sàn đã gửi hoá đơn điện tử" : "Đã tạo đơn chờ xác minh",
+    online
+      ? `${order.code} · trả lời ${questions} câu để ghi nhận ${grams} g.`
+      : `${order.code} · ${grams} g sẽ ghi nhận sau khi trả lời ${questions} câu hỏi.`
   );
+
+  window.setTimeout(() => {
+    window.location.href = `orders.html#mo=${order.code}`;
+  }, 900);
 }
 
 // Sự kiện trên danh sách giỏ
@@ -264,18 +277,8 @@ cartLedgerEl.addEventListener("click", (event) => {
 
 cartSummaryEl.addEventListener("click", (event) => {
   const buyBtn = event.target.closest("[data-buy]");
-  if (buyBtn) {
-    confirmStorePurchase(buyBtn.dataset.buy);
-    return;
-  }
-
-  const sellBtn = event.target.closest("[data-sell]");
-  if (sellBtn) {
-    showCartToast(
-      "Bản demo chưa nối sàn đối tác",
-      "Giỏ của bạn được giữ nguyên, không ghi nhận tác động."
-    );
-  }
+  if (!buyBtn) return;
+  confirmStorePurchase(buyBtn.dataset.buy, buyBtn.dataset.channel || "instore");
 });
 
 window.addEventListener("cart:change", renderCartPage);
