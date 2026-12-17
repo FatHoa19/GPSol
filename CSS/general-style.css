@@ -2843,3 +2843,37 @@ body.cart-drawer-open .toast-stack {
     align-self: flex-start;
   }
 }
+
+/* ===== Mức uy tín sản phẩm (3 mức) ===== */
+.trust-row {
+  margin-top: -6px;
+}
+
+.trust-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.trust-excellent {
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #f3d27a;
+}
+
+.trust-good {
+  background: var(--primary-light);
+  color: var(--primary-dark);
+  border: 1px solid #b9d9c6;
+}
+
+.trust-fair {
+  background: var(--surface-soft);
+  color: var(--muted);
+  border: 1px solid var(--border);
+}

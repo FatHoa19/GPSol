@@ -116,13 +116,14 @@ function renderStoreTabs() {
 // Sản phẩm cùng category (chỉ lấy từ catalog thật), trừ chính nó
 function getSimilarProducts(product) {
   return SAMPLE_DATA.products.filter(
-    (p) => p.category === product.category && p.id !== product.id
+    (p) => p.category === product.category && p.id !== product.id && TrustScore.isListed(p)
   );
 }
 
 function getFilteredProducts() {
   const q = state.searchQuery.trim().toLowerCase();
   return SAMPLE_DATA.products.filter((p) => {
+    if (!TrustScore.isListed(p)) return false;
     const matchStore = state.selectedStore === "all" || p.storeId === state.selectedStore;
     const matchFilter = state.selectedFilter === "all" || p.filters.includes(state.selectedFilter);
     const matchQuery = !q ||
@@ -168,6 +169,7 @@ function renderProducts() {
         <span class="store-chip">${p.storeName}</span>
       </div>
       <h3 class="product-name">${p.name}</h3>
+      <div class="trust-row">${TrustScore.chipHtml(p)}</div>
       <div class="green-id-box">
         <div class="green-id-title">Thẻ căn cước xanh · Giảm ${p.plasticSavedGrams}g nhựa</div>
         <div class="badge-row">
@@ -244,7 +246,7 @@ function openCompareModal(product) {
     row.innerHTML = `
       <div>
         <div style="font-weight:700; font-size:14.5px;">
-          ${item.storeName} ${isBest ? '<span class="eco-badge">Giá tốt nhất</span>' : ""}
+          ${item.storeName} ${TrustScore.chipHtml(item, true)} ${isBest ? '<span class="eco-badge">Giá tốt nhất</span>' : ""}
         </div>
         <div style="font-size:12.5px; color:var(--muted);">${item.name}${viewingText} · ${item.note}</div>
       </div>
