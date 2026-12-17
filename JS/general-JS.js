@@ -236,12 +236,9 @@ function openCompareModal(product) {
 
   items.forEach((item) => {
     const isBest = item.price === minPrice;
-    const store = SAMPLE_DATA.stores.find((s) => s.id === item.storeId);
     const row = document.createElement("div");
     row.className = `offer-item ${isBest ? "offer-best" : ""}`;
-    const actionButton = store.type === "supermarket"
-      ? ""
-      : '<button type="button" class="btn btn-primary btn-offer-action">Đến nơi bán</button>';
+    const actionButton = '<button type="button" class="btn btn-primary btn-offer-action">Đến nơi bán</button>';
     const viewingText = item.id === product.id ? " (đang xem)" : "";
 
     row.innerHTML = `
@@ -398,15 +395,41 @@ function createInitialDailyStats(today, prevFollowed) {
 
 function loadDailyStoreStats() {
   const today = getTodayKey();
+  const partnerStores = SAMPLE_DATA.stores.filter((s) => s.id !== "all");
+  const validIds = new Set(partnerStores.map((s) => s.id));
+
   try {
     const raw = localStorage.getItem(STORE_STATS_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
       if (parsed.date === today && parsed.statsByStore) {
-        return parsed;
+        const statsByStore = {};
+        partnerStores.forEach((s, idx) => {
+          statsByStore[s.id] = parsed.statsByStore[s.id] || {
+            visits: 160 + idx * 55,
+            gramsSaved: 9500 + idx * 3200
+          };
+        });
+        const prevFollowed = Array.isArray(parsed.followedStores)
+          ? parsed.followedStores.filter((id) => validIds.has(id))
+          : [];
+        const followedStores = [...prevFollowed];
+        partnerStores.forEach((s) => {
+          if (!parsed.statsByStore[s.id] && !followedStores.includes(s.id)) {
+            followedStores.push(s.id);
+          }
+        });
+        return {
+          ...parsed,
+          followedStores,
+          statsByStore
+        };
       }
-      // Sang ngày mới: reset số liệu ngày mới nhưng giữ nguyên danh sách đang theo dõi
-      return createInitialDailyStats(today, parsed.followedStores);
+      // Sang ngày mới: reset số liệu ngày mới nhưng giữ nguyên các sàn đang theo dõi hợp lệ
+      const prevFollowed = Array.isArray(parsed.followedStores)
+        ? parsed.followedStores.filter((id) => validIds.has(id))
+        : undefined;
+      return createInitialDailyStats(today, prevFollowed);
     }
   } catch (e) {}
   return createInitialDailyStats(today);
@@ -488,7 +511,7 @@ function openStoreStatsModal(storeId, isAuto = false) {
     const st = dailyStoreStats.statsByStore[storeId];
     const isFollowed = dailyStoreStats.followedStores.includes(storeId);
 
-    titleEl.textContent = `🏪 ${store.name}`;
+    titleEl.textContent = `🛍️ ${store.name}`;
     subEl.textContent = `${store.meta} · Thống kê hôm nay (${dailyStoreStats.date})`;
 
     bodyEl.innerHTML = `
@@ -567,11 +590,11 @@ document.getElementById("btn-reset-tracker").addEventListener("click", () => {
 document.getElementById("btn-notify").addEventListener("click", () => {
   showToast(
     "Nhắc nhở sống xanh từ GPSol",
-    "Hôm nay đi siêu thị? Đừng quên chọn Túi rác tự hủy hoặc mang túi vải để giảm thêm 80g nhựa nhé!"
+    "Hôm nay mua sắm online? Đừng quên chọn Túi rác tự hủy hoặc bình nước tái sử dụng để giảm thêm rác thải nhựa nhé!"
   );
   if ("Notification" in window && Notification.permission === "granted") {
     new Notification("Green Hub", {
-      body: "Gợi ý hôm nay: Túi rác tự hủy sinh học đang có giá tốt tại Siêu thị Xanh Demo!"
+      body: "Gợi ý hôm nay: Túi rác tự hủy sinh học đang có giá tốt trên Sàn Xanh Mall Demo!"
     });
   } else if ("Notification" in window && Notification.permission !== "denied") {
     Notification.requestPermission().catch(() => {});
@@ -636,11 +659,10 @@ autoOpenDailyStorePopup();
  
 // 6. GIỎ HÀNG — thao tác trên thẻ sản phẩm, nút header, drawer mini cart
  
-function cartModeInfo(store) {
-  const isSupermarket = store && store.type === "supermarket";
+function cartModeInfo() {
   return {
-    chip: isSupermarket ? "Nhận tại quầy" : "Mở trên sàn",
-    icon: isSupermarket ? "i-store" : "i-bag"
+    chip: "Mở trên sàn",
+    icon: "i-bag"
   };
 }
 

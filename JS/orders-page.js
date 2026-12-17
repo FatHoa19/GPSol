@@ -1,6 +1,6 @@
 
 // TRANG ĐƠN CỦA TÔI (orders.html)
-// Danh sách đơn + panel: xác minh → câu hỏi → kết quả
+// Danh sách đơn + panel: hoá đơn điện tử → câu hỏi → kết quả
 // Nạp sau: app-data.js, cart-store.js, order-data.js
 
 const TRACKER_KEY = "greenhub_tracker_v1";
@@ -55,11 +55,8 @@ function renderCartBadge() {
 // ---------------------------------------------------------
 function orderCardHtml(order) {
   const summary = orderSummary(order);
-  const waiting = order.status === "verify";
-  const chip = waiting
-    ? `<span class="ord-status-chip wait">Chờ xác minh</span>`
-    : `<span class="ord-status-chip ready">Chờ trả lời</span>`;
-  const label = waiting ? "Xác minh đơn" : `Trả lời ${answerLines(order).length} câu`;
+  const chip = `<span class="ord-status-chip ready">Chờ trả lời</span>`;
+  const label = `Trả lời ${answerLines(order).length} câu`;
 
   const lines = order.lines
     .map((line) => {
@@ -143,7 +140,7 @@ function openPanel(code) {
   const order = OrdersStore.find(code);
   if (!order) return;
   activeCode = code;
-  step = order.status === "verify" ? 1 : 2;
+  step = 2;
   qIndex = 0;
   renderPanel();
   backdropEl.classList.add("open");
@@ -156,15 +153,12 @@ function closePanel() {
 }
 
 function renderSteps() {
-  const labels = ["Xác minh", "Câu hỏi", "Kết quả"];
-  const order = OrdersStore.find(activeCode);
-  const verified = Boolean(order && order.verifiedAt);
+  const labels = ["Hoá đơn ĐT", "Câu hỏi", "Kết quả"];
 
   stepsEl.innerHTML = labels
     .map((label, index) => {
       const number = index + 1;
-      // Bước 1 đã xong ngay khi hoá đơn được xác minh
-      const done = number < step || (number === 1 && verified && step === 1);
+      const done = number < step;
       const state = done ? "done" : number === step ? "current" : "";
       const dot = done ? "✓" : number;
       return `
@@ -183,96 +177,11 @@ function renderPanel() {
   if (!order) return;
 
   sheetTitleEl.textContent = `Đơn ${order.code}`;
-  sheetSubEl.textContent =
-    `${order.storeName} · ${order.createdAt}` +
-    (order.channel === "online" ? " · hoá đơn điện tử" : "");
+  sheetSubEl.textContent = `${order.storeName} · ${order.createdAt} · hoá đơn điện tử`;
   renderSteps();
 
-  if (step === 1) renderStepVerify(order);
   if (step === 2) renderStepQuestion(order);
   if (step === 3) renderStepResult(order);
-}
-
-function renderStepVerify(order) {
-  const summary = orderSummary(order);
-
-  bodyEl.innerHTML = `
-    <div class="ord-receipt">
-      <div class="ord-receipt-label">Mã đơn in trên hoá đơn</div>
-      <div class="ord-receipt-code">${order.code}</div>
-      <div class="ord-receipt-meta">
-        ${order.storeName} · ${summary.units} sản phẩm · ${CartStore.money(summary.price)} · ${summary.grams} g
-      </div>
-    </div>
-
-    <div class="ord-field">
-      <label class="ord-field-label" for="ord-code-input">Nhập mã in trên hoá đơn để xác nhận đã mua</label>
-      <div class="ord-field-row">
-        <input
-          id="ord-code-input"
-          class="ord-code-input"
-          type="text"
-          placeholder="GPS-XXXXX"
-          autocomplete="off"
-          spellcheck="false"
-          ${order.verifiedAt ? "disabled" : ""}
-        />
-        <button type="button" class="btn btn-outline" id="ord-btn-scan" ${order.verifiedAt ? "disabled" : ""}>Quét mã</button>
-      </div>
-      <div class="ord-field-error" id="ord-code-error">Mã không khớp với hoá đơn của đơn này.</div>
-    </div>
-
-    <div id="ord-scan-area"></div>
-    ${order.verifiedAt ? `<div class="ord-verified"><span aria-hidden="true">✓</span>Đã xác minh hoá đơn · ${order.verifiedAt}</div>` : ""}
-  `;
-
-  if (order.verifiedAt) {
-    footEl.innerHTML = `
-      <span class="ord-foot-hint">Đã xác minh ${order.verifiedAt}</span>
-      <button type="button" class="btn btn-primary" id="ord-btn-next">Sang câu hỏi</button>
-    `;
-    document.getElementById("ord-btn-next").addEventListener("click", () => {
-      step = 2;
-      qIndex = 0;
-      renderPanel();
-    });
-    return;
-  }
-
-  const input = document.getElementById("ord-code-input");
-  const error = document.getElementById("ord-code-error");
-  const scanBtn = document.getElementById("ord-btn-scan");
-
-  footEl.innerHTML = `
-    <span class="ord-foot-hint">Chưa xác minh thì chưa ghi nhận tác động</span>
-    <button type="button" class="btn btn-primary" id="ord-btn-next" disabled>Sang câu hỏi</button>
-  `;
-
-  function doVerify() {
-    const value = (input.value || "").trim().toUpperCase();
-    if (value !== order.code) {
-      input.classList.add("is-error");
-      error.classList.add("show");
-      return;
-    }
-
-    input.classList.remove("is-error");
-    error.classList.remove("show");
-    scanBtn.disabled = true;
-    document.getElementById("ord-scan-area").innerHTML = `
-      <div class="ord-scan"><span class="ord-scan-dot"></span>Đang quét mã hoá đơn…</div>
-    `;
-
-    window.setTimeout(() => {
-      OrdersStore.markVerified(order.code);
-      renderPanel();
-    }, 1200);
-  }
-
-  scanBtn.addEventListener("click", doVerify);
-  input.addEventListener("keydown", (event) => {
-    if (event.key === "Enter") doVerify();
-  });
 }
 
 function renderStepQuestion(order) {

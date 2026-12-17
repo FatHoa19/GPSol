@@ -6,21 +6,14 @@ const cartSummaryEl = document.getElementById("cart-summary");
 const cartMetaEl = document.getElementById("cart-title-meta");
 const cartCountEl = document.getElementById("cart-count");
 
-const CART_MODE = {
-  supermarket: {
-    chip: "Nhận tại quầy",
-    foot: "Mua trực tiếp tại quầy, xác minh bằng mã trên hoá đơn",
-    action: "Xác nhận đã mua tại quầy"
-  },
-  ecommerce: {
-    chip: "Mua trên sàn",
-    foot: "Sàn gửi hoá đơn điện tử, đối chiếu tự động",
-    action: "Xác nhận đã đặt trên sàn"
-  }
+const ONLINE_CART_MODE = {
+  chip: "Mua trên sàn",
+  foot: "Sàn gửi hoá đơn điện tử, đối chiếu tự động",
+  action: "Xác nhận đã đặt trên sàn"
 };
 
-function cartMode(store) {
-  return CART_MODE[(store && store.type) || "ecommerce"] || CART_MODE.ecommerce;
+function cartMode() {
+  return ONLINE_CART_MODE;
 }
 
 function deltaText(value) {
@@ -28,8 +21,8 @@ function deltaText(value) {
   return `${CartStore.signedMoney(value)} so với thường`;
 }
 
-function storeIcon(store) {
-  return (store && store.type) === "supermarket" ? "i-store" : "i-bag";
+function storeIcon() {
+  return "i-bag";
 }
 
 function cartRowHtml(row) {
@@ -86,7 +79,7 @@ function cartGroupHtml(group) {
       ${group.rows.map(cartRowHtml).join("")}
       <div class="cart-group-foot">
         <span class="cart-foot-mode">
-          <svg class="ico" aria-hidden="true"><use href="#${group.store.type === "supermarket" ? "i-store" : "i-external"}"></use></svg>
+          <svg class="ico" aria-hidden="true"><use href="#i-external"></use></svg>
           ${mode.foot}
         </span>
         <span class="cart-foot-right">
@@ -143,14 +136,9 @@ function cartSummaryHtml(groups) {
   const storeActions = groups
     .map((group) => {
       const mode = cartMode(group.store);
-      const isSupermarket = group.store.type === "supermarket";
-      const actionHtml = isSupermarket
-        ? `<button type="button" class="btn btn-primary btn-block" data-buy="${group.store.id}" data-channel="instore">
-             <svg class="ico" aria-hidden="true"><use href="#i-store"></use></svg>${mode.action}
-           </button>`
-        : `<button type="button" class="btn btn-outline btn-block" data-buy="${group.store.id}" data-channel="online">
-             <svg class="ico" aria-hidden="true"><use href="#i-external"></use></svg>${mode.action}
-           </button>`;
+      const actionHtml = `<button type="button" class="btn btn-primary btn-block" data-buy="${group.store.id}">
+        <svg class="ico" aria-hidden="true"><use href="#i-external"></use></svg>${mode.action}
+      </button>`;
 
       return `
         <div class="cart-store-action">
@@ -227,16 +215,14 @@ function showCartToast(title, message) {
   setTimeout(() => toast.remove(), 3600);
 }
 
-// Chốt một nhóm gian hàng thành đơn, rồi sang trang Đơn của tôi.
-// Mua tại quầy: đơn chờ xác minh (nhập mã hoá đơn giấy).
-// Mua trên sàn: sàn gửi hoá đơn điện tử nên đơn đã xác minh, vào thẳng câu hỏi.
-// Gram chỉ vào Green Tracker sau khi xác minh + trả lời câu hỏi.
-function confirmStorePurchase(storeId, channel) {
+// Chốt một nhóm sàn TMĐT thành đơn, rồi sang trang Đơn của tôi.
+// Sàn gửi hoá đơn điện tử nên đơn đã đối chiếu sẵn, vào thẳng câu hỏi.
+// Gram chỉ vào Green Tracker sau khi trả lời câu hỏi phân loại.
+function confirmStorePurchase(storeId) {
   const group = CartStore.grouped().find((g) => g.store.id === storeId);
   if (!group) return;
 
-  const online = channel === "online";
-  const order = OrdersStore.createFromCart(group, channel);
+  const order = OrdersStore.createFromCart(group);
   const grams = group.totals.grams;
   const questions = group.rows.length;
 
@@ -244,10 +230,8 @@ function confirmStorePurchase(storeId, channel) {
   renderCartPage();
 
   showCartToast(
-    online ? "Sàn đã gửi hoá đơn điện tử" : "Đã tạo đơn chờ xác minh",
-    online
-      ? `${order.code} · trả lời ${questions} câu để ghi nhận ${grams} g.`
-      : `${order.code} · ${grams} g sẽ ghi nhận sau khi trả lời ${questions} câu hỏi.`
+    "Sàn đã gửi hoá đơn điện tử",
+    `${order.code} · trả lời ${questions} câu để ghi nhận ${grams} g.`
   );
 
   window.setTimeout(() => {
@@ -278,7 +262,7 @@ cartLedgerEl.addEventListener("click", (event) => {
 cartSummaryEl.addEventListener("click", (event) => {
   const buyBtn = event.target.closest("[data-buy]");
   if (!buyBtn) return;
-  confirmStorePurchase(buyBtn.dataset.buy, buyBtn.dataset.channel || "instore");
+  confirmStorePurchase(buyBtn.dataset.buy);
 });
 
 window.addEventListener("cart:change", renderCartPage);

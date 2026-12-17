@@ -6,7 +6,7 @@
 //   trả lời sai  → 30% số gram
 // Đáp án đúng lấy theo vật liệu của nhóm sản phẩm, không khai tay
 // từng sản phẩm, nên thêm sản phẩm mới chỉ cần đúng category.
- 
+
 const ORDERS_KEY = "gpsol_orders_v1";
 const RATIO_CORRECT = 1;
 const RATIO_WRONG = 0.3;
@@ -36,13 +36,13 @@ const MATERIALS = {
     ]
   },
   SOAP: {
-    label: "Chai nước rửa",
-    question: "Chai nước rửa chén sinh học sau khi dùng hết thì làm gì?",
+    label: "Chai/túi nước rửa sinh học",
+    question: "Bao bì nước rửa chén sinh học sau khi dùng hết thì làm gì?",
     correct: "refill",
-    evidence: "Bao bì dùng lại được tại trạm refill của siêu thị, giảm 10% cho lần mua sau.",
+    evidence: "Bao bì dùng lại được qua điểm thu hồi hoặc chương trình refill của nhãn hàng, giảm 10% cho lần mua sau.",
     routes: [
       { id: "recycle", label: "Cho vào thùng tái chế" },
-      { id: "refill", label: "Mang tới trạm refill" },
+      { id: "refill", label: "Gửi thu hồi / nạp lại (refill)" },
       { id: "general_waste", label: "Rác sinh hoạt" }
     ]
   },
@@ -78,6 +78,72 @@ const MATERIALS = {
       { id: "textile", label: "Điểm thu gom vải cũ" },
       { id: "compost_home", label: "Ủ tại nhà" }
     ]
+  },
+  BOTTLE: {
+    label: "Thủy tinh / Inox 304",
+    question: "Bình nước cá nhân bằng thủy tinh hoặc inox khi cũ hỏng thì xử lý thế nào?",
+    correct: "recycle",
+    evidence: "Tháo gioăng silicon rồi đưa thân thủy tinh/inox tới điểm thu gom tái chế để tái nấu luyện hiệu quả.",
+    routes: [
+      { id: "recycle", label: "Tháo gioăng, bỏ điểm thu gom tái chế" },
+      { id: "general_waste", label: "Vứt chung vào rác sinh hoạt" },
+      { id: "compost_home", label: "Chôn ủ hữu cơ tại nhà" }
+    ]
+  },
+  LOOFAH: {
+    label: "Xơ mướp / Xơ dừa",
+    question: "Bông rửa chén xơ mướp hoặc bàn chải xơ dừa sau khi dùng mòn thì bỏ vào đâu?",
+    correct: "compost_home",
+    evidence: "Xơ thực vật 100% tự nhiên phân hủy hoàn toàn trong đất hoặc thùng ủ hữu cơ gia đình.",
+    routes: [
+      { id: "compost_home", label: "Cắt nhỏ để ủ phân hữu cơ tại nhà" },
+      { id: "recycle", label: "Cho vào thùng tái chế nhựa" },
+      { id: "general_waste", label: "Đốt bỏ cùng rác hỗn hợp" }
+    ]
+  },
+  BEESWAX: {
+    label: "Cotton sáp ong / Giấy nến mộc",
+    question: "Màng bọc sáp ong hoặc giấy nến không tẩy trắng sau khi hết hạn dùng thì làm gì?",
+    correct: "compost_home",
+    evidence: "Vải cotton tự nhiên phủ sáp ong và giấy mộc không tráng nhựa có thể cắt nhỏ để ủ compost tại nhà.",
+    routes: [
+      { id: "general_waste", label: "Bỏ vào rác thải nhựa khó phân hủy" },
+      { id: "compost_home", label: "Cắt nhỏ ủ compost tại nhà" },
+      { id: "recycle", label: "Bỏ vào thùng tái chế nhựa màng mỏng" }
+    ]
+  },
+  LAUNDRY: {
+    label: "Giấy / Bao bì giặt sinh học",
+    question: "Hộp giấy carton của giấy giặt hoặc túi refill sau khi dùng hết nên xử lý ra sao?",
+    correct: "recycle",
+    evidence: "Hộp giấy khô sạch gấp phẳng sẽ tái chế thành bột giấy mới dễ dàng khi phân loại đúng.",
+    routes: [
+      { id: "recycle", label: "Gấp phẳng, bỏ điểm thu gom tái chế giấy" },
+      { id: "general_waste", label: "Bỏ chung với rác ướt sinh hoạt" },
+      { id: "compost_industrial", label: "Đưa tới trạm ủ nhựa sinh học PLA" }
+    ]
+  },
+  WOOD_CUTLERY: {
+    label: "Gỗ / Tre / Bã cà phê",
+    question: "Thìa dĩa gỗ, tre hoặc bã cà phê sau khi hỏng không dùng được nữa thì bỏ vào đâu?",
+    correct: "compost_home",
+    evidence: "Vật liệu gỗ và bã cà phê không phủ sơn/nhựa sẽ phân hủy sinh học trong đất hoặc thùng ủ hữu cơ.",
+    routes: [
+      { id: "recycle", label: "Cho vào thùng tái chế kim loại" },
+      { id: "compost_home", label: "Ủ phân hữu cơ tại nhà" },
+      { id: "general_waste", label: "Thải ra cống rãnh hoặc đốt" }
+    ]
+  },
+  SOLID_BAR: {
+    label: "Mỹ phẩm dạng bánh bọc giấy",
+    question: "Hộp giấy bọc bánh dầu gội hoặc xà phòng thiên nhiên sau khi mở dùng thì bỏ vào đâu?",
+    correct: "recycle",
+    evidence: "Giấy kraft không màng co nhựa giữ khô sạch sẽ được thu hồi tái chế gần như hoàn toàn.",
+    routes: [
+      { id: "general_waste", label: "Vứt lẫn vào rác thải ướt nhà tắm" },
+      { id: "recycle", label: "Phân loại vào thùng tái chế giấy khô sạch" },
+      { id: "refill", label: "Mang hộp giấy tới trạm chiết rót chất lỏng" }
+    ]
   }
 };
 
@@ -88,7 +154,13 @@ const CATEGORY_MATERIAL = {
   "dish-soap": "SOAP",
   straw: "STAINLESS",
   "food-box": "BAGASSE",
-  "shopping-bag": "CANVAS"
+  "shopping-bag": "CANVAS",
+  "water-bottle": "BOTTLE",
+  loofah: "LOOFAH",
+  "beeswax-wrap": "BEESWAX",
+  "laundry-sheet": "LAUNDRY",
+  "wooden-cutlery": "WOOD_CUTLERY",
+  "solid-cosmetic": "SOLID_BAR"
 };
 
 function materialOf(product) {
@@ -177,7 +249,7 @@ const OrdersStore = (function () {
     return `GPS-${tail}`;
   }
 
-  // Dữ liệu mẫu: 1 đơn đã xác minh chờ trả lời + 1 đơn đã xong
+  // Dữ liệu mẫu: 1 đơn sàn TMĐT đã đối chiếu hoá đơn điện tử + 1 đơn đã xong
   function seed() {
     return {
       pending: [
@@ -199,7 +271,7 @@ const OrdersStore = (function () {
       done: [
         {
           code: "GPS-5K1MP",
-          storeName: "Siêu thị Xanh Demo",
+          storeName: "Sàn Xanh Mall Demo",
           completedAt: "14/12",
           correct: 3,
           total: 3,
@@ -209,13 +281,25 @@ const OrdersStore = (function () {
     };
   }
 
+  function normalizePendingOrder(order) {
+    if (!order) return order;
+    return {
+      ...order,
+      channel: "online",
+      verifiedAt: order.verifiedAt || order.createdAt || nowLabel(),
+      status: "answer"
+    };
+  }
+
   function read() {
     try {
       const raw = localStorage.getItem(ORDERS_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
         return {
-          pending: Array.isArray(parsed.pending) ? parsed.pending : [],
+          pending: Array.isArray(parsed.pending)
+            ? parsed.pending.map(normalizePendingOrder)
+            : [],
           done: Array.isArray(parsed.done) ? parsed.done : []
         };
       }
@@ -255,34 +339,25 @@ const OrdersStore = (function () {
     return order;
   }
 
-  // Tạo đơn từ một nhóm gian hàng trong giỏ.
-  // - "instore": mua tại quầy giữ hoá đơn giấy → phải nhập mã để xác minh
-  // - "online": sàn gửi hoá đơn điện tử → đối chiếu tự động, vào thẳng câu hỏi
-  function createFromCart(group, channel) {
+  // Tạo đơn từ một nhóm sàn TMĐT trong giỏ:
+  // Sàn gửi hoá đơn điện tử → đối chiếu tự động, vào thẳng câu hỏi phân loại.
+  function createFromCart(group) {
     const db = read();
-    const online = channel === "online";
+    const timestamp = nowLabel();
     const order = {
       code: makeCode(),
       storeId: group.store.id,
       storeName: group.store.name,
-      channel: online ? "online" : "instore",
-      createdAt: nowLabel(),
-      verifiedAt: online ? nowLabel() : null,
-      status: online ? "answer" : "verify",
+      channel: "online",
+      createdAt: timestamp,
+      verifiedAt: timestamp,
+      status: "answer",
       lines: group.rows.map((row) => ({ id: row.id, qty: row.qty })),
       answers: {}
     };
     db.pending.unshift(order);
     write(db);
     return order;
-  }
-
-  function markVerified(code) {
-    const order = find(code);
-    if (!order) return null;
-    order.verifiedAt = nowLabel();
-    order.status = "answer";
-    return update(order);
   }
 
   function saveAnswer(code, productId, routeId) {
@@ -326,7 +401,6 @@ const OrdersStore = (function () {
     find,
     update,
     createFromCart,
-    markVerified,
     saveAnswer,
     complete,
     reset
