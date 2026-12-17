@@ -15,10 +15,86 @@ const FILTER_LABELS = {
 const SAMPLE_DATA = {
   stores: [
     { id: "all", name: "Tất cả gian hàng", meta: "Xem tổng hợp toàn hệ thống" },
-    { id: "san_eco", name: "Sàn Eco Demo", type: "ecommerce", meta: "Sàn TMĐT · Hóa đơn điện tử & chuyển link mua" },
-    { id: "san_xanh_mall", name: "Sàn Xanh Mall Demo", type: "ecommerce", meta: "Sàn TMĐT · Giao nhanh 2h & freeship xanh" },
-    { id: "san_thuan_tu_nhien", name: "Sàn Thuần Tự Nhiên Demo", type: "ecommerce", meta: "Sàn TMĐT · Gian hàng chính hãng thuần chay" }
+    {
+      id: "san_eco",
+      name: "Sàn Eco Demo",
+      type: "ecommerce",
+      meta: "Sàn TMĐT · Hóa đơn điện tử & chuyển link mua",
+      warehouse: { name: "Kho Sàn Eco · Q.11", coords: [10.7620, 106.6520] },
+      // Phí giao hàng do sàn quyết định, GPSol chỉ hiển thị lại
+      delivery: { fee: 22000, freeFrom: 250000, eta: "Giao 1–2 ngày" }
+    },
+    {
+      id: "san_xanh_mall",
+      name: "Sàn Xanh Mall Demo",
+      type: "ecommerce",
+      meta: "Sàn TMĐT · Giao nhanh 2h & freeship xanh",
+      warehouse: { name: "Kho Xanh Mall · Tân Bình", coords: [10.7985, 106.6495] },
+      delivery: { fee: 30000, freeFrom: 300000, eta: "Giao nhanh 2h" }
+    },
+    {
+      id: "san_thuan_tu_nhien",
+      name: "Sàn Thuần Tự Nhiên Demo",
+      type: "ecommerce",
+      meta: "Sàn TMĐT · Gian hàng chính hãng thuần chay",
+      warehouse: { name: "Kho Thuần Tự Nhiên · Thủ Đức", coords: [10.8420, 106.7580] },
+      delivery: { fee: 18000, freeFrom: 200000, eta: "Giao 2–3 ngày" }
+    }
   ],
+  // Điểm lấy hàng dùng chung cho mọi sàn. Tự đến lấy: không mất phí ship,
+  // hàng đi theo chuyến gộp nên mỗi đơn phát thải ít hơn giao tận nhà.
+  pickupPoints: [
+    {
+      id: "pp_locker_q10",
+      name: "Tủ locker Q.10",
+      network: "Locker 24/7",
+      address: "285 Cách Mạng Tháng 8, P.12, Q.10",
+      coords: [10.7760, 106.6680],
+      hours: "24/7"
+    },
+    {
+      id: "pp_point_q3",
+      name: "GPSol Point Q.3",
+      network: "Điểm lấy hàng",
+      address: "92 Võ Văn Tần, P.6, Q.3",
+      coords: [10.7797, 106.6900],
+      hours: "08:00 – 20:00"
+    },
+    {
+      id: "pp_store_ben_thanh",
+      name: "Cửa hàng tiện lợi Bến Thành",
+      network: "Đối tác bán lẻ",
+      address: "38 Lê Lợi, P. Bến Thành, Q.1",
+      coords: [10.7712, 106.6980],
+      hours: "06:00 – 23:00"
+    },
+    {
+      id: "pp_post_phu_nhuan",
+      name: "Bưu cục Phú Nhuận",
+      network: "Bưu cục",
+      address: "180 Phan Xích Long, P.2, Phú Nhuận",
+      coords: [10.7990, 106.6860],
+      hours: "07:30 – 19:00"
+    },
+    {
+      id: "pp_point_tan_binh",
+      name: "GPSol Point Tân Bình",
+      network: "Điểm lấy hàng",
+      address: "145 Trường Chinh, P.12, Tân Bình",
+      coords: [10.8010, 106.6410],
+      hours: "07:00 – 21:00"
+    },
+    {
+      id: "pp_locker_thu_duc",
+      name: "Tủ locker Thủ Đức",
+      network: "Locker 24/7",
+      address: "88 Võ Văn Ngân, P. Bình Thọ, TP. Thủ Đức",
+      coords: [10.8505, 106.7719],
+      hours: "24/7"
+    }
+  ],
+  // Vị trí dùng để tính quãng đường khi chưa/không lấy được GPS
+  origin: { label: "Vị trí giả lập · Q.10", coords: [10.7740, 106.6650] },
   products: [
     // --- 1. Túi rác tự hủy sinh học (trash-bag) ---
     {

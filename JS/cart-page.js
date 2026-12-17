@@ -57,6 +57,68 @@ function cartRowHtml(row) {
   `;
 }
 
+// Chọn cách nhận hàng cho từng gian hàng:
+// giao tận nhà (phí do sàn quyết định) hoặc tự đến điểm lấy hàng (0 đ).
+function fulfilmentHtml(group) {
+  const state = Delivery.summary(group.store, group.totals.subtotal);
+  const config = group.store.delivery || {};
+  const deliveryFee = Delivery.feeFor(group.store, group.totals.subtotal);
+
+  const deliverySub = [config.eta, config.freeFrom ? `miễn phí từ ${CartStore.money(config.freeFrom)}` : ""]
+    .filter(Boolean)
+    .join(" · ");
+
+  const pickupSub = state.point
+    ? `${state.point.name} · cách ${Delivery.formatKm(state.walkKm)} · tránh ≈ ${state.savedCo2} g CO₂`
+    : "Tự đến lấy, không mất phí ship";
+
+  const option = (mode, icon, title, sub, price, free) => `
+    <button
+      type="button"
+      class="fulfil-opt${state.mode === mode ? " is-active" : ""}"
+      role="radio"
+      aria-checked="${state.mode === mode}"
+      data-mode="${mode}"
+      data-store="${group.store.id}"
+    >
+      <span class="fulfil-dot" aria-hidden="true"></span>
+      <span class="fulfil-main">
+        <span class="fulfil-title">
+          <svg class="ico" aria-hidden="true"><use href="#${icon}"></use></svg>
+          ${title}
+        </span>
+        <span class="fulfil-sub">${sub}</span>
+      </span>
+      <span class="fulfil-price${free ? " is-free" : ""}">${price}</span>
+    </button>
+  `;
+
+  return `
+    <div class="cart-fulfil">
+      <div class="cart-fulfil-head">
+        <span class="cart-fulfil-label">Nhận hàng</span>
+        <span class="cart-fulfil-partner">Phí giao do sàn quyết định</span>
+      </div>
+      <div class="cart-fulfil-options" role="radiogroup" aria-label="Cách nhận hàng">
+        ${option(
+          "delivery",
+          "i-truck",
+          "Giao tận nhà",
+          deliverySub,
+          deliveryFee === 0 ? "Miễn phí" : CartStore.money(deliveryFee),
+          deliveryFee === 0
+        )}
+        ${option("pickup", "i-pin", "Nhận tại điểm lấy hàng", pickupSub, "0 đ", true)}
+      </div>
+      ${
+        state.mode === "pickup"
+          ? `<button type="button" class="fulfil-link" data-pickup-point="${group.store.id}">Đổi điểm lấy hàng</button>`
+          : ""
+      }
+    </div>
+  `;
+}
+
 function cartGroupHtml(group) {
   const mode = cartMode(group.store);
   return `
@@ -69,6 +131,7 @@ function cartGroupHtml(group) {
         <span class="cart-mode-chip">${mode.chip}</span>
         <span class="cart-group-count">${group.totals.units} sản phẩm</span>
       </div>
+      ${fulfilmentHtml(group)}
       <div class="cart-cols">
         <span>Sản phẩm</span>
         <span>Số lượng</span>
@@ -133,9 +196,22 @@ function cartSuggestHtml(groups) {
 function cartSummaryHtml(groups) {
   const all = CartStore.totals();
 
+  const shipping = groups.reduce(
+    (sum, group) => sum + Delivery.summary(group.store, group.totals.subtotal).fee,
+    0
+  );
+  const total = all.subtotal + shipping;
+  const pickupCount = groups.filter((group) => Delivery.modeOf(group.store.id) === "pickup").length;
+
   const storeActions = groups
     .map((group) => {
       const mode = cartMode(group.store);
+      const state = Delivery.summary(group.store, group.totals.subtotal);
+      const modeText =
+        state.mode === "pickup"
+          ? `Nhận tại ${state.point.name} · 0 đ phí`
+          : `Giao tận nhà · ${state.fee === 0 ? "miễn phí ship" : CartStore.money(state.fee)}`;
+
       const actionHtml = `<button type="button" class="btn btn-primary btn-block" data-buy="${group.store.id}">
         <svg class="ico" aria-hidden="true"><use href="#i-external"></use></svg>${mode.action}
       </button>`;
@@ -144,9 +220,9 @@ function cartSummaryHtml(groups) {
         <div class="cart-store-action">
           <div class="cart-act-top">
             <span class="cart-act-store">${group.store.name}</span>
-            <span class="cart-act-amount">${CartStore.money(group.totals.subtotal)}</span>
+            <span class="cart-act-amount">${CartStore.money(group.totals.subtotal + state.fee)}</span>
           </div>
-          <div class="cart-act-mode">${mode.foot}</div>
+          <div class="cart-act-mode">${modeText} · hoá đơn điện tử</div>
           ${actionHtml}
         </div>
       `;
@@ -157,6 +233,9 @@ function cartSummaryHtml(groups) {
     <div class="cart-sum-row cart-sum-main"><span>Tạm tính</span><b>${CartStore.money(all.subtotal)}</b></div>
     <div class="cart-sum-row"><span>Giá đồ thường</span><b>${CartStore.money(all.conventional)}</b></div>
     <div class="cart-sum-row"><span>Chênh lệch</span><b>${CartStore.signedMoney(all.delta)} (${CartStore.percent(all.delta, all.conventional)})</b></div>
+    <div class="cart-sum-row"><span>Phí giao hàng</span><b>${shipping === 0 ? "0 đ" : CartStore.money(shipping)}</b></div>
+    <div class="cart-sum-row cart-sum-total"><span>Tổng thanh toán</span><b>${CartStore.money(total)}</b></div>
+    ${pickupCount ? `<div class="cart-sum-note">${pickupCount} gian hàng tự đến lấy · không mất phí ship</div>` : ""}
 
     <div class="cart-divider"></div>
 
@@ -222,16 +301,36 @@ function confirmStorePurchase(storeId) {
   const group = CartStore.grouped().find((g) => g.store.id === storeId);
   if (!group) return;
 
-  const order = OrdersStore.createFromCart(group);
+  const state = Delivery.summary(group.store, group.totals.subtotal);
+  const fulfilment = {
+    mode: state.mode,
+    fee: state.fee,
+    point:
+      state.mode === "pickup" && state.point
+        ? {
+            id: state.point.id,
+            name: state.point.name,
+            network: state.point.network,
+            address: state.point.address,
+            walkKm: Math.round(state.walkKm * 10) / 10,
+            savedCo2: state.savedCo2
+          }
+        : null
+  };
+
+  const order = OrdersStore.createFromCart(group, fulfilment);
   const grams = group.totals.grams;
   const questions = group.rows.length;
+  const howReceive = fulfilment.point
+    ? `nhận tại ${fulfilment.point.name}`
+    : `giao tận nhà${fulfilment.fee ? " · phí " + CartStore.money(fulfilment.fee) : " · miễn phí ship"}`;
 
   CartStore.removeStore(storeId);
   renderCartPage();
 
   showCartToast(
     "Sàn đã gửi hoá đơn điện tử",
-    `${order.code} · trả lời ${questions} câu để ghi nhận ${grams} g.`
+    `${order.code} · ${howReceive} · trả lời ${questions} câu để ghi nhận ${grams} g.`
   );
 
   window.setTimeout(() => {
@@ -245,6 +344,18 @@ cartLedgerEl.addEventListener("click", (event) => {
   if (addBtn) {
     CartStore.add(addBtn.dataset.add, 1);
     renderCartPage();
+    return;
+  }
+
+  const modeBtn = event.target.closest("[data-mode]");
+  if (modeBtn) {
+    Delivery.setMode(modeBtn.dataset.store, modeBtn.dataset.mode);
+    return;
+  }
+
+  const pointBtn = event.target.closest("[data-pickup-point]");
+  if (pointBtn) {
+    Delivery.open(pointBtn.dataset.pickupPoint);
     return;
   }
 
@@ -266,5 +377,6 @@ cartSummaryEl.addEventListener("click", (event) => {
 });
 
 window.addEventListener("cart:change", renderCartPage);
+window.addEventListener("fulfilment:change", renderCartPage);
 
 renderCartPage();

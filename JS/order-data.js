@@ -258,6 +258,18 @@ const OrdersStore = (function () {
           storeId: "san_eco",
           storeName: "Sàn Eco Demo",
           channel: "online",
+          fulfilment: {
+            mode: "pickup",
+            fee: 0,
+            point: {
+              id: "pp_locker_q10",
+              name: "Tủ locker Q.10",
+              network: "Locker 24/7",
+              address: "285 Cách Mạng Tháng 8, P.12, Q.10",
+              walkKm: 0.3,
+              savedCo2: 199
+            }
+          },
           createdAt: "15/12 · 20:14",
           verifiedAt: "15/12 · 20:16",
           status: "answer",
@@ -341,7 +353,8 @@ const OrdersStore = (function () {
 
   // Tạo đơn từ một nhóm sàn TMĐT trong giỏ:
   // Sàn gửi hoá đơn điện tử → đối chiếu tự động, vào thẳng câu hỏi phân loại.
-  function createFromCart(group) {
+  // fulfilment: cách nhận hàng đã chọn (giao tận nhà / điểm lấy hàng).
+  function createFromCart(group, fulfilment) {
     const db = read();
     const timestamp = nowLabel();
     const order = {
@@ -349,6 +362,7 @@ const OrdersStore = (function () {
       storeId: group.store.id,
       storeName: group.store.name,
       channel: "online",
+      fulfilment: fulfilment || null,
       createdAt: timestamp,
       verifiedAt: timestamp,
       status: "answer",
