@@ -67,12 +67,25 @@ function renderTracker() {
   document.getElementById("tracker-count").textContent = count;
   document.getElementById("tracker-percent").textContent = `${pct}% (${grams} / ${WEEKLY_GOAL_GRAMS}g)`;
   document.getElementById("tracker-bar").style.width = `${pct}%`;
+
+  const ring = document.getElementById("tracker-ring");
+  const ringValue = document.getElementById("tracker-ring-value");
+  if (ring) ring.style.setProperty("--pct", pct);
+  if (ringValue) ringValue.textContent = `${pct}%`;
 }
 
 function updateActiveStoreTab() {
   document.querySelectorAll("#store-tabs .store-tab").forEach((btn) => {
-    btn.classList.toggle("active", btn.dataset.storeId === state.selectedStore);
+    const active = btn.dataset.storeId === state.selectedStore;
+    btn.classList.toggle("active", active);
+    btn.setAttribute("aria-pressed", String(active));
   });
+
+  const store = SAMPLE_DATA.stores.find((s) => s.id === state.selectedStore);
+  const caption = document.getElementById("store-caption");
+  if (caption && store) {
+    caption.innerHTML = `<b>${store.name}</b> · ${store.meta}`;
+  }
 }
 
 function renderStoreTabs() {
@@ -87,13 +100,10 @@ function renderStoreTabs() {
       btn.type = "button";
       btn.className = "store-tab";
       btn.dataset.storeId = store.id;
-      btn.title = "Nhấp để xem sản phẩm · Nháy đúp để xem lượt ghé hôm nay";
+      btn.title = `${store.meta} · Nhấp để lọc, nháy đúp để xem lượt ghé hôm nay`;
       btn.innerHTML = `
-        <div>
-          <div class="store-tab-name">${store.name}</div>
-          <div class="store-tab-meta">${store.meta}</div>
-        </div>
-        <span class="store-count">${count} món</span>
+        <span class="store-tab-name">${store.name}</span>
+        <span class="store-count">${count}</span>
       `;
 
       btn.addEventListener("click", () => {
@@ -163,20 +173,25 @@ function renderProducts() {
     const card = document.createElement("article");
     card.className = qtyInCart > 0 ? "product-card in-cart" : "product-card";
     card.dataset.productId = p.id;
+    card.dataset.category = p.category || "";
     card.innerHTML = `
-      <div class="card-top">
-        <div class="product-icon" aria-hidden="true">${p.icon}</div>
+      <div class="card-media">
+        <span class="product-icon" aria-hidden="true">${p.icon}</span>
+        <span class="media-grams">−${p.plasticSavedGrams} g nhựa</span>
+      </div>
+      <div class="card-meta">
         <span class="store-chip">${p.storeName}</span>
+        <span class="trust-row">${TrustScore.chipHtml(p)}</span>
       </div>
       <h3 class="product-name">${p.name}</h3>
-      <div class="trust-row">${TrustScore.chipHtml(p)}</div>
-      <div class="green-id-box">
-        <div class="green-id-title">Thẻ căn cước xanh · Giảm ${p.plasticSavedGrams}g nhựa</div>
+      <div class="eco-tags-wrap">
         <div class="badge-row">
           ${p.filters.map((f) => `<span class="eco-badge">${FILTER_LABELS[f] || f}</span>`).join("")}
         </div>
-        <p class="eco-reason">${p.ecoReason}</p>
-        <button type="button" class="btn btn-soft btn-impact">🌍 Lợi ích môi trường</button>
+        <button type="button" class="btn btn-soft btn-impact">
+          <svg class="ico" aria-hidden="true"><use href="#i-leaf"></use></svg>
+          <span>Lợi ích môi trường</span>
+        </button>
       </div>
       <div class="price-row">
         <span class="price-main">${formatVND(p.price)}</span>
@@ -192,9 +207,21 @@ function renderProducts() {
         </div>
       </div>`
         : `<div class="card-actions">
+        <button type="button" class="btn btn-primary" data-act="add">
+          <svg class="ico" aria-hidden="true"><use href="#i-cart"></use></svg>
+          Thêm vào giỏ
+        </button>
         <button type="button" class="btn btn-outline" data-act="compare">So sánh giá</button>
-        <button type="button" class="btn btn-primary" data-act="add">Thêm vào giỏ</button>
       </div>`}
+      <details class="green-id-box">
+        <summary>
+          <span>Thẻ căn cước xanh · ${p.filters.length} tiêu chí</span>
+          <svg class="ico" aria-hidden="true"><use href="#i-chev-down"></use></svg>
+        </summary>
+        <div class="green-id-body">
+          <p class="eco-reason">${p.ecoReason}</p>
+        </div>
+      </details>
     `;
 
     card.querySelector(".btn-impact").addEventListener("click", () => openImpactModal(p));
@@ -252,7 +279,7 @@ function openCompareModal(product) {
       </div>
       <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
         <strong style="color:var(--primary-dark);">${formatVND(item.price)}</strong>
-        <button type="button" class="btn btn-soft btn-impact-row">🌍 Lợi ích môi trường</button>
+        <button type="button" class="btn btn-soft btn-impact-row">Lợi ích môi trường</button>
         ${actionButton}
       </div>
     `;
@@ -874,9 +901,15 @@ function initCartUi() {
   if (productGrid) productGrid.addEventListener("click", handleProductGridClick);
 
   document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
     const drawer = document.getElementById("cart-drawer");
-    if (event.key === "Escape" && drawer && drawer.classList.contains("open")) {
+    if (drawer && drawer.classList.contains("open")) {
       closeCartDrawer();
+      return;
+    }
+    const openModals = document.querySelectorAll(".modal-backdrop.open");
+    if (openModals.length) {
+      openModals[openModals.length - 1].classList.remove("open");
     }
   });
 

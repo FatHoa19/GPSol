@@ -3,78 +3,114 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GPSol (Demo)</title>
-  <link rel="stylesheet" href="CSS/general-style.css"> 
+  <meta name="theme-color" content="#f2f0e8" />
+  <title>GPSol · Cổng lọc sản phẩm xanh</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="CSS/general-style.css">
 </head>
 
 <body>
+  <svg class="icon-sprite" aria-hidden="true" focusable="false" width="0" height="0">
+    <symbol id="i-leaf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4c-8.5 0-14 3.6-14 10.2A5.8 5.8 0 0 0 11.8 20C18 20 20 13.6 20 4Z"/><path d="M4 21c1.2-5.4 4.3-9.3 9.4-11.6"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.2 4.2"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.4 9.6a5.6 5.6 0 0 1 11.2 0c0 3.2.8 4.9 1.7 5.9.4.5.1 1.2-.6 1.2H5.3c-.7 0-1-.7-.6-1.2.9-1 1.7-2.7 1.7-5.9Z"/><path d="M10 19.2a2.2 2.2 0 0 0 4 0"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 7 4 12l4.5 5"/><path d="M15.5 7 20 12l-4.5 5"/></symbol>
+    <symbol id="i-cart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9.5" cy="19.5" r="1.4"/><circle cx="18" cy="19.5" r="1.4"/><path d="M3 4h2.2l2.1 10.2a1.5 1.5 0 0 0 1.5 1.2h8.2a1.5 1.5 0 0 0 1.5-1.2L20 8H6"/></symbol>
+    <symbol id="i-bag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1 12H7L6 8Z"/><path d="M9 8V6.2A3 3 0 0 1 15 6.2V8"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4l-8.5 8.5"/><path d="M18 14.5V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4.5"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9.5 7V5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v2"/><path d="M6.5 7l.8 12.2h9.4L17.5 7"/><path d="M10.5 11v5M13.5 11v5"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="i-chev-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 6-6 6 6"/></symbol>
+    <symbol id="i-chev-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-truck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.5h11v10h-11z"/><path d="M13.5 10h3.6l3.4 3.4v3.1h-7"/><circle cx="6.5" cy="18" r="1.7"/><circle cx="17" cy="18" r="1.7"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+  </svg>
+
   <header>
     <div class="container header-inner">
-      <a href="#top" class="brand">
-        <div class="brand-logo" aria-hidden="true">G</div>
-        <div>
-          <div class="brand-title">Homepage</div>
-          <div class="brand-sub">Cổng lọc sản phẩm xanh · Demo</div>
-        </div>
+      <a href="index.html" class="brand" aria-label="GPSol · Trang chủ">
+        <span class="brand-mark" aria-hidden="true"><svg class="ico"><use href="#i-leaf"></use></svg></span>
+        <span class="brand-text">
+          <span class="brand-title">GPSol</span>
+          <span class="brand-sub">Cổng lọc sản phẩm xanh</span>
+        </span>
       </a>
+
+      <div class="header-search">
+        <svg class="ico search-ico" aria-hidden="true"><use href="#i-search"></use></svg>
+        <input
+          type="text"
+          id="search-input"
+          class="search-input"
+          placeholder="Tìm sản phẩm xanh: túi rác, bình nước, bàn chải tre…"
+          autocomplete="off"
+          aria-label="Tìm sản phẩm xanh"
+        />
+        <button type="button" id="btn-clear-search" class="search-clear">Xóa lọc</button>
+      </div>
+
       <div class="header-actions">
-        <button type="button" id="btn-notify" class="btn btn-soft">🔔 Thử nhắc nhở xanh</button>
-        <button type="button" id="btn-view-json" class="btn btn-outline">{ } Xem JSON mẫu</button>
+        <a href="orders.html" class="btn-icon" title="Đơn của tôi" aria-label="Đơn của tôi">
+          <svg class="ico" aria-hidden="true"><use href="#i-bag"></use></svg>
+        </a>
         <button
           type="button"
           id="btn-open-cart"
-          class="btn btn-cart"
+          class="btn-cart"
           aria-controls="cart-drawer"
           aria-expanded="false"
           aria-label="Giỏ hàng"
         >
           <svg class="ico" aria-hidden="true"><use href="#i-cart"></use></svg>
-          Giỏ hàng<span class="cart-count" id="cart-count" hidden>0</span>
+          <span>Giỏ hàng</span>
+          <span class="cart-count" id="cart-count" hidden>0</span>
         </button>
       </div>
     </div>
   </header>
 
   <main id="top" class="container">
-    <!-- 1. Tìm kiếm & Lọc tiêu chí xanh -->
-    <section class="hero" aria-label="Tìm kiếm và lọc sản phẩm xanh">
-      <!-- 2. Green Tracker cá nhân (lưu trong localStorage) -->
+    <section class="hero" aria-label="Theo dõi tác động xanh và lọc sản phẩm">
       <div class="tracker-card">
+        <div class="tracker-head">
+          <span class="tracker-main">Green Tracker</span>
+          <span class="tracker-note">Lưu trên máy này</span>
+        </div>
         <div class="tracker-stats">
-          <div>
-            <div class="tracker-main">Green Tracker cá nhân (lưu tự động)</div>
-            <div>
-              <span class="tracker-value" id="tracker-grams">0g</span>
-              <span>nhựa đã giảm · <strong id="tracker-count">0</strong> lần chọn đồ xanh</span>
-            </div>
+          <div class="tracker-ring" id="tracker-ring" aria-hidden="true">
+            <span class="tracker-ring-value" id="tracker-ring-value">0%</span>
           </div>
-          <div class="progress-wrap">
-            <div class="progress-label">
-              <span>Mục tiêu tuần</span>
-              <span id="tracker-percent">0% (0 / 500g)</span>
-            </div>
-            <div class="progress-track">
-              <div class="progress-fill" id="tracker-bar"></div>
-            </div>
+          <div class="tracker-figures">
+            <span class="tracker-value" id="tracker-grams">0g</span>
+            <span class="tracker-caption">nhựa đã giảm · <strong id="tracker-count">0</strong> lần chọn đồ xanh</span>
+          </div>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-label">
+            <span>Mục tiêu tuần · 500 g</span>
+            <span id="tracker-percent">0% (0 / 500g)</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="tracker-bar"></div>
           </div>
         </div>
         <div class="tracker-actions">
-          <button type="button" id="btn-reset-tracker" class="btn btn-ghost-light">Đặt lại 0g</button>
+          <button type="button" id="btn-reset-tracker" class="link-btn">Đặt lại 0g</button>
         </div>
       </div>
 
-      <div class="search-box">
-        <div class="search-row">
-          <input
-            type="text"
-            id="search-input"
-            class="search-input"
-            placeholder="Tìm sản phẩm xanh (ví dụ: túi rác, bình nước, bàn chải tre...)"
-          />
-          <button type="button" id="btn-clear-search" class="btn btn-outline">Xóa lọc</button>
+      <div class="criteria-card">
+        <div class="criteria-head">
+          <h2 class="criteria-title">Chọn lối sống xanh</h2>
+          <span class="criteria-note">Bấm một tiêu chí để lọc sản phẩm bên dưới</span>
         </div>
-        <div class="filter-pills" id="filter-pills">
-          <span class="filter-label">Tiêu chí xanh:</span>
+        <div class="filter-pills" id="filter-pills" role="group" aria-label="Tiêu chí xanh">
+          <span class="filter-label">Tiêu chí:</span>
           <button type="button" class="pill active" data-filter="all">Tất cả</button>
           <button type="button" class="pill" data-filter="plastic-free">Không nhựa</button>
           <button type="button" class="pill" data-filter="biodegradable">Tự hủy sinh học</button>
@@ -83,19 +119,28 @@
           <button type="button" class="pill" data-filter="water-safe">An toàn nguồn nước</button>
           <button type="button" class="pill" data-filter="durable">Dùng 5+ năm</button>
         </div>
+        <div class="criteria-utils">
+          <button type="button" id="btn-notify" class="btn btn-soft">
+            <svg class="ico" aria-hidden="true"><use href="#i-bell"></use></svg>
+            Thử nhắc nhở xanh
+          </button>
+          <button type="button" id="btn-view-json" class="btn btn-outline">
+            <svg class="ico" aria-hidden="true"><use href="#i-code"></use></svg>
+            Xem dữ liệu mẫu
+          </button>
+        </div>
       </div>
     </section>
 
-    <!-- 3. Chọn gian hàng riêng theo từng sàn TMĐT -->
-    <section aria-label="Chọn sàn TMĐT đối tác">
-      <div class="section-head">
-        <h2 class="section-title">Sàn TMĐT đối tác (Dữ liệu giả lập)</h2>
-        <span class="section-note">Nhấn đúp chuột vào tab sàn để xem thống kê hôm nay!</span>
+    <section class="store-section" aria-label="Chọn sàn TMĐT đối tác">
+      <div class="store-bar-head">
+        <h2 class="section-title">Sàn TMĐT đối tác</h2>
+        <span class="section-note">Nhấn đúp vào một sàn để xem lượt ghé hôm nay</span>
       </div>
-      <div class="store-tabs" id="store-tabs"></div>
+      <div class="store-tabs" id="store-tabs" role="tablist"></div>
+      <p class="store-caption" id="store-caption"></p>
     </section>
 
-    <!-- 4. Lưới sản phẩm gắn Thẻ căn cước xanh -->
     <section aria-label="Danh sách sản phẩm xanh">
       <div class="section-head">
         <h2 class="section-title" id="catalog-heading">Tất cả sản phẩm đã kiểm định</h2>
@@ -105,7 +150,7 @@
     </section>
   </main>
 
-  <!-- 5. Modal So sánh chéo & Chuyển hướng mua hàng -->
+  <!-- So sánh giá giữa các sản phẩm cùng loại -->
   <div class="modal-backdrop" id="compare-modal" role="dialog" aria-modal="true" aria-labelledby="modal-product-title">
     <div class="modal">
       <div class="modal-head">
@@ -116,17 +161,17 @@
         <button type="button" class="modal-close" id="btn-close-compare" aria-label="Đóng">×</button>
       </div>
       <div id="modal-green-id" class="green-id-box"></div>
-      <h4 style="font-size: 14px; font-weight: 700; margin-top: 14px;">So sánh giá giữa các sản phẩm cùng loại</h4>
+      <h4 style="font-size: 14px; font-weight: 700; margin-top: 18px;">So sánh giá giữa các sản phẩm cùng loại</h4>
       <div class="offer-list" id="modal-offer-list"></div>
     </div>
   </div>
 
-  <!-- Modal Lợi ích môi trường -->
+  <!-- Lợi ích môi trường -->
   <div class="modal-backdrop" id="impact-modal" role="dialog" aria-modal="true" aria-labelledby="impact-modal-title">
     <div class="modal">
       <div class="modal-head">
         <div>
-          <h3 id="impact-modal-title" style="font-size: 18px; font-weight: 700;">🌍 Lợi ích môi trường</h3>
+          <h3 id="impact-modal-title" style="font-size: 18px; font-weight: 700;">Lợi ích môi trường</h3>
           <p id="impact-product-sub" style="font-size: 13px; color: var(--muted); margin-top: 2px;"></p>
         </div>
         <button type="button" class="modal-close" id="btn-close-impact" aria-label="Đóng">×</button>
@@ -135,13 +180,13 @@
     </div>
   </div>
 
-  <!-- Modal Xem dữ liệu JSON mẫu -->
+  <!-- Dữ liệu JSON mẫu -->
   <div class="modal-backdrop" id="json-modal" role="dialog" aria-modal="true" aria-labelledby="json-modal-title">
     <div class="modal">
       <div class="modal-head">
         <div>
-          <h3 id="json-modal-title" style="font-size: 17px; font-weight: 700;">Cấu trúc dữ liệu JSON mẫu (Mock Data)</h3>
-          <p style="font-size: 12.5px; color: var(--muted);">Bạn có thể tách phần này ra file <code>data.json</code> khi code trên máy.</p>
+          <h3 id="json-modal-title" style="font-size: 18px; font-weight: 700;">Dữ liệu JSON mẫu</h3>
+          <p style="font-size: 12.5px; color: var(--muted);">Toàn bộ sàn, điểm lấy hàng và sản phẩm đang dùng trong bản demo.</p>
         </div>
         <button type="button" class="modal-close" id="btn-close-json" aria-label="Đóng">×</button>
       </div>
@@ -149,9 +194,7 @@
     </div>
   </div>
 
-  <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
-
-  <!-- Modal Thống kê lượt vào Gian hàng đối tác -->
+  <!-- Thống kê gian hàng hôm nay -->
   <div class="modal-backdrop" id="store-stats-modal" role="dialog" aria-modal="true" aria-labelledby="store-stats-title">
     <div class="modal">
       <div class="modal-head">
@@ -165,18 +208,7 @@
     </div>
   </div>
 
-  <svg class="icon-sprite" aria-hidden="true" focusable="false" width="0" height="0">
-    <symbol id="i-cart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9.5" cy="19.5" r="1.4"/><circle cx="18" cy="19.5" r="1.4"/><path d="M3 4h2.2l2.1 10.2a1.5 1.5 0 0 0 1.5 1.2h8.2a1.5 1.5 0 0 0 1.5-1.2L20 8H6"/></symbol>
-    <symbol id="i-bag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1 12H7L6 8Z"/><path d="M9 8V6.2A3 3 0 0 1 15 6.2V8"/></symbol>
-    <symbol id="i-external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4l-8.5 8.5"/><path d="M18 14.5V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4.5"/></symbol>
-    <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9.5 7V5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v2"/><path d="M6.5 7l.8 12.2h9.4L17.5 7"/><path d="M10.5 11v5M13.5 11v5"/></symbol>
-    <symbol id="i-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></symbol>
-    <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
-    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
-    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></symbol>
-    <symbol id="i-chev-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 6-6 6 6"/></symbol>
-    <symbol id="i-chev-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></symbol>
-  </svg>
+  <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
 
   <div class="cart-scrim" id="cart-scrim"></div>
   <aside class="cart-drawer" id="cart-drawer" aria-label="Giỏ hàng" aria-hidden="true">
@@ -197,5 +229,6 @@
   <script src="JS/trust-score.js"></script>
   <script src="JS/cart-store.js"></script>
   <script src="JS/general-JS.js"></script>
+  <script src="JS/leaf-click.js"></script>
 </body>
 </html>

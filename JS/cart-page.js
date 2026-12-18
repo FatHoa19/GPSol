@@ -28,7 +28,7 @@ function storeIcon() {
 function cartRowHtml(row) {
   const product = row.product;
   return `
-    <div class="cart-row" data-id="${product.id}">
+    <div class="cart-row" data-id="${product.id}" data-category="${product.category || ""}">
       <div class="cart-product">
         <span class="cart-product-icon" aria-hidden="true">${product.icon}</span>
         <div>
