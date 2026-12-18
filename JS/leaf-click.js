@@ -1,8 +1,7 @@
-// =========================================================
-// ANIMATION LÁ NHỎ BAY RA KHI CLICK CHUỘT (cooldown 2 giây)
-// =========================================================
-(function () {
-  const COOLDOWN_MS = 2000;
+ // ANIMATION LÁ NHỎ BAY RA KHI CLICK CHUỘT (cooldown 2 giây)
+
+ (function () {
+  const COOLDOWN_MS = 1000;
   const LEAF_COUNT = 5;
   const LEAF_COLORS = ["#57a62a", "#4c9424", "#68b538", "#3f8220", "#72bd42"];
 
@@ -36,7 +35,7 @@
       const dist = 24 + Math.random() * 24;
       const dx = Math.cos(angle) * dist;
       const dy = Math.sin(angle) * dist - 10;
-      const size = 11 + Math.round(Math.random() * 4);
+      const size = 22 + Math.round(Math.random() * 4);
       const r0 = Math.round((Math.random() - 0.5) * 90);
       const rot = Math.round((Math.random() > 0.5 ? 1 : -1) * (50 + Math.random() * 75));
       const dur = 640 + Math.round(Math.random() * 160);
