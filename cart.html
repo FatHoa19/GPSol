@@ -45,6 +45,7 @@
           <span>Giỏ hàng</span>
           <span class="cart-count" id="cart-count" hidden>0</span>
         </a>
+        <div id="auth-nav-slot" class="auth-nav"></div>
       </div>
     </div>
   </header>
@@ -96,7 +97,14 @@
 
   <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="JS/Account/supabase-config.js"></script>
+  <script src="JS/Account/supabase-client.js"></script>
   <script src="JS/app-data.js"></script>
+  <script src="JS/Account/auth-store.js"></script>
+  <script src="JS/Account/points-store.js"></script>
+  <script src="JS/Account/link-store.js"></script>
+  <script src="JS/Account/auth-ui.js"></script>
   <script src="JS/cart-store.js"></script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="JS/delivery.js"></script>

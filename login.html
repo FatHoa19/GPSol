@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f2f0e8" />
+  <title>Đăng nhập · GPSol</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="CSS/general-style.css">
+</head>
+
+<body>
+  <svg class="icon-sprite" aria-hidden="true" focusable="false" width="0" height="0">
+    <symbol id="i-leaf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4c-8.5 0-14 3.6-14 10.2A5.8 5.8 0 0 0 11.8 20C18 20 20 13.6 20 4Z"/><path d="M4 21c1.2-5.4 4.3-9.3 9.4-11.6"/></symbol>
+    <symbol id="i-arrow-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></symbol>
+  </svg>
+
+  <header>
+    <div class="container header-inner header-inner-simple">
+      <a href="index.html" class="brand" aria-label="GPSol · Trang chủ">
+        <span class="brand-mark" aria-hidden="true"><svg class="ico"><use href="#i-leaf"></use></svg></span>
+        <span class="brand-text">
+          <span class="brand-title">GPSol</span>
+          <span class="brand-sub">Cổng lọc sản phẩm xanh</span>
+        </span>
+      </a>
+      <div class="header-actions">
+        <a href="index.html" class="btn btn-outline">
+          <svg class="ico" aria-hidden="true"><use href="#i-arrow-left"></use></svg>
+          Về trang chủ
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container auth-page">
+    <section class="auth-card" aria-label="Đăng nhập hoặc tạo tài khoản GPSol">
+      <div class="auth-card-head">
+        <h1 class="auth-title">Tài khoản GPSol</h1>
+        <p class="auth-sub">Lưu điểm xanh lâu dài, đồng bộ nhiều thiết bị và liên kết tài khoản các sàn đối tác.</p>
+      </div>
+
+      <div id="auth-config-warning" class="auth-alert auth-alert-warn" hidden>
+        <strong>Chưa cấu hình Supabase.</strong>
+        <p>Mở file <code>JS/Account/supabase-config.js</code> để dán <b>Project URL</b> và <b>anon key</b> (xem hướng dẫn từng bước trong <code>SETUP-SUPABASE.md</code>). Trong lúc chưa cấu hình, bạn vẫn có thể về trang chủ và tích điểm ở chế độ khách.</p>
+      </div>
+
+      <div id="auth-file-warning" class="auth-alert auth-alert-warn" hidden>
+        <strong>Đang mở trực tiếp bằng file (<code>file://</code>).</strong>
+        <p>Đăng nhập bằng Google cần chạy qua máy chủ cục bộ. Hãy nhấp chuột phải vào <code>index.html</code> trong VS Code và chọn <b>Open with Live Server</b>.</p>
+      </div>
+
+      <div class="auth-tabs" role="tablist" aria-label="Chọn đăng nhập hoặc tạo tài khoản">
+        <button type="button" class="auth-tab active" data-auth-tab="signin" role="tab" aria-selected="true">Đăng nhập</button>
+        <button type="button" class="auth-tab" data-auth-tab="signup" role="tab" aria-selected="false">Tạo tài khoản</button>
+      </div>
+
+      <button type="button" id="btn-google-signin" class="btn btn-google btn-block">
+        <svg class="google-ico" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h6.44a5.5 5.5 0 0 1-2.39 3.61v3h3.87c2.26-2.08 3.57-5.15 3.57-8.85Z"/>
+          <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.9l-3.87-3c-1.07.72-2.44 1.14-4.06 1.14-3.12 0-5.77-2.11-6.72-4.95H1.28v3.1A12 12 0 0 0 12 24Z"/>
+          <path fill="#FBBC05" d="M5.28 14.29A7.18 7.18 0 0 1 4.9 12c0-.79.14-1.56.38-2.29v-3.1H1.28A12 12 0 0 0 0 12c0 1.94.46 3.77 1.28 5.39l4-3.1Z"/>
+          <path fill="#EA4335" d="M12 4.76c1.76 0 3.34.61 4.59 1.8l3.44-3.44C17.94 1.19 15.23 0 12 0A12 12 0 0 0 1.28 6.61l4 3.1c.95-2.84 3.6-4.95 6.72-4.95Z"/>
+        </svg>
+        <span>Tiếp tục với Google</span>
+      </button>
+
+      <div class="auth-divider"><span>hoặc dùng email</span></div>
+
+      <div id="auth-feedback" class="auth-alert" hidden role="alert"></div>
+
+      <!-- Form Đăng nhập -->
+      <form id="form-signin" class="auth-form" novalidate>
+        <div class="form-field">
+          <label for="signin-email">Email</label>
+          <input type="email" id="signin-email" name="email" placeholder="ban@gmail.com" autocomplete="email" required />
+        </div>
+        <div class="form-field">
+          <label for="signin-password">Mật khẩu</label>
+          <input type="password" id="signin-password" name="password" placeholder="Nhập mật khẩu" autocomplete="current-password" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" id="btn-signin-submit">Đăng nhập</button>
+      </form>
+
+      <!-- Form Tạo tài khoản -->
+      <form id="form-signup" class="auth-form" hidden novalidate>
+        <div class="form-field">
+          <label for="signup-name">Tên hiển thị</label>
+          <input type="text" id="signup-name" name="displayName" placeholder="Ví dụ: Minh Anh" autocomplete="name" required />
+        </div>
+        <div class="form-field">
+          <label for="signup-email">Email</label>
+          <input type="email" id="signup-email" name="email" placeholder="ban@gmail.com" autocomplete="email" required />
+        </div>
+        <div class="form-field">
+          <label for="signup-password">Mật khẩu (tối thiểu 6 ký tự)</label>
+          <input type="password" id="signup-password" name="password" placeholder="Tạo mật khẩu" autocomplete="new-password" minlength="6" required />
+        </div>
+        <div class="form-field">
+          <label for="signup-password2">Nhập lại mật khẩu</label>
+          <input type="password" id="signup-password2" name="password2" placeholder="Nhập lại mật khẩu" autocomplete="new-password" minlength="6" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" id="btn-signup-submit">Tạo tài khoản GPSol</button>
+      </form>
+
+      <div id="auth-guest-hint" class="auth-guest-hint" hidden></div>
+    </section>
+  </main>
+
+  <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="JS/Account/supabase-config.js"></script>
+  <script src="JS/Account/supabase-client.js"></script>
+  <script src="JS/Account/auth-store.js"></script>
+  <script src="JS/Account/points-store.js"></script>
+  <script src="JS/Account/login-page.js"></script>
+  <script src="JS/leaf-click.js"></script>
+</body>
+</html>

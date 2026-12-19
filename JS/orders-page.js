@@ -24,6 +24,9 @@ let step = 1;
 let qIndex = 0;
 
 function trackerGrams() {
+  if (typeof PointsStore !== "undefined") {
+    return PointsStore.summary().grams || 0;
+  }
   try {
     const raw = localStorage.getItem(TRACKER_KEY);
     if (!raw) return 0;
@@ -99,12 +102,17 @@ function orderCardHtml(order) {
     })
     .join("");
 
+  const linkHtml = order.link
+    ? `<span class="ord-link-chip" title="Tài khoản sàn đã liên kết">${order.link.externalName}</span>`
+    : "";
+
   return `
     <article class="ord-card">
       <div class="ord-card-head">
         <span class="ord-code">${order.code}</span>
         ${chip}
         <span class="ord-store">${order.storeName}</span>
+        ${linkHtml}
         <span class="ord-time">${order.createdAt}</span>
       </div>
       ${orderFulfilHtml(order)}

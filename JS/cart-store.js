@@ -150,10 +150,21 @@ const CartStore = (function () {
     writeLines([]);
   }
 
-  // Cộng tác động vào Green Tracker (cùng key với general-JS.js)
-  function addToTracker(grams, purchases) {
+  // Cộng tác động vào Green Tracker (ưu tiên PointsStore dạng sổ cái)
+  function addToTracker(grams, purchases, meta) {
     const gain = Math.max(0, Number(grams) || 0);
     if (!gain) return;
+    if (typeof PointsStore !== "undefined" && PointsStore.add) {
+      const info = meta || {};
+      PointsStore.add({
+        grams: gain,
+        choices: Math.max(1, Number(purchases) || 1),
+        source: info.source || "order",
+        storeId: info.storeId || null,
+        orderRef: info.orderRef || null
+      });
+      return;
+    }
     try {
       const raw = localStorage.getItem(TRACKER_KEY);
       const parsed = raw ? JSON.parse(raw) : null;

@@ -70,6 +70,7 @@
           <span>Giỏ hàng</span>
           <span class="cart-count" id="cart-count" hidden>0</span>
         </button>
+        <div id="auth-nav-slot" class="auth-nav"></div>
       </div>
     </div>
   </header>
@@ -79,7 +80,7 @@
       <div class="tracker-card">
         <div class="tracker-head">
           <span class="tracker-main">Green Tracker</span>
-          <span class="tracker-note">Lưu trên máy này</span>
+          <span class="tracker-note" id="tracker-note">Lưu trên máy này</span>
         </div>
         <div class="tracker-stats">
           <div class="tracker-ring" id="tracker-ring" aria-hidden="true">
@@ -101,6 +102,7 @@
         </div>
         <div class="tracker-actions">
           <button type="button" id="btn-reset-tracker" class="link-btn">Đặt lại 0g</button>
+          <a href="account.html" id="link-tracker-history" class="link-btn" hidden>Xem sổ cái điểm</a>
         </div>
       </div>
 
@@ -225,8 +227,15 @@
     <div class="cart-drawer-foot" id="cart-drawer-foot"></div>
   </aside>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="JS/Account/supabase-config.js"></script>
+  <script src="JS/Account/supabase-client.js"></script>
   <script src="JS/app-data.js"></script>
   <script src="JS/trust-score.js"></script>
+  <script src="JS/Account/auth-store.js"></script>
+  <script src="JS/Account/points-store.js"></script>
+  <script src="JS/Account/link-store.js"></script>
+  <script src="JS/Account/auth-ui.js"></script>
   <script src="JS/cart-store.js"></script>
   <script src="JS/general-JS.js"></script>
   <script src="JS/leaf-click.js"></script>

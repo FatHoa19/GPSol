@@ -6,40 +6,21 @@
 
 
 
-// 2. QUẢN LÝ TRẠNG THÁI & LOCALSTORAGE (GREEN TRACKER)
- 
-const STORAGE_KEY = "greenhub_tracker_v1";
+// 2. QUẢN LÝ TRẠNG THÁI & GREEN TRACKER (dùng PointsStore)
+
 const WEEKLY_GOAL_GRAMS = 500;
 
 const state = {
   selectedStore: "all",
   selectedFilter: "all",
-  searchQuery: "",
-  tracker: loadTracker()
+  searchQuery: ""
 };
 
-function loadTracker() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      return {
-        grams: Number(parsed.grams) || 0,
-        count: Number(parsed.count) || 0
-      };
-    }
-  } catch (e) {
-    // An toàn nếu trình duyệt chặn localStorage
+function getTrackerState() {
+  if (typeof PointsStore !== "undefined") {
+    return PointsStore.summary();
   }
-  return { grams: 0, count: 0 };
-}
-
-function saveTracker() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state.tracker));
-  } catch (e) {
-    // Bỏ qua nếu không ghi được
-  }
+  return { grams: 0, count: 0, mode: "guest" };
 }
 
 function formatVND(num) {
@@ -61,17 +42,33 @@ function showToast(title, message) {
 // 3. RENDER GIAO DIỆN
  
 function renderTracker() {
-  const { grams, count } = state.tracker;
-  const pct = Math.min(100, Math.round((grams / WEEKLY_GOAL_GRAMS) * 100));
-  document.getElementById("tracker-grams").textContent = `${grams}g`;
-  document.getElementById("tracker-count").textContent = count;
-  document.getElementById("tracker-percent").textContent = `${pct}% (${grams} / ${WEEKLY_GOAL_GRAMS}g)`;
+  const { grams, count, mode } = getTrackerState();
+  const isLoading = mode === "loading";
+  const pct = isLoading ? 0 : Math.min(100, Math.round((grams / WEEKLY_GOAL_GRAMS) * 100));
+
+  document.getElementById("tracker-grams").textContent = isLoading ? "…" : `${grams}g`;
+  document.getElementById("tracker-count").textContent = isLoading ? "…" : count;
+  document.getElementById("tracker-percent").textContent = isLoading
+    ? "Đang đồng bộ…"
+    : `${pct}% (${grams} / ${WEEKLY_GOAL_GRAMS}g)`;
   document.getElementById("tracker-bar").style.width = `${pct}%`;
 
   const ring = document.getElementById("tracker-ring");
   const ringValue = document.getElementById("tracker-ring-value");
   if (ring) ring.style.setProperty("--pct", pct);
-  if (ringValue) ringValue.textContent = `${pct}%`;
+  if (ringValue) ringValue.textContent = isLoading ? "…" : `${pct}%`;
+
+  const noteEl = document.getElementById("tracker-note");
+  if (noteEl) {
+    if (mode === "account") noteEl.textContent = "Đồng bộ tài khoản";
+    else if (mode === "loading") noteEl.textContent = "Đang tải…";
+    else noteEl.textContent = "Lưu trên máy này";
+  }
+
+  const resetBtn = document.getElementById("btn-reset-tracker");
+  const historyLink = document.getElementById("link-tracker-history");
+  if (resetBtn) resetBtn.hidden = mode !== "guest";
+  if (historyLink) historyLink.hidden = mode !== "account";
 }
 
 function updateActiveStoreTab() {
@@ -230,9 +227,14 @@ function renderProducts() {
 }
 
 function recordGreenChoice(product) {
-  state.tracker.grams += product.plasticSavedGrams;
-  state.tracker.count += 1;
-  saveTracker();
+  if (typeof PointsStore !== "undefined") {
+    PointsStore.add({
+      grams: product.plasticSavedGrams,
+      choices: 1,
+      source: "choice",
+      storeId: product.storeId
+    });
+  }
   renderTracker();
 
   if (dailyStoreStats.statsByStore[product.storeId]) {
@@ -240,9 +242,15 @@ function recordGreenChoice(product) {
     saveDailyStoreStats();
   }
 
+  const linked =
+    typeof LinkStore !== "undefined" && LinkStore.getByStore(product.storeId);
+  const linkHint = linked
+    ? ` (qua tài khoản ${linked.externalName} trên ${product.storeName})`
+    : "";
+
   showToast(
     "Đã ghi nhận Green Tracker!",
-    `+${product.plasticSavedGrams}g nhựa được giảm từ "${product.name}".`
+    `+${product.plasticSavedGrams}g nhựa được giảm từ "${product.name}"${linkHint}.`
   );
 }
 
@@ -610,11 +618,15 @@ document.querySelectorAll("#filter-pills .pill").forEach((pill) => {
 });
 
 document.getElementById("btn-reset-tracker").addEventListener("click", () => {
-  state.tracker = { grams: 0, count: 0 };
-  saveTracker();
+  if (typeof PointsStore !== "undefined") {
+    PointsStore.resetGuest();
+  }
   renderTracker();
-  showToast("Đã đặt lại Green Tracker", "Bộ đếm tác động xanh đã về 0g để bạn test lại.");
+  showToast("Đã đặt lại Green Tracker", "Bộ đếm điểm khách trên máy đã về 0g để bạn test lại.");
 });
+
+window.addEventListener("points:change", renderTracker);
+window.addEventListener("auth:change", renderTracker);
 
 document.getElementById("btn-notify").addEventListener("click", () => {
   showToast(

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f2f0e8" />
+  <title>Liên kết tài khoản sàn đối tác · GPSol Demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="CSS/general-style.css">
+</head>
+
+<body>
+  <main class="container auth-page">
+    <section class="auth-card partner-oauth-card" aria-label="Trang mô phỏng xác thực sàn đối tác">
+      <div class="partner-demo-tag">Mô phỏng trang đăng nhập của sàn (OAuth Demo)</div>
+
+      <div class="auth-card-head">
+        <h1 class="auth-title" id="partner-store-title">Sàn đối tác</h1>
+        <p class="auth-sub" id="partner-store-sub">Ứng dụng <b>GPSol</b> muốn liên kết với tài khoản mua sắm của bạn trên sàn này.</p>
+      </div>
+
+      <div class="partner-scope-box">
+        <div class="partner-scope-title">GPSol sẽ được phép:</div>
+        <ul>
+          <li>Đọc mã tài khoản và tên hiển thị trên sàn để gắn vào tài khoản GPSol.</li>
+          <li>Nhận thông tin hoá đơn sản phẩm xanh để cộng điểm vào Green Tracker.</li>
+          <li>Không đọc mật khẩu hay thông tin thanh toán trên sàn.</li>
+        </ul>
+      </div>
+
+      <div id="partner-error" class="auth-alert auth-alert-error" hidden role="alert"></div>
+
+      <div class="partner-quick-wrap">
+        <div class="partner-quick-label">Chọn nhanh tài khoản sàn mẫu để test:</div>
+        <div class="partner-quick-chips" id="partner-quick-chips"></div>
+      </div>
+
+      <form id="form-partner-auth" class="auth-form" novalidate>
+        <div class="form-field">
+          <label for="partner-ext-id">Mã / tên đăng nhập tài khoản trên sàn</label>
+          <input type="text" id="partner-ext-id" placeholder="Ví dụ: eco_minh_01" autocomplete="off" required />
+        </div>
+        <div class="form-field">
+          <label for="partner-ext-name">Tên hiển thị trên sàn</label>
+          <input type="text" id="partner-ext-name" placeholder="Ví dụ: Minh Nguyễn" autocomplete="off" required />
+        </div>
+        <div class="partner-form-actions">
+          <button type="submit" class="btn btn-primary btn-block">Cho phép liên kết với GPSol</button>
+          <a href="account.html?partner_cancelled=1" class="btn btn-outline btn-block">Hủy, quay lại GPSol</a>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <script src="JS/app-data.js"></script>
+  <script src="JS/Account/partner-auth-page.js"></script>
+</body>
+</html>

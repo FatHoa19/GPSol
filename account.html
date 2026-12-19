@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f2f0e8" />
+  <title>Tài khoản của tôi · GPSol</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="CSS/general-style.css">
+</head>
+
+<body>
+  <svg class="icon-sprite" aria-hidden="true" focusable="false" width="0" height="0">
+    <symbol id="i-leaf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4c-8.5 0-14 3.6-14 10.2A5.8 5.8 0 0 0 11.8 20C18 20 20 13.6 20 4Z"/><path d="M4 21c1.2-5.4 4.3-9.3 9.4-11.6"/></symbol>
+    <symbol id="i-cart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9.5" cy="19.5" r="1.4"/><circle cx="18" cy="19.5" r="1.4"/><path d="M3 4h2.2l2.1 10.2a1.5 1.5 0 0 0 1.5 1.2h8.2a1.5 1.5 0 0 0 1.5-1.2L20 8H6"/></symbol>
+    <symbol id="i-bag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1 12H7L6 8Z"/><path d="M9 8V6.2A3 3 0 0 1 15 6.2V8"/></symbol>
+    <symbol id="i-arrow-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4l-8.5 8.5"/><path d="M18 14.5V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4.5"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
+  </svg>
+
+  <header>
+    <div class="container header-inner header-inner-simple">
+      <a href="index.html" class="brand" aria-label="GPSol · Trang chủ">
+        <span class="brand-mark" aria-hidden="true"><svg class="ico"><use href="#i-leaf"></use></svg></span>
+        <span class="brand-text">
+          <span class="brand-title">GPSol</span>
+          <span class="brand-sub">Cổng lọc sản phẩm xanh</span>
+        </span>
+      </a>
+      <div class="header-actions">
+        <a href="orders.html" class="btn-icon" title="Đơn của tôi" aria-label="Đơn của tôi">
+          <svg class="ico" aria-hidden="true"><use href="#i-bag"></use></svg>
+        </a>
+        <a href="cart.html" class="btn-cart">
+          <svg class="ico" aria-hidden="true"><use href="#i-cart"></use></svg>
+          <span>Giỏ hàng</span>
+          <span class="cart-count" id="cart-count" hidden>0</span>
+        </a>
+        <div id="auth-nav-slot" class="auth-nav"></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container account-page">
+    <div class="cart-title-row">
+      <div>
+        <h1 class="cart-h1">Tài khoản GPSol</h1>
+        <div class="cart-title-meta" id="account-meta">Đang kiểm tra trạng thái đăng nhập…</div>
+      </div>
+      <a class="cart-continue" href="index.html">
+        <svg class="ico" aria-hidden="true"><use href="#i-arrow-left"></use></svg>
+        Về trang chủ
+      </a>
+    </div>
+
+    <div id="account-callback-alert" class="auth-alert" hidden role="status"></div>
+
+    <!-- Khi chưa đăng nhập -->
+    <section id="account-guest-view" class="account-empty-card" hidden>
+      <h2>Bạn chưa đăng nhập tài khoản GPSol</h2>
+      <p id="account-guest-desc">Đăng nhập bằng email hoặc Google để lưu điểm xanh lên hệ thống và liên kết tài khoản các sàn đối tác.</p>
+      <div class="account-empty-actions">
+        <a href="login.html?next=account.html" class="btn btn-primary">Đăng nhập / Tạo tài khoản</a>
+        <a href="index.html" class="btn btn-outline">Tiếp tục xem ở chế độ khách</a>
+      </div>
+    </section>
+
+    <!-- Khi đã đăng nhập -->
+    <div id="account-authed-view" class="account-layout" hidden>
+      <!-- Hàng trên: Hồ sơ + Điểm xanh -->
+      <div class="account-top-grid">
+        <section class="account-card" aria-label="Thông tin cá nhân">
+          <div class="account-profile-head">
+            <div id="acc-avatar" class="acc-avatar"></div>
+            <div class="acc-identity">
+              <div class="acc-name-row">
+                <h2 id="acc-display-name" class="acc-display-name">—</h2>
+                <span class="acc-status-badge" id="acc-status-badge">Đang hoạt động</span>
+              </div>
+              <div id="acc-email" class="acc-email">—</div>
+              <div id="acc-providers" class="acc-providers"></div>
+            </div>
+          </div>
+
+          <form id="form-edit-name" class="acc-inline-form">
+            <label for="input-display-name" class="acc-field-label">Đổi tên hiển thị</label>
+            <div class="acc-inline-row">
+              <input type="text" id="input-display-name" maxlength="60" placeholder="Tên hiển thị của bạn" required />
+              <button type="submit" class="btn btn-outline" id="btn-save-name">Lưu tên</button>
+            </div>
+          </form>
+
+          <div class="acc-profile-foot">
+            <span class="acc-uid-note" id="acc-created-note"></span>
+            <button type="button" class="btn btn-outline acc-logout-btn" id="btn-account-logout">Đăng xuất</button>
+          </div>
+        </section>
+
+        <section class="account-card acc-points-card" aria-label="Tổng điểm xanh">
+          <h2>Green Tracker của tài khoản</h2>
+          <div class="acc-points-main">
+            <div class="acc-points-grams" id="acc-points-grams">0g</div>
+            <div class="acc-points-sub">nhựa đã giảm · <strong id="acc-points-count">0</strong> lần chọn đồ xanh</div>
+          </div>
+          <div class="progress-wrap">
+            <div class="progress-label">
+              <span>Mục tiêu tuần · 500 g</span>
+              <span id="acc-points-pct">0% (0 / 500g)</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="acc-points-bar"></div>
+            </div>
+          </div>
+          <div id="acc-guest-merge-box" class="acc-guest-merge-box" hidden></div>
+        </section>
+      </div>
+
+      <!-- Khối Liên kết sàn -->
+      <section class="account-card" aria-label="Tài khoản sàn đã liên kết">
+        <div class="acc-card-head">
+          <div>
+            <h2>Tài khoản sàn TMĐT đã liên kết</h2>
+            <p class="acc-card-sub">Mỗi tài khoản GPSol liên kết tối đa <b>1 tài khoản trên mỗi sàn</b>. Mỗi tài khoản sàn chỉ thuộc về duy nhất 1 tài khoản GPSol.</p>
+          </div>
+          <span class="section-note" id="acc-links-count">0 / 3 sàn</span>
+        </div>
+        <div id="acc-links-list" class="partner-link-list"></div>
+      </section>
+
+      <!-- Khối Sổ cái lịch sử điểm -->
+      <section class="account-card" aria-label="Sổ cái điểm xanh">
+        <div class="acc-card-head">
+          <div>
+            <h2>Sổ cái lịch sử điểm xanh</h2>
+            <p class="acc-card-sub">Mỗi lần tích điểm được ghi thành một dòng riêng. Tổng điểm được tính bằng cách cộng các dòng lại.</p>
+          </div>
+          <span class="section-note" id="acc-ledger-count">0 dòng</span>
+        </div>
+        <div id="acc-ledger-list" class="ledger-list"></div>
+      </section>
+    </div>
+  </main>
+
+  <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="JS/Account/supabase-config.js"></script>
+  <script src="JS/Account/supabase-client.js"></script>
+  <script src="JS/app-data.js"></script>
+  <script src="JS/cart-store.js"></script>
+  <script src="JS/Account/auth-store.js"></script>
+  <script src="JS/Account/points-store.js"></script>
+  <script src="JS/Account/link-store.js"></script>
+  <script src="JS/Account/auth-ui.js"></script>
+  <script src="JS/Account/account-page.js"></script>
+  <script src="JS/leaf-click.js"></script>
+</body>
+</html>

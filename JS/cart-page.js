@@ -212,6 +212,12 @@ function cartSummaryHtml(groups) {
           ? `Nhận tại ${state.point.name} · 0 đ phí`
           : `Giao tận nhà · ${state.fee === 0 ? "miễn phí ship" : CartStore.money(state.fee)}`;
 
+      const linked =
+        typeof LinkStore !== "undefined" ? LinkStore.getByStore(group.store.id) : null;
+      const linkedNote = linked
+        ? `<div class="cart-act-linked">Tài khoản sàn: <b>${linked.externalName}</b> (${linked.externalUserId})</div>`
+        : "";
+
       const actionHtml = `<button type="button" class="btn btn-primary btn-block" data-buy="${group.store.id}">
         <svg class="ico" aria-hidden="true"><use href="#i-external"></use></svg>${mode.action}
       </button>`;
@@ -223,6 +229,7 @@ function cartSummaryHtml(groups) {
             <span class="cart-act-amount">${CartStore.money(group.totals.subtotal + state.fee)}</span>
           </div>
           <div class="cart-act-mode">${modeText} · hoá đơn điện tử</div>
+          ${linkedNote}
           ${actionHtml}
         </div>
       `;
@@ -378,5 +385,7 @@ cartSummaryEl.addEventListener("click", (event) => {
 
 window.addEventListener("cart:change", renderCartPage);
 window.addEventListener("fulfilment:change", renderCartPage);
+window.addEventListener("links:change", renderCartPage);
+window.addEventListener("auth:change", renderCartPage);
 
 renderCartPage();

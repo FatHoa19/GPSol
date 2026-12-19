@@ -357,8 +357,19 @@ const OrdersStore = (function () {
   function createFromCart(group, fulfilment) {
     const db = read();
     const timestamp = nowLabel();
+    const user = typeof AuthStore !== "undefined" ? AuthStore.currentUser() : null;
+    const linked =
+      typeof LinkStore !== "undefined" ? LinkStore.getByStore(group.store.id) : null;
     const order = {
       code: makeCode(),
+      userId: user ? user.id : null,
+      link: linked
+        ? {
+            id: linked.id,
+            externalUserId: linked.externalUserId,
+            externalName: linked.externalName
+          }
+        : null,
       storeId: group.store.id,
       storeName: group.store.name,
       channel: "online",
@@ -399,7 +410,11 @@ const OrdersStore = (function () {
       grams: result.grams
     });
     write(db);
-    CartStore.addToTracker(result.grams, 1);
+    CartStore.addToTracker(result.grams, 1, {
+      source: "order",
+      storeId: order.storeId || null,
+      orderRef: order.code
+    });
     return result;
   }
 
