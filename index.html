@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="CSS/general-style.css">
+  <script>try{var t=localStorage.getItem("gpsol_theme_v1");if(t==="mint"||t==="forest")document.documentElement.dataset.theme="mint";}catch(e){}</script>
 </head>
 
 <body>
@@ -16,7 +17,6 @@
     <symbol id="i-leaf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4c-8.5 0-14 3.6-14 10.2A5.8 5.8 0 0 0 11.8 20C18 20 20 13.6 20 4Z"/><path d="M4 21c1.2-5.4 4.3-9.3 9.4-11.6"/></symbol>
     <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.2 4.2"/></symbol>
     <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.4 9.6a5.6 5.6 0 0 1 11.2 0c0 3.2.8 4.9 1.7 5.9.4.5.1 1.2-.6 1.2H5.3c-.7 0-1-.7-.6-1.2.9-1 1.7-2.7 1.7-5.9Z"/><path d="M10 19.2a2.2 2.2 0 0 0 4 0"/></symbol>
-    <symbol id="i-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 7 4 12l4.5 5"/><path d="M15.5 7 20 12l-4.5 5"/></symbol>
     <symbol id="i-cart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9.5" cy="19.5" r="1.4"/><circle cx="18" cy="19.5" r="1.4"/><path d="M3 4h2.2l2.1 10.2a1.5 1.5 0 0 0 1.5 1.2h8.2a1.5 1.5 0 0 0 1.5-1.2L20 8H6"/></symbol>
     <symbol id="i-bag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1 12H7L6 8Z"/><path d="M9 8V6.2A3 3 0 0 1 15 6.2V8"/></symbol>
     <symbol id="i-external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4l-8.5 8.5"/><path d="M18 14.5V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4.5"/></symbol>
@@ -34,11 +34,8 @@
   <header>
     <div class="container header-inner">
       <a href="index.html" class="brand" aria-label="GPSol · Trang chủ">
-        <span class="brand-mark" aria-hidden="true"><svg class="ico"><use href="#i-leaf"></use></svg></span>
-        <span class="brand-text">
-          <span class="brand-title">GPSol</span>
-          <span class="brand-sub">Cổng lọc sản phẩm xanh</span>
-        </span>
+        <img src="assets/gpsol-logo.png" alt="GPSol" class="brand-logo" />
+        <span class="brand-sub">Cổng lọc sản phẩm xanh</span>
       </a>
 
       <div class="header-search">
@@ -71,6 +68,16 @@
           <span class="cart-count" id="cart-count" hidden>0</span>
         </button>
         <div id="auth-nav-slot" class="auth-nav"></div>
+        <button
+          type="button"
+          id="btn-theme-toggle"
+          class="btn-icon btn-theme-toggle"
+          aria-label="Chuyển sang giao diện xanh mint"
+          aria-pressed="false"
+          title="Chuyển sang giao diện xanh mint"
+        >
+          <span class="theme-swatch" aria-hidden="true"></span>
+        </button>
       </div>
     </div>
   </header>
@@ -126,10 +133,6 @@
             <svg class="ico" aria-hidden="true"><use href="#i-bell"></use></svg>
             Thử nhắc nhở xanh
           </button>
-          <button type="button" id="btn-view-json" class="btn btn-outline">
-            <svg class="ico" aria-hidden="true"><use href="#i-code"></use></svg>
-            Xem dữ liệu mẫu
-          </button>
         </div>
       </div>
     </section>
@@ -182,20 +185,6 @@
     </div>
   </div>
 
-  <!-- Dữ liệu JSON mẫu -->
-  <div class="modal-backdrop" id="json-modal" role="dialog" aria-modal="true" aria-labelledby="json-modal-title">
-    <div class="modal">
-      <div class="modal-head">
-        <div>
-          <h3 id="json-modal-title" style="font-size: 18px; font-weight: 700;">Dữ liệu JSON mẫu</h3>
-          <p style="font-size: 12.5px; color: var(--muted);">Toàn bộ sàn, điểm lấy hàng và sản phẩm đang dùng trong bản demo.</p>
-        </div>
-        <button type="button" class="modal-close" id="btn-close-json" aria-label="Đóng">×</button>
-      </div>
-      <pre class="json-preview" id="json-preview"></pre>
-    </div>
-  </div>
-
   <!-- Thống kê gian hàng hôm nay -->
   <div class="modal-backdrop" id="store-stats-modal" role="dialog" aria-modal="true" aria-labelledby="store-stats-title">
     <div class="modal">
@@ -239,5 +228,6 @@
   <script src="JS/cart-store.js"></script>
   <script src="JS/general-JS.js"></script>
   <script src="JS/leaf-click.js"></script>
+  <script src="JS/theme-toggle.js"></script>
 </body>
 </html>

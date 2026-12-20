@@ -1,7 +1,5 @@
-// =========================================================
 // ĐIỂM XANH DẠNG SỔ CÁI (ledger)
 // Nạp sau: JS/Account/auth-store.js
-// ---------------------------------------------------------
 // Mỗi lần được cộng điểm = 1 dòng { grams, choices, source, storeId, orderRef }.
 // Tổng điểm = cộng các dòng. Không lưu một con số tổng duy nhất.
 //
@@ -12,7 +10,6 @@
 // (importGuest). Đây cũng là bản nhỏ của chức năng gộp tài khoản ở GĐ2.
 //
 // Phát sự kiện window "points:change" mỗi khi tổng điểm thay đổi.
-// =========================================================
 const PointsStore = (function () {
   const GUEST_KEY = "gpsol_guest_points_v1";
   const LEGACY_KEY = "greenhub_tracker_v1";       // Green Tracker kiểu cũ (1 con số chung)
@@ -33,7 +30,7 @@ const PointsStore = (function () {
     return "p_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
   }
 
-  // ---------- Sổ cái của khách (localStorage) ----------
+  // Sổ cái của khách (localStorage)
   function readGuest() {
     let list = [];
     try {
@@ -78,7 +75,7 @@ const PointsStore = (function () {
     return list;
   }
 
-  // ---------- Tính tổng ----------
+  // Tính tổng
   function sum(list) {
     return list.reduce(
       (acc, entry) => {
@@ -111,7 +108,7 @@ const PointsStore = (function () {
     return mode;
   }
 
-  // ---------- Đổi dòng giữa dạng JS và dạng cột database ----------
+  // Đổi dòng giữa dạng JS và dạng cột database
   function fromRow(row) {
     return {
       id: row.id,
@@ -151,7 +148,7 @@ const PointsStore = (function () {
     return parts;
   }
 
-  // ---------- Cộng điểm ----------
+  // Cộng điểm
   // source: "choice" (bấm Đến nơi bán) | "order" (hoàn tất đơn)
   async function add({ grams, choices = 1, source = "choice", storeId = null, orderRef = null }) {
     const entry = {
@@ -193,7 +190,7 @@ const PointsStore = (function () {
     emit();
   }
 
-  // ---------- Tài khoản ----------
+  // Tài khoản
   async function loadAccount() {
     const token = ++loadToken;
     // Lưu ý: Supabase mặc định trả tối đa 1000 dòng/lần, đủ cho bản demo.

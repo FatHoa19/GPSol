@@ -1,7 +1,5 @@
-// =========================================================
 // DỮ LIỆU DÙNG CHUNG (index.html + cart.html + orders.html)
 // ĐỐI TÁC SÀN TMĐT GIẢ LẬP + THẺ CĂN CƯỚC XANH (50 SẢN PHẨM)
-// =========================================================
 // Nhãn hiển thị cho từng filter (dùng để render thẻ xanh và tìm kiếm)
 const FILTER_LABELS = {
   "biodegradable": "Tự hủy sinh học",
@@ -96,7 +94,7 @@ const SAMPLE_DATA = {
   // Vị trí dùng để tính quãng đường khi chưa/không lấy được GPS
   origin: { label: "Vị trí giả lập · Q.10", coords: [10.7740, 106.6650] },
   products: [
-    // --- 1. Túi rác tự hủy sinh học (trash-bag) ---
+    // 1. Túi rác tự hủy sinh học (trash-bag)
     {
       id: "p1",
       name: "Túi rác tự hủy sinh học (30 túi)",
@@ -118,7 +116,7 @@ const SAMPLE_DATA = {
       icon: "🌱",
       storeId: "san_eco",
       storeName: "Sàn Eco Demo",
-      filters: ["biodegradable"],
+      filters: ["biodegradable", "water-safe"],
       ecoReason: "Sản xuất từ bột ngô, phân hủy trong môi trường ủ compost, không chứa hạt vi nhựa.",
       plasticSavedGrams: 120,
       price: 42000,
@@ -168,7 +166,7 @@ const SAMPLE_DATA = {
       note: "Đổi trả miễn phí 7 ngày"
     },
 
-    // --- 2. Bàn chải thân tre (toothbrush) ---
+    // 2. Bàn chải thân tre (toothbrush)
     {
       id: "p2",
       name: "Bàn chải đánh răng thân tre",
@@ -226,7 +224,7 @@ const SAMPLE_DATA = {
       note: "Chứng nhận an toàn trẻ nhỏ"
     },
 
-    // --- 3. Nước rửa chén sinh học (dish-soap) ---
+    // 3. Nước rửa chén sinh học (dish-soap)
     {
       id: "p3",
       name: "Nước rửa chén sinh học bồ hòn 500ml",
@@ -284,7 +282,7 @@ const SAMPLE_DATA = {
       note: "Giao hỏa tốc nội thành"
     },
 
-    // --- 4. Ống hút tái sử dụng (straw) ---
+    // 4. Ống hút tái sử dụng (straw)
     {
       id: "p4",
       name: "Bộ 4 ống hút inox kèm cọ rửa",
@@ -342,7 +340,7 @@ const SAMPLE_DATA = {
       note: "Hộp nhôm siêu nhẹ"
     },
 
-    // --- 5. Hộp cơm bã mía (food-box) ---
+    // 5. Hộp cơm bã mía (food-box)
     {
       id: "p5",
       name: "Hộp cơm bã mía 1 ngăn (20 hộp)",
@@ -400,7 +398,7 @@ const SAMPLE_DATA = {
       note: "Đóng gói màng giấy"
     },
 
-    // --- 6. Túi vải đi chợ (shopping-bag) ---
+    // 6. Túi vải đi chợ (shopping-bag)
     {
       id: "p6",
       name: "Túi vải canvas đi chợ gấp gọn",
@@ -472,7 +470,7 @@ const SAMPLE_DATA = {
       note: "Bằng giá túi thông thường"
     },
 
-    // --- 7. Bình nước tái sử dụng (water-bottle - LOẠI MỚI) ---
+    // 7. Bình nước tái sử dụng (water-bottle - LOẠI MỚI)
     {
       id: "p27",
       name: "Bình giữ nhiệt inox 304 tối giản 500ml",
@@ -530,7 +528,7 @@ const SAMPLE_DATA = {
       note: "Đựng vừa khay xe máy"
     },
 
-    // --- 8. Bông rửa chén xơ mướp & xơ dừa (loofah - LOẠI MỚI) ---
+    // 8. Bông rửa chén xơ mướp & xơ dừa (loofah - LOẠI MỚI)
     {
       id: "p31",
       name: "Bộ 3 miếng rửa chén xơ mướp tự nhiên",
@@ -588,7 +586,7 @@ const SAMPLE_DATA = {
       note: "Xuất xứ Đắk Lắk"
     },
 
-    // --- 9. Màng bọc thực phẩm sáp ong & giấy nến (beeswax-wrap - LOẠI MỚI) ---
+    // 9. Màng bọc thực phẩm sáp ong & giấy nến (beeswax-wrap - LOẠI MỚI)
     {
       id: "p35",
       name: "Bộ 3 màng bọc thực phẩm sáp ong tái sử dụng",
@@ -646,7 +644,7 @@ const SAMPLE_DATA = {
       note: "Họa tiết lá xanh"
     },
 
-    // --- 10. Giấy giặt & viên giặt sinh học hộp giấy (laundry-sheet - LOẠI MỚI) ---
+    // 10. Giấy giặt & viên giặt sinh học hộp giấy (laundry-sheet - LOẠI MỚI)
     {
       id: "p39",
       name: "Giấy giặt sinh học đậm đặc không vỏ nhựa (32 tờ)",
@@ -704,7 +702,7 @@ const SAMPLE_DATA = {
       note: "Giảm nhăn và tĩnh điện"
     },
 
-    // --- 11. Bộ dụng cụ ăn uống gỗ & bã cà phê (wooden-cutlery - LOẠI MỚI) ---
+    // 11. Bộ dụng cụ ăn uống gỗ & bã cà phê (wooden-cutlery - LOẠI MỚI)
     {
       id: "p43",
       name: "Bộ đũa thìa dĩa gỗ trắc kèm túi vải cá nhân",
@@ -762,7 +760,7 @@ const SAMPLE_DATA = {
       note: "Phù hợp tiệc & picnic"
     },
 
-    // --- 12. Mỹ phẩm dạng bánh không chai nhựa (solid-cosmetic - LOẠI MỚI) ---
+    // 12. Mỹ phẩm dạng bánh không chai nhựa (solid-cosmetic - LOẠI MỚI)
     {
       id: "p47",
       name: "Bánh dầu gội bồ kết vỏ bưởi 80g (thay 2 chai nhựa)",

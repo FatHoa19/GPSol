@@ -1,12 +1,9 @@
-// =========================================================
 // ĐĂNG NHẬP / ĐĂNG KÝ (Supabase Auth)
 // Nạp sau: JS/Account/supabase-client.js
-// ---------------------------------------------------------
 // Phát sự kiện window "auth:change" mỗi khi đăng nhập / đăng xuất.
 // Các file khác chỉ cần:
 //   AuthStore.currentUser()   → user hoặc null
 //   window.addEventListener("auth:change", ...)
-// =========================================================
 const AuthStore = (function () {
   let user = null;
   let ready = !gpsolDb; // chưa cấu hình backend → coi như đã sẵn sàng ở chế độ khách

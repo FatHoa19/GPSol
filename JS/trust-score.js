@@ -1,11 +1,8 @@
-// =========================================================
 // MỨC UY TÍN CỦA SẢN PHẨM (chỉ hiện 3 mức, tiêu chí chạy ngầm)
-// ---------------------------------------------------------
 // - Người dùng chỉ thấy: Xuất sắc / Tốt / Khá.
 // - Điểm số 0–100 và các tiêu chí chỉ dùng nội bộ, không render ra giao diện.
 // - Sản phẩm không đạt mức thấp nhất (Khá) sẽ không được rao bán trên web
 //   (bật/tắt bằng TRUST_CONFIG.hideBelowMinTier).
-// =========================================================
 const TRUST_CONFIG = {
   // Ngưỡng điểm (0–100) cho từng mức, xếp từ cao xuống thấp
   tiers: [

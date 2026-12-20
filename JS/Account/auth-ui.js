@@ -1,7 +1,5 @@
-// =========================================================
 // GIAO DIỆN TÀI KHOẢN DÙNG CHUNG TRÊN HEADER + GỢI Ý CHUYỂN ĐIỂM KHÁCH
 // Nạp sau: JS/Account/auth-store.js, JS/Account/points-store.js
-// =========================================================
 const AuthUI = (function () {
   const DISMISS_IMPORT_KEY = "gpsol_dismiss_guest_import_v1";
   let menuOpen = false;
@@ -125,7 +123,7 @@ const AuthUI = (function () {
     }
   }
 
-  // ---------- Thanh gợi ý chuyển điểm khách vào tài khoản ----------
+  // Thanh gợi ý chuyển điểm khách vào tài khoản
   function renderGuestImportBanner() {
     const existing = document.getElementById("guest-import-banner");
     const user = AuthStore.currentUser();

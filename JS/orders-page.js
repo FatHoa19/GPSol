@@ -53,9 +53,7 @@ function renderCartBadge() {
   cartCountEl.hidden = units === 0;
 }
 
-// ---------------------------------------------------------
 // Danh sách đơn
-// ---------------------------------------------------------
 // Cách nhận hàng của đơn: giao tận nhà (có phí) hoặc điểm lấy hàng (0 đ)
 function orderFulfilHtml(order) {
   const fulfil = order.fulfilment;
@@ -160,9 +158,7 @@ function renderList() {
     : `<div class="ord-empty">Chưa có đơn nào hoàn tất.</div>`;
 }
 
-// ---------------------------------------------------------
 // Panel 3 bước
-// ---------------------------------------------------------
 function answerLines(order) {
   return order.lines.filter((line) => {
     const product = CartStore.productById(line.id);
@@ -372,9 +368,7 @@ function renderStepResult(order) {
   });
 }
 
-// ---------------------------------------------------------
 // Sự kiện
-// ---------------------------------------------------------
 pendingListEl.addEventListener("click", (event) => {
   const button = event.target.closest("[data-open]");
   if (button) openPanel(button.dataset.open);

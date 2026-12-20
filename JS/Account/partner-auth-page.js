@@ -1,7 +1,5 @@
-// =========================================================
 // TRANG MÔ PHỎNG OAUTH CỦA SÀN ĐỐI TÁC (partner-auth.html)
 // Nạp sau: JS/app-data.js
-// =========================================================
 (function () {
   const params = new URLSearchParams(window.location.search);
   const storeId = params.get("store") || "";

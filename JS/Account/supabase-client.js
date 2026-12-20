@@ -1,8 +1,6 @@
-// =========================================================
 // KẾT NỐI SUPABASE DÙNG CHUNG
 // Nạp sau: thư viện supabase-js (CDN) và JS/Account/supabase-config.js
 // Nếu chưa cấu hình hoặc mất mạng → gpsolDb = null, web chạy chế độ khách.
-// =========================================================
 const gpsolDb = (function () {
   const cfg = typeof SUPABASE_CONFIG !== "undefined" ? SUPABASE_CONFIG : null;
   if (!cfg || !cfg.url || !cfg.anonKey) return null;

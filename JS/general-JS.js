@@ -88,10 +88,11 @@ function updateActiveStoreTab() {
 function renderStoreTabs() {
   const container = document.getElementById("store-tabs");
   if (container.children.length === 0) {
+    const listedProducts = SAMPLE_DATA.products.filter((p) => TrustScore.isListed(p));
     SAMPLE_DATA.stores.forEach((store) => {
       const count = store.id === "all"
-        ? SAMPLE_DATA.products.length
-        : SAMPLE_DATA.products.filter((p) => p.storeId === store.id).length;
+        ? listedProducts.length
+        : listedProducts.filter((p) => p.storeId === store.id).length;
 
       const btn = document.createElement("button");
       btn.type = "button";
@@ -668,21 +669,6 @@ document.getElementById("btn-close-store-stats").addEventListener("click", () =>
 
 document.getElementById("store-stats-modal").addEventListener("click", (e) => {
   if (e.target.id === "store-stats-modal") {
-    e.currentTarget.classList.remove("open");
-  }
-});
-
-document.getElementById("btn-view-json").addEventListener("click", () => {
-  document.getElementById("json-preview").textContent = JSON.stringify(SAMPLE_DATA, null, 2);
-  document.getElementById("json-modal").classList.add("open");
-});
-
-document.getElementById("btn-close-json").addEventListener("click", () => {
-  document.getElementById("json-modal").classList.remove("open");
-});
-
-document.getElementById("json-modal").addEventListener("click", (e) => {
-  if (e.target.id === "json-modal") {
     e.currentTarget.classList.remove("open");
   }
 });

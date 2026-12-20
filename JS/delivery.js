@@ -1,14 +1,11 @@
-// =========================================================
 // CÁCH NHẬN HÀNG (cart.html)
 // Nạp sau: app-data.js, cart-store.js
-// ---------------------------------------------------------
 // - Giao tận nhà: phí do sàn quyết định (store.delivery.fee, miễn phí từ freeFrom).
 // - Nhận tại điểm lấy hàng: 0 đ phí ship, hiện quãng đường tới điểm
 //   và lượng CO₂ tránh được so với giao tận nhà.
 // CO₂ ước lượng:
 //   giao tận nhà  = cả chặng kho → nhà bạn
 //   nhận tại điểm = chặng kho → điểm, chia cho ~8 đơn mỗi chuyến gộp
-// =========================================================
 const FULFILMENT_KEY = "gpsol_fulfilment_v1";
 const CO2_PER_KM = 120;
 const PARCELS_PER_TRIP = 8;
@@ -29,7 +26,7 @@ const Delivery = (function () {
     return document.getElementById(id);
   }
 
-  // ---------- Tiện ích ----------
+  // Tiện ích
   function distanceKm(a, b) {
     const R = 6371;
     const toRad = (value) => (value * Math.PI) / 180;
@@ -68,7 +65,7 @@ const Delivery = (function () {
     window.dispatchEvent(new CustomEvent("fulfilment:change"));
   }
 
-  // ---------- Phí giao hàng do sàn quyết định ----------
+  // Phí giao hàng do sàn quyết định
   function feeFor(store, subtotal) {
     const config = (store && store.delivery) || {};
     const fee = Math.max(0, Number(config.fee) || 0);
@@ -77,7 +74,7 @@ const Delivery = (function () {
     return fee;
   }
 
-  // ---------- Điểm lấy hàng + chỉ số xanh ----------
+  // Điểm lấy hàng + chỉ số xanh
   function pointsOf(store) {
     const warehouse =
       (store && store.warehouse && store.warehouse.coords) || origin.coords;
@@ -166,7 +163,7 @@ const Delivery = (function () {
     notify();
   }
 
-  // ---------- Popup bản đồ ----------
+  // Popup bản đồ
   function greenText(item) {
     if (!item.savedCo2) return "Không giảm phát thải so với giao tận nhà";
     return `Tránh ≈ ${item.savedCo2} g CO₂ so với giao tận nhà`;
@@ -239,7 +236,7 @@ const Delivery = (function () {
     btn.textContent = "Lấy tại điểm này";
   }
 
-  // ---------- Leaflet ----------
+  // Leaflet
   function ensureMap() {
     if (typeof L === "undefined") return false;
     if (!map) {

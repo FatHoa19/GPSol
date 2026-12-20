@@ -1,7 +1,7 @@
-/* =========================================================
-   GPSol — nền kem, panel trắng bo lớn, ô sản phẩm xanh nhạt
-   Mọi tính năng giữ nguyên, chỉ thay ngôn ngữ thị giác.
-   ========================================================= */
+/*
+ * GPSol — nền kem, panel trắng bo lớn, ô sản phẩm xanh nhạt
+ * Mọi tính năng giữ nguyên, chỉ thay ngôn ngữ thị giác.
+ */
 
 :root {
   --bg: #f2f0e8;
@@ -95,9 +95,7 @@ a {
   flex-shrink: 0;
 }
 
-/* =========================================================
-   HEADER
-   ========================================================= */
+/* HEADER */
 header {
   position: sticky;
   top: 0;
@@ -118,11 +116,19 @@ header {
 
 .brand {
   display: flex;
-  align-items: center;
-  gap: 10px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
   text-decoration: none;
   color: var(--text);
   min-width: 0;
+}
+
+.brand-logo {
+  height: 30px;
+  width: auto;
+  display: block;
+  object-fit: contain;
 }
 
 .brand-mark {
@@ -240,9 +246,7 @@ header {
   margin-bottom: 8px;
 }
 
-/* =========================================================
-   NÚT & VIÊN CHỌN
-   ========================================================= */
+/* NÚT & VIÊN CHỌN */
 button {
   font-family: inherit;
   cursor: pointer;
@@ -391,9 +395,7 @@ button:active {
   text-decoration: underline;
 }
 
-/* =========================================================
-   HERO — 2 panel: Green Tracker + Tiêu chí xanh
-   ========================================================= */
+/* HERO — 2 panel: Green Tracker + Tiêu chí xanh */
 .hero {
   display: grid;
   grid-template-columns: minmax(0, 360px) minmax(0, 1fr);
@@ -608,9 +610,7 @@ button:active {
   font-size: 12.5px;
 }
 
-/* =========================================================
-   THANH SÀN TMĐT
-   ========================================================= */
+/* THANH SÀN TMĐT */
 .store-section {
   padding-top: 26px;
 }
@@ -691,9 +691,7 @@ button:active {
   font-weight: 600;
 }
 
-/* =========================================================
-   TIÊU ĐỀ KHU VỰC
-   ========================================================= */
+/* TIÊU ĐỀ KHU VỰC */
 .section-head {
   display: flex;
   align-items: baseline;
@@ -714,9 +712,7 @@ button:active {
   font-variant-numeric: tabular-nums;
 }
 
-/* =========================================================
-   LƯỚI SẢN PHẨM
-   ========================================================= */
+/* LƯỚI SẢN PHẨM */
 .product-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
@@ -988,9 +984,7 @@ button:active {
   font-size: 13.5px;
 }
 
-/* =========================================================
-   MODAL CHUNG
-   ========================================================= */
+/* MODAL CHUNG */
 .modal-backdrop {
   position: fixed;
   inset: 0;
@@ -1220,9 +1214,7 @@ pre.json-preview {
   border-bottom: 0;
 }
 
-/* =========================================================
-   TOAST
-   ========================================================= */
+/* TOAST */
 .toast-stack {
   position: fixed;
   right: 20px;
@@ -1262,9 +1254,7 @@ pre.json-preview {
   }
 }
 
-/* =========================================================
-   MINI CART — drawer
-   ========================================================= */
+/* MINI CART — drawer */
 .cart-scrim {
   position: fixed;
   inset: 0;
@@ -1546,9 +1536,7 @@ body.cart-drawer-open .toast-stack {
   color: var(--muted);
 }
 
-/* =========================================================
-   TRANG GIỎ HÀNG
-   ========================================================= */
+/* TRANG GIỎ HÀNG */
 .cart-page {
   padding-bottom: 64px;
 }
@@ -2227,9 +2215,7 @@ body.cart-drawer-open .toast-stack {
   font-variant-numeric: tabular-nums;
 }
 
-/* =========================================================
-   ĐƠN CỦA TÔI
-   ========================================================= */
+/* ĐƠN CỦA TÔI */
 .orders-page {
   padding-bottom: 64px;
 }
@@ -2989,9 +2975,7 @@ body.cart-drawer-open .toast-stack {
   color: var(--danger);
 }
 
-/* =========================================================
-   POPUP CHỌN ĐIỂM LẤY HÀNG
-   ========================================================= */
+/* POPUP CHỌN ĐIỂM LẤY HÀNG */
 .map-sheet {
   background: var(--surface);
   border-radius: var(--radius-lg);
@@ -3247,9 +3231,7 @@ body.cart-drawer-open .toast-stack {
   box-shadow: 0 4px 12px rgba(20, 32, 22, 0.4);
 }
 
-/* =========================================================
-   MỨC UY TÍN
-   ========================================================= */
+/* MỨC UY TÍN */
 .trust-row {
   display: inline-flex;
   flex-shrink: 0;
@@ -3282,9 +3264,7 @@ body.cart-drawer-open .toast-stack {
   border: 1px solid var(--border);
 }
 
-/* =========================================================
-   Ô SẢN PHẨM THEO NHÓM MÀU
-   ========================================================= */
+/* Ô SẢN PHẨM THEO NHÓM MÀU */
 .product-card[data-category="trash-bag"] .card-media,
 .cart-row[data-category="trash-bag"] .cart-product-icon {
   background-color: #e7f0dc;
@@ -3357,9 +3337,7 @@ body.cart-drawer-open .toast-stack {
   background-image: radial-gradient(120% 90% at 28% 0%, rgba(255, 255, 255, 0.75), transparent 62%);
 }
 
-/* =========================================================
-   RESPONSIVE
-   ========================================================= */
+/* RESPONSIVE */
 @media (max-width: 1080px) {
   .cart-layout {
     grid-template-columns: minmax(0, 1fr) 320px;
@@ -3586,9 +3564,7 @@ body.cart-drawer-open .toast-stack {
   }
 }
 
-/* =========================================================
-   ANIMATION LÁ BAY KHI CLICK CHUỘT
-   ========================================================= */
+/* ANIMATION LÁ BAY KHI CLICK CHUỘT */
 .leaf-burst-layer {
   position: fixed;
   inset: 0;
@@ -3638,9 +3614,7 @@ body.cart-drawer-open .toast-stack {
   }
 }
 
-/* =========================================================
-   ĐĂNG NHẬP, TÀI KHOẢN & LIÊN KẾT SÀN ĐỐI TÁC
-   ========================================================= */
+/* ĐĂNG NHẬP, TÀI KHOẢN & LIÊN KẾT SÀN ĐỐI TÁC */
 .header-inner-simple {
   display: flex;
   align-items: center;
@@ -4508,4 +4482,301 @@ body.cart-drawer-open .toast-stack {
   .auth-card {
     padding: 20px 18px;
   }
+}
+
+/*
+ * NÚT ĐỔI GIAO DIỆN & CHẾ ĐỘ XANH MINT TƯƠI MÁT
+ * Bảng màu theo mẫu: #99C259, #6CBC89, #68C0BC, #CEECED, #E9E9E9, #383A39
+ */
+.btn-theme-toggle {
+  position: relative;
+  padding: 0;
+  flex-shrink: 0;
+}
+
+.theme-swatch {
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  display: block;
+  background: linear-gradient(135deg, #99c259 0%, #6cbc89 50%, #68c0bc 100%);
+  border: 2px solid #ceeced;
+  box-shadow: inset 0 0 0 1px rgba(56, 58, 57, 0.16);
+  transition: transform 0.28s cubic-bezier(0.2, 0.7, 0.3, 1), background 0.2s ease, border-color 0.2s ease;
+}
+
+.btn-theme-toggle:hover .theme-swatch {
+  transform: rotate(30deg) scale(1.06);
+}
+
+html[data-theme="mint"] .theme-swatch {
+  background: linear-gradient(135deg, #f2f0e8 0%, #f2f0e8 50%, #2f6b3b 50%, #2f6b3b 100%);
+  border-color: #d6d4c4;
+  box-shadow: inset 0 0 0 1px rgba(56, 58, 57, 0.18);
+  transform: rotate(180deg);
+}
+
+html[data-theme="mint"] .btn-theme-toggle:hover .theme-swatch {
+  transform: rotate(210deg) scale(1.06);
+}
+
+html[data-theme="mint"] {
+  --bg: #eef7f7;
+  --bg-deep: #e2f1f1;
+  --surface: #ffffff;
+  --surface-soft: #f3f9f9;
+  --surface-muted: #e9e9e9;
+  --tile: #ceeced;
+  --text: #383a39;
+  --text-soft: #4b5250;
+  --muted: #5d6765;
+  --border: #d3e6e6;
+  --border-strong: #b9d7d7;
+  --primary: #6cbc89;
+  --primary-dark: #286e5c;
+  --primary-mid: #68c0bc;
+  --primary-light: #ceeced;
+  --primary-tint: #e8f6f6;
+  --accent: #99c259;
+  --clay: #e9e9e9;
+  --amber-bg: #f5f2d6;
+  --amber-text: #6e5912;
+  --danger: #b53d30;
+  --danger-bg: #fdeeed;
+  --danger-border: #edc6c1;
+  --shadow-1: 0 1px 3px rgba(56, 58, 57, 0.05), 0 8px 24px rgba(104, 192, 188, 0.12);
+  --shadow-2: 0 18px 48px rgba(56, 58, 57, 0.16);
+}
+
+html[data-theme="mint"] body {
+  background:
+    radial-gradient(920px 420px at 12% 0%, rgba(153, 194, 89, 0.14), transparent 62%),
+    radial-gradient(960px 460px at 88% 0%, rgba(104, 192, 188, 0.2), transparent 62%),
+    var(--bg);
+}
+
+html[data-theme="mint"] ::selection {
+  background: #ceeced;
+  color: #383a39;
+}
+
+html[data-theme="mint"] header {
+  background: rgba(206, 236, 237, 0.88);
+  border-bottom-color: #bfe0e1;
+}
+
+html[data-theme="mint"] .header-search {
+  border-color: #c5e2e2;
+  box-shadow: 0 1px 3px rgba(56, 58, 57, 0.05);
+}
+
+html[data-theme="mint"] .header-search:focus-within {
+  border-color: #68c0bc;
+  box-shadow: 0 0 0 4px rgba(104, 192, 188, 0.22);
+}
+
+html[data-theme="mint"] .search-input::placeholder {
+  color: #7c8987;
+}
+
+html[data-theme="mint"] .btn-primary,
+html[data-theme="mint"] .btn-auth {
+  background: linear-gradient(135deg, #6cbc89, #68c0bc);
+  color: #202926;
+  font-weight: 700;
+  box-shadow: 0 2px 6px rgba(104, 192, 188, 0.28);
+}
+
+html[data-theme="mint"] .btn-primary:hover,
+html[data-theme="mint"] .btn-auth:hover,
+html[data-theme="mint"] .btn-auth.is-active {
+  background: linear-gradient(135deg, #5cad79, #57b1ad);
+  color: #18201e;
+}
+
+html[data-theme="mint"] .btn-soft {
+  background: #ceeced;
+  color: #245c50;
+}
+
+html[data-theme="mint"] .btn-soft:hover {
+  background: #bce4e5;
+}
+
+html[data-theme="mint"] .btn-cart.is-active {
+  background: #383a39;
+  border-color: #383a39;
+  color: #ffffff;
+}
+
+html[data-theme="mint"] .btn-cart.is-active .cart-count {
+  background: #99c259;
+  color: #222825;
+}
+
+html[data-theme="mint"] .cart-count {
+  background: #383a39;
+  color: #ffffff;
+}
+
+html[data-theme="mint"] .tracker-ring {
+  background: conic-gradient(#99c259 0%, #6cbc89 calc(var(--pct) * 0.55%), #68c0bc calc(var(--pct) * 1%), #e9e9e9 0);
+}
+
+html[data-theme="mint"] .progress-fill {
+  background: linear-gradient(90deg, #99c259, #6cbc89, #68c0bc);
+}
+
+html[data-theme="mint"] .pill {
+  background: #f4f9f9;
+  border-color: #d3e6e6;
+  color: #383a39;
+}
+
+html[data-theme="mint"] .pill:hover {
+  background: #ceeced;
+  border-color: #68c0bc;
+  color: #245c50;
+}
+
+html[data-theme="mint"] .pill.active {
+  background: #99c259;
+  border-color: #8cb64b;
+  color: #222825;
+  font-weight: 700;
+}
+
+html[data-theme="mint"] .store-tab {
+  background: #ffffff;
+  border-color: #d3e6e6;
+  color: #383a39;
+}
+
+html[data-theme="mint"] .store-tab:hover {
+  border-color: #68c0bc;
+  background: #e8f6f6;
+  color: #245c50;
+}
+
+html[data-theme="mint"] .store-tab.active {
+  background: #383a39;
+  border-color: #383a39;
+  color: #ffffff;
+}
+
+html[data-theme="mint"] .store-tab.active .store-count {
+  background: rgba(206, 236, 237, 0.22);
+  color: #ceeced;
+}
+
+html[data-theme="mint"] .product-card.in-cart {
+  border-color: #6cbc89;
+}
+
+html[data-theme="mint"] .card-media,
+html[data-theme="mint"] .product-card[data-category] .card-media,
+html[data-theme="mint"] .cart-row[data-category] .cart-product-icon {
+  background-color: #ceeced;
+  background-image:
+    radial-gradient(110% 85% at 18% 0%, rgba(255, 255, 255, 0.72), transparent 60%),
+    linear-gradient(145deg, rgba(153, 194, 89, 0.16), rgba(104, 192, 188, 0.22));
+}
+
+html[data-theme="mint"] .media-grams {
+  color: #266455;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(108, 188, 137, 0.35);
+}
+
+html[data-theme="mint"] .eco-badge {
+  background: #e8f6f6;
+  color: #255d51;
+  border-color: #c2e3e3;
+}
+
+html[data-theme="mint"] .btn-impact {
+  border-color: #b7dfdf;
+}
+
+html[data-theme="mint"] .card-incart,
+html[data-theme="mint"] .offer-best,
+html[data-theme="mint"] .store-stat-hero,
+html[data-theme="mint"] .ord-verified,
+html[data-theme="mint"] .ord-feedback.ok,
+html[data-theme="mint"] .map-branch.is-active,
+html[data-theme="mint"] .auth-alert-success,
+html[data-theme="mint"] .acc-guest-merge-box,
+html[data-theme="mint"] .partner-link-row.is-linked {
+  border-color: #a9d9cf;
+}
+
+html[data-theme="mint"] .trust-excellent {
+  background: #eef6db;
+  color: #46661c;
+}
+
+html[data-theme="mint"] .trust-good {
+  background: #ceeced;
+  color: #245c50;
+}
+
+html[data-theme="mint"] .trust-fair {
+  background: #e9e9e9;
+  color: #4b5250;
+  border-color: #d7dada;
+}
+
+html[data-theme="mint"] .cart-pending {
+  background: linear-gradient(135deg, #383a39, #2f544f);
+  color: #ffffff;
+}
+
+html[data-theme="mint"] .cart-pending-label,
+html[data-theme="mint"] .cart-pending-flag,
+html[data-theme="mint"] .cart-pending-note {
+  color: #ceeced;
+}
+
+html[data-theme="mint"] .toast {
+  background: #383a39;
+  color: #ffffff;
+}
+
+html[data-theme="mint"] .toast-title {
+  color: #99c259;
+}
+
+html[data-theme="mint"] .guest-import-banner {
+  background: #ceeced;
+  border-bottom-color: #b4dcdc;
+}
+
+html[data-theme="mint"] .ord-step.current .ord-step-dot,
+html[data-theme="mint"] .map-branch.is-active .map-branch-no,
+html[data-theme="mint"] .map-pin.is-active,
+html[data-theme="mint"] .partner-badge-ok,
+html[data-theme="mint"] .acc-avatar,
+html[data-theme="mint"] .auth-avatar-fallback {
+  background: #383a39;
+  border-color: #383a39;
+  color: #ffffff;
+}
+
+html[data-theme="mint"] .ord-option.is-correct .ord-option-mark {
+  background: #6cbc89;
+  border-color: #6cbc89;
+  color: #202926;
+}
+
+html[data-theme="mint"] .map-branch.is-active .map-branch-tag {
+  background: #bce4e5;
+}
+
+html[data-theme="mint"] .impact-bar.green,
+html[data-theme="mint"] .ord-result-fill {
+  background: linear-gradient(90deg, #99c259, #6cbc89, #68c0bc);
+}
+
+html[data-theme="mint"] .impact-bar.conventional {
+  background: #b8c2c1;
 }

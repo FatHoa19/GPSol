@@ -1,6 +1,5 @@
 // ĐƠN HÀNG SAU KHI MUA + CÂU HỎI PHÂN LOẠI (orders.html)
 // Nạp sau: app-data.js, cart-store.js
-// ---------------------------------------------------------
 // Cách tính tác động (bản demo, cố tình đơn giản):
 //   trả lời đúng → 100% số gram nhựa của sản phẩm
 //   trả lời sai  → 30% số gram
@@ -168,9 +167,7 @@ function materialOf(product) {
   return (key && MATERIALS[key]) || null;
 }
 
-// ---------------------------------------------------------
 // Tổng hợp một đơn: số món, tiền, gram chờ ghi nhận
-// ---------------------------------------------------------
 function orderSummary(order) {
   return (order.lines || []).reduce(
     (acc, line) => {
@@ -185,9 +182,7 @@ function orderSummary(order) {
   );
 }
 
-// ---------------------------------------------------------
 // Chấm điểm: đúng 100%, sai 30%
-// ---------------------------------------------------------
 function scoreOrder(order) {
   const rows = (order.lines || [])
     .map((line) => {
@@ -222,9 +217,7 @@ function scoreOrder(order) {
   };
 }
 
-// ---------------------------------------------------------
 // Lưu trữ đơn trong localStorage
-// ---------------------------------------------------------
 const OrdersStore = (function () {
   function pad(value) {
     return String(value).padStart(2, "0");

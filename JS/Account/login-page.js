@@ -1,7 +1,5 @@
-// =========================================================
 // TRANG ĐĂNG NHẬP / TẠO TÀI KHOẢN (login.html)
 // Nạp sau: supabase-client.js, auth-store.js, points-store.js
-// =========================================================
 (function () {
   const tabs = document.querySelectorAll("[data-auth-tab]");
   const signinForm = document.getElementById("form-signin");

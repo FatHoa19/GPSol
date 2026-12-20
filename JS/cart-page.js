@@ -1,6 +1,4 @@
-// =========================================================
 // TRANG GIỎ HÀNG (cart.html)
-// =========================================================
 const cartLedgerEl = document.getElementById("cart-ledger");
 const cartSummaryEl = document.getElementById("cart-summary");
 const cartMetaEl = document.getElementById("cart-title-meta");

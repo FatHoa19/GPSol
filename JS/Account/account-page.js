@@ -1,7 +1,5 @@
-// =========================================================
 // TRANG TÀI KHOẢN & LIÊN KẾT SÀN (account.html)
 // Nạp sau: app-data.js, cart-store.js, auth-store.js, points-store.js, link-store.js, auth-ui.js
-// =========================================================
 (function () {
   const WEEKLY_GOAL_GRAMS = 500;
 
@@ -100,7 +98,7 @@
     cartCountEl.hidden = units === 0;
   }
 
-  // ---------- Tải bảng profiles ----------
+  // Tải bảng profiles
   async function loadProfile(user) {
     if (!user || !gpsolDb) {
       profileData = null;
@@ -148,7 +146,7 @@
     createdNoteEl.textContent = createdAt ? `Tham gia ngày ${formatDate(createdAt)}` : "";
   }
 
-  // ---------- Điểm xanh + sổ cái ----------
+  // Điểm xanh + sổ cái
   function renderPoints() {
     const summary = PointsStore.summary();
     const pct = Math.min(100, Math.round((summary.grams / WEEKLY_GOAL_GRAMS) * 100));
@@ -215,7 +213,7 @@
       .join("");
   }
 
-  // ---------- Danh sách sàn đối tác ----------
+  // Danh sách sàn đối tác
   function renderLinks() {
     const stores = LinkStore.partnerStores();
     const linkedList = LinkStore.list();
@@ -290,7 +288,7 @@
     }
   });
 
-  // ---------- Xử lý callback quay về từ partner-auth.html ----------
+  // Xử lý callback quay về từ partner-auth.html
   async function handlePartnerCallback() {
     const params = new URLSearchParams(window.location.search);
     if (params.get("partner_cancelled") === "1") {
@@ -331,7 +329,7 @@
     }
   }
 
-  // ---------- Đổi tên hiển thị ----------
+  // Đổi tên hiển thị
   nameForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     const user = AuthStore.currentUser();
@@ -366,7 +364,7 @@
     window.location.href = "index.html";
   });
 
-  // ---------- Tổng hợp hiển thị theo trạng thái đăng nhập ----------
+  // Tổng hợp hiển thị theo trạng thái đăng nhập
   function renderPage() {
     renderCartBadge();
     if (!AuthStore.isReady() && AuthStore.hasStoredSession()) {

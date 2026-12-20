@@ -1,7 +1,5 @@
-// =========================================================
 // GIỎ HÀNG DÙNG CHUNG (index.html + cart.html)
 // Lưu trong localStorage dạng [{ id, qty }], tra cứu sản phẩm từ SAMPLE_DATA
-// =========================================================
 const CartStore = (function () {
   const CART_KEY = "gpsol_cart_v1";
   const TRACKER_KEY = "greenhub_tracker_v1";

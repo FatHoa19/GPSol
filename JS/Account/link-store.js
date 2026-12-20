@@ -1,13 +1,10 @@
-// =========================================================
 // LIÊN KẾT TÀI KHOẢN SÀN TMĐT ĐỐI TÁC (Supabase)
 // Nạp sau: JS/app-data.js, JS/Account/auth-store.js
-// ---------------------------------------------------------
 // Dữ liệu lưu trong bảng public.marketplace_links:
 //   - UNIQUE (store_id, external_user_id): 1 tài khoản sàn chỉ thuộc 1 tài khoản GPSol
 //   - UNIQUE (user_id, store_id): 1 tài khoản GPSol chỉ liên kết 1 tài khoản / mỗi sàn
 //
 // Phát sự kiện window "links:change" mỗi khi danh sách liên kết thay đổi.
-// =========================================================
 const LinkStore = (function () {
   const OAUTH_STATE_KEY = "gpsol_partner_oauth_state_v1";
   let links = [];
@@ -146,7 +143,7 @@ const LinkStore = (function () {
     emit();
   }
 
-  // ---------- Mô phỏng state của OAuth 2.0 (chống giả mạo callback) ----------
+  // Mô phỏng state của OAuth 2.0 (chống giả mạo callback)
   function makeRandomState() {
     if (window.crypto && crypto.getRandomValues) {
       const bytes = new Uint8Array(12);
