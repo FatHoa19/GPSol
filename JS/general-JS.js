@@ -329,6 +329,85 @@ function getFilteredProducts() {
   });
 }
 
+function getProductClaims(product) {
+  if (typeof GreenClaims === "undefined" || !product) return [];
+  return GreenClaims.getForProduct(product);
+}
+
+function claimStatusBadgeHtml(claim) {
+  const isVerified = claim.status === "verified";
+  const iconHtml = isVerified
+    ? '<svg class="ico" aria-hidden="true"><use href="#i-check"></use></svg>'
+    : '<span class="claim-status-letter" aria-hidden="true">D</span>';
+  return `
+    <span class="claim-status claim-status--${claim.status}">
+      <span class="claim-status-dot">${iconHtml}</span>
+      <span>${claim.statusLabel}</span>
+    </span>
+  `;
+}
+
+function renderGreenClaimsStrip(product, variant = "card") {
+  const claims = getProductClaims(product);
+  if (!claims.length) return "";
+
+  const navHtml = claims.length > 1
+    ? `<div class="claim-scroll-nav" aria-label="Cuộn danh sách chứng nhận">
+        <button type="button" class="cat-scroll-btn claim-scroll-btn" data-act="claim-prev" aria-label="Xem chứng nhận trước" title="Cuộn trái">
+          <svg class="ico" aria-hidden="true"><use href="#i-chev-down"></use></svg>
+        </button>
+        <button type="button" class="cat-scroll-btn claim-scroll-btn" data-act="claim-next" aria-label="Xem chứng nhận tiếp theo" title="Cuộn phải">
+          <svg class="ico" aria-hidden="true"><use href="#i-chev-down"></use></svg>
+        </button>
+      </div>`
+    : "";
+
+  const cardsHtml = claims.map((c) => `
+    <button
+      type="button"
+      class="claim-card"
+      data-act="open-claim"
+      data-product-id="${product.id}"
+      data-claim-id="${c.id}"
+      aria-label="Xem chi tiết ${c.typeLabel.toLowerCase()} ${c.title} cho thẻ ${c.tagLabel}"
+    >
+      <span class="claim-card-banner">${c.bannerSvg}</span>
+      <span class="claim-card-body">
+        <span class="claim-card-head">
+          <span class="claim-card-heading">
+            <span class="claim-card-title">${c.title}</span>
+            ${claimStatusBadgeHtml(c)}
+          </span>
+          ${c.emblemHtml}
+        </span>
+        <span class="claim-card-summary">${c.summary}</span>
+        <span class="claim-card-foot">
+          <span class="claim-tag-pill" style="background:${c.themeObj.pillBg}; color:${c.themeObj.pillText};">
+            <svg class="ico" aria-hidden="true"><use href="#i-check"></use></svg>
+            <span>${c.tagLabel}</span>
+          </span>
+          <span class="claim-card-more">
+            <span>Chi tiết</span>
+            <svg class="ico" aria-hidden="true"><use href="#i-chev-right"></use></svg>
+          </span>
+        </span>
+      </span>
+    </button>
+  `).join("");
+
+  return `
+    <div class="green-claims-section green-claims-section--${variant}">
+      <div class="green-claims-head">
+        <span class="green-claims-label">Chứng nhận &amp; minh chứng (${claims.length})</span>
+        ${navHtml}
+      </div>
+      <div class="claim-cards-track" role="list" aria-label="Danh sách chứng nhận và cam kết cho ${product.name}">
+        ${cardsHtml}
+      </div>
+    </div>
+  `;
+}
+
 function renderProducts() {
   const grid = document.getElementById("product-grid");
   const items = getFilteredProducts();
@@ -403,11 +482,12 @@ function renderProducts() {
       </div>`}
       <details class="green-id-box">
         <summary>
-          <span>Thẻ căn cước xanh · ${p.filters.length} tiêu chí</span>
+          <span>Thẻ căn cước xanh · ${getProductClaims(p).length || p.filters.length} minh chứng</span>
           <svg class="ico" aria-hidden="true"><use href="#i-chev-down"></use></svg>
         </summary>
         <div class="green-id-body">
           <p class="eco-reason">${p.ecoReason}</p>
+          ${renderGreenClaimsStrip(p, "card")}
         </div>
       </details>
     `;
@@ -455,6 +535,7 @@ function openCompareModal(product) {
   document.getElementById("modal-green-id").innerHTML = `
     <div class="green-id-title">Chứng nhận &amp; Tác động: Giảm ${product.plasticSavedGrams}g nhựa</div>
     <p class="eco-reason">${product.ecoReason}</p>
+    ${renderGreenClaimsStrip(product, "modal")}
   `;
 
   const items = [product, ...getSimilarProducts(product)].sort((a, b) => a.price - b.price);
@@ -780,6 +861,191 @@ function autoOpenDailyStorePopup() {
 }
 
  
+// 4d. MODAL CHI TIẾT CHỨNG NHẬN & CAM KẾT MINH CHỨNG (PROVENANCE-STYLE)
+
+const claimFeedbackState = {};
+
+function openClaimModal(product, claimId) {
+  if (!product || typeof GreenClaims === "undefined") return;
+  const claims = getProductClaims(product);
+  const claim = claims.find((c) => c.id === claimId) || claims[0];
+  if (!claim) return;
+
+  const modalEl = document.getElementById("claim-detail-modal");
+  const contentEl = document.getElementById("claim-modal-content");
+  if (!modalEl || !contentEl) return;
+
+  const feedbackKey = `${product.id}:${claim.id}`;
+  const currentFeedback = claimFeedbackState[feedbackKey] || null;
+  const isCert = claim.type === "certification";
+
+  const criteriaHtml = (claim.scheme.criteria || [])
+    .map((item) => `<li>${item}</li>`)
+    .join("");
+
+  const initiativesHtml = (claim.initiatives || [])
+    .map((item) => `<li>${item}</li>`)
+    .join("");
+
+  const switcherHtml = claims.length > 1
+    ? `
+      <div class="claim-switcher">
+        <div class="claim-switcher-label">Minh chứng cho các thẻ xanh khác của sản phẩm này</div>
+        <div class="claim-switcher-pills">
+          ${claims.map((item) => `
+            <button
+              type="button"
+              class="claim-switch-pill${item.id === claim.id ? " is-active" : ""}"
+              data-switch-claim="${item.id}"
+            >
+              <span class="claim-switch-dot claim-switch-dot--${item.status}" aria-hidden="true"></span>
+              <span>${item.tagLabel}</span>
+            </button>
+          `).join("")}
+        </div>
+      </div>
+    `
+    : "";
+
+  contentEl.innerHTML = `
+    <div class="claim-modal-banner">
+      ${claim.bannerSvg}
+    </div>
+
+    <div class="claim-modal-scroll">
+      <div class="claim-modal-header">
+        <div class="claim-modal-emblem">${claim.emblemHtml}</div>
+        <div class="claim-modal-title-wrap">
+          <div class="claim-modal-overline">${claim.typeLabel}</div>
+          <h3 id="claim-modal-title" class="claim-modal-title">${claim.title}</h3>
+          <div class="claim-modal-status-row">
+            ${claimStatusBadgeHtml(claim)}
+            <span class="claim-modal-code">${claim.refCode}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="claim-proof-bar">
+        <div class="claim-proof-product">
+          <span class="claim-proof-icon" aria-hidden="true">${product.icon}</span>
+          <span class="claim-proof-name">${product.name}</span>
+        </div>
+        <div class="claim-proof-tag-row">
+          <span class="claim-tag-pill claim-tag-pill--lg" style="background:${claim.themeObj.pillBg}; color:${claim.themeObj.pillText};">
+            <svg class="ico" aria-hidden="true"><use href="#i-shield"></use></svg>
+            <span>${claim.tagLabel}</span>
+          </span>
+        </div>
+      </div>
+
+      <section class="claim-section claim-section--ugc">
+        <h4 class="claim-section-title">Nội dung áp dụng cho sản phẩm này</h4>
+        <p class="claim-statement">${claim.statement}</p>
+        <div class="claim-subhead">Cách sản phẩm đáp ứng tiêu chí</div>
+        <ul class="claim-bullet-list">${initiativesHtml}</ul>
+        <div class="claim-issuer">
+          <span class="claim-issuer-avatar" aria-hidden="true">${product.storeName.charAt(0).toUpperCase()}</span>
+          <span>Cung cấp bởi <strong>${product.storeName}</strong></span>
+        </div>
+      </section>
+
+      <section class="claim-section">
+        <div class="claim-scheme-head">
+          <div>
+            <h4 class="claim-section-title">${isCert ? claim.scheme.name : `Tiêu chí "${claim.title}" có ý nghĩa gì?`}</h4>
+            <div class="claim-scheme-org">${claim.scheme.org} · <span>${claim.scheme.standardCode}</span></div>
+          </div>
+        </div>
+        <p class="claim-body-text">${claim.scheme.definition}</p>
+        <ul class="claim-bullet-list claim-bullet-list--check">${criteriaHtml}</ul>
+        <div class="claim-validity-row">
+          <span>Hiệu lực / Chu kỳ rà soát:</span>
+          <strong>${claim.scheme.validUntil}</strong>
+        </div>
+      </section>
+
+      ${switcherHtml}
+
+      <footer class="claim-modal-footer">
+        <div class="claim-feedback-prompt">
+          ${currentFeedback
+            ? "Cảm ơn đánh giá của bạn! Phản hồi giúp GPSol nâng cao độ minh bạch."
+            : "Thông tin minh chứng này có giúp bạn yên tâm chọn sản phẩm xanh hơn không?"}
+        </div>
+        <div class="claim-feedback-actions">
+          <button
+            type="button"
+            class="claim-fb-btn${currentFeedback === "yes" ? " is-selected" : ""}"
+            data-claim-feedback="yes"
+            aria-pressed="${currentFeedback === "yes"}"
+            aria-label="Hữu ích"
+            title="Hữu ích"
+          >
+            <svg class="ico" aria-hidden="true"><use href="#i-thumb-up"></use></svg>
+            <span>Có ích</span>
+          </button>
+          <button
+            type="button"
+            class="claim-fb-btn${currentFeedback === "no" ? " is-selected" : ""}"
+            data-claim-feedback="no"
+            aria-pressed="${currentFeedback === "no"}"
+            aria-label="Cần rõ hơn"
+            title="Cần rõ hơn"
+          >
+            <svg class="ico" aria-hidden="true"><use href="#i-thumb-down"></use></svg>
+            <span>Cần rõ hơn</span>
+          </button>
+        </div>
+        <div class="claim-powered">
+          <svg class="ico" aria-hidden="true"><use href="#i-leaf"></use></svg>
+          <span>GPSOL GREEN ID · MINH BẠCH THẺ XANH</span>
+        </div>
+      </footer>
+    </div>
+  `;
+
+  contentEl.querySelectorAll("[data-switch-claim]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      openClaimModal(product, btn.dataset.switchClaim);
+    });
+  });
+
+  contentEl.querySelectorAll("[data-claim-feedback]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      claimFeedbackState[feedbackKey] = btn.dataset.claimFeedback;
+      openClaimModal(product, claim.id);
+    });
+  });
+
+  modalEl.classList.add("open");
+  const scrollEl = contentEl.querySelector(".claim-modal-scroll");
+  if (scrollEl) scrollEl.scrollTop = 0;
+}
+
+function handleClaimSectionInteraction(event) {
+  const actionEl = event.target.closest("[data-act]");
+  if (!actionEl) return false;
+  const act = actionEl.dataset.act;
+
+  if (act === "open-claim") {
+    const product = CartStore.productById(actionEl.dataset.productId);
+    if (product) openClaimModal(product, actionEl.dataset.claimId);
+    return true;
+  }
+
+  if (act === "claim-prev" || act === "claim-next") {
+    const section = actionEl.closest(".green-claims-section");
+    const track = section && section.querySelector(".claim-cards-track");
+    if (track) {
+      const delta = act === "claim-prev" ? -236 : 236;
+      track.scrollBy({ left: delta, behavior: "smooth" });
+    }
+    return true;
+  }
+
+  return false;
+}
+
 // 5. GẮN SỰ KIỆN ĐIỀU KHIỂN
  
 document.getElementById("search-input").addEventListener("input", (e) => {
@@ -878,6 +1144,20 @@ document.getElementById("store-stats-modal").addEventListener("click", (e) => {
   if (e.target.id === "store-stats-modal") {
     e.currentTarget.classList.remove("open");
   }
+});
+
+document.getElementById("btn-close-claim").addEventListener("click", () => {
+  document.getElementById("claim-detail-modal").classList.remove("open");
+});
+
+document.getElementById("claim-detail-modal").addEventListener("click", (e) => {
+  if (e.target.id === "claim-detail-modal") {
+    e.currentTarget.classList.remove("open");
+  }
+});
+
+document.getElementById("modal-green-id").addEventListener("click", (e) => {
+  handleClaimSectionInteraction(e);
 });
 
 // Gian hàng đang mở rộng trong mini cart (gian hàng vừa thêm sản phẩm)
@@ -1042,6 +1322,8 @@ function addProductToCart(productId) {
 }
 
 function handleProductGridClick(event) {
+  if (handleClaimSectionInteraction(event)) return;
+
   const card = event.target.closest(".product-card");
   if (!card) return;
 
