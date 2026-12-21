@@ -1642,10 +1642,6 @@ button:active {
   flex-wrap: wrap;
 }
 
-.claim-proof-label {
-  font-size: 12px;
-  color: var(--text-soft);
-}
 
 .claim-section {
   background: var(--surface);
@@ -1659,6 +1655,12 @@ button:active {
 
 .claim-section--ugc {
   background: var(--surface-soft);
+}
+
+.claim-section--explain {
+  background: #f5f9f2;
+  border-color: #dce8d6;
+  gap: 12px;
 }
 
 .claim-section-title {
@@ -1758,6 +1760,116 @@ button:active {
   display: inline-grid;
   place-items: center;
   flex-shrink: 0;
+}
+
+.claim-evidence-kind {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-soft);
+}
+
+.claim-evidence-kind .ico {
+  width: 14px;
+  height: 14px;
+  color: var(--primary);
+}
+
+.claim-dossier {
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.claim-dossier > summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 9px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--primary-dark);
+}
+
+.claim-dossier > summary::-webkit-details-marker {
+  display: none;
+}
+
+.claim-dossier > summary:hover {
+  background: var(--primary-tint);
+}
+
+.claim-dossier > summary .ico {
+  width: 14px;
+  height: 14px;
+  transition: transform 0.2s ease;
+}
+
+.claim-dossier[open] > summary .ico {
+  transform: rotate(180deg);
+}
+
+.claim-dossier-body {
+  padding: 10px 12px 12px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.claim-metrics-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.claim-metric-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12px;
+  padding-bottom: 5px;
+  border-bottom: 1px dashed var(--border);
+}
+
+.claim-metric-row:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.claim-metric-label {
+  color: var(--muted);
+}
+
+.claim-metric-value {
+  color: var(--text);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.claim-dossier-note {
+  font-size: 12px;
+  color: var(--text-soft);
+  line-height: 1.5;
+}
+
+.claim-dossier-demo {
+  font-size: 11px;
+  color: var(--muted);
+  font-style: italic;
+}
+
+.claim-explain-block {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
 .claim-switcher {
@@ -5772,7 +5884,8 @@ html[data-theme="mint"] .claim-card:hover {
   box-shadow: 0 3px 10px rgba(40, 110, 92, 0.08), 0 10px 22px rgba(104, 192, 188, 0.16);
 }
 
-html[data-theme="mint"] .claim-proof-bar {
+html[data-theme="mint"] .claim-proof-bar,
+html[data-theme="mint"] .claim-section--explain {
   background: #edf7f7;
   border-color: #bfe0e1;
 }
