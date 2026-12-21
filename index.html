@@ -137,6 +137,39 @@
       </div>
     </section>
 
+    <section class="category-filter-section" aria-label="Lọc theo dòng sản phẩm và công dụng">
+      <div class="cat-filter-card cat-group-card">
+        <div class="cat-filter-head">
+          <h2 class="criteria-title">Nơi sử dụng</h2>
+          <span class="criteria-note">Chọn 1 khu vực chung</span>
+        </div>
+        <div class="cat-group-pills" id="category-group-pills" role="radiogroup" aria-label="Phân loại nơi sử dụng"></div>
+      </div>
+
+      <div class="cat-filter-card cat-sub-card">
+        <div class="cat-filter-head">
+          <div class="cat-filter-title-wrap">
+            <h2 class="criteria-title">Công dụng &amp; đặc điểm cụ thể</h2>
+            <span class="criteria-note" id="subcategory-note">Chọn nhiều mục</span>
+          </div>
+          <div class="cat-sub-actions">
+            <button type="button" id="btn-clear-subcategories" class="link-btn" hidden>
+              Bỏ chọn (<span id="subcategory-selected-count">0</span>)
+            </button>
+            <div class="cat-scroll-nav" id="subcategory-scroll-nav" hidden>
+              <button type="button" id="btn-sub-prev" class="cat-scroll-btn" aria-label="Cuộn sang trái" title="Cuộn sang trái">
+                <svg class="ico" aria-hidden="true"><use href="#i-chev-down"></use></svg>
+              </button>
+              <button type="button" id="btn-sub-next" class="cat-scroll-btn" aria-label="Cuộn sang phải" title="Cuộn sang phải">
+                <svg class="ico" aria-hidden="true"><use href="#i-chev-down"></use></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="cat-sub-pills" id="subcategory-pills" role="group" aria-label="Công dụng cụ thể"></div>
+      </div>
+    </section>
+
     <section class="store-section" aria-label="Chọn sàn TMĐT đối tác">
       <div class="store-bar-head">
         <h2 class="section-title">Sàn TMĐT đối tác</h2>

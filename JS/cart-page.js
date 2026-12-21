@@ -26,7 +26,7 @@ function storeIcon() {
 function cartRowHtml(row) {
   const product = row.product;
   return `
-    <div class="cart-row" data-id="${product.id}" data-category="${product.category || ""}">
+    <div class="cart-row" data-id="${product.id}" data-category="${getPrimaryCategory(product)}">
       <div class="cart-product">
         <span class="cart-product-icon" aria-hidden="true">${product.icon}</span>
         <div>
@@ -156,10 +156,10 @@ function cartGroupHtml(group) {
 function cartSuggestHtml(groups) {
   const inCart = new Set(CartStore.rows().map((r) => r.id));
   const categories = new Set(
-    CartStore.rows().map((r) => r.product.category).filter(Boolean)
+    CartStore.rows().map((r) => getPrimaryCategory(r.product)).filter(Boolean)
   );
   const suggestions = SAMPLE_DATA.products
-    .filter((p) => categories.has(p.category) && !inCart.has(p.id))
+    .filter((p) => categories.has(getPrimaryCategory(p)) && !inCart.has(p.id))
     .slice(0, 3);
 
   if (!suggestions.length) return "";

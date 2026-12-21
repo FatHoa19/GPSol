@@ -10,6 +10,70 @@ const FILTER_LABELS = {
   "durable": "Dùng 5+ năm"
 };
 
+// Nhóm sản phẩm chung theo nơi sử dụng (phần tử đầu tiên category[0])
+const CATEGORY_GROUPS = [
+  { id: "all", label: "Tất cả" },
+  { id: "hygiene", label: "Vệ sinh cá nhân" },
+  { id: "kitchen", label: "Nhà bếp" },
+  { id: "on-the-go", label: "Mang đi & Ăn uống" },
+  { id: "home", label: "Nhà cửa & Giặt giũ" }
+];
+
+const CATEGORY_GROUP_LABELS = CATEGORY_GROUPS.reduce((acc, g) => {
+  acc[g.id] = g.label;
+  return acc;
+}, {});
+
+// Nhãn hiển thị cho các phân loại & công dụng cụ thể (phần tử category[1...])
+const SUBCATEGORY_LABELS = {
+  // Loại sản phẩm chính (category[1])
+  "toothbrush": "Bàn chải",
+  "solid-cosmetic": "Mỹ phẩm bánh",
+  "dish-soap": "Nước rửa chén",
+  "loofah": "Xơ mướp & cọ rửa",
+  "beeswax-wrap": "Bảo quản thực phẩm",
+  "water-bottle": "Bình & cốc giữ nhiệt",
+  "straw": "Ống hút tái sử dụng",
+  "food-box": "Hộp & đĩa bã mía",
+  "wooden-cutlery": "Đũa thìa gỗ/tre",
+  "shopping-bag": "Túi vải đi chợ",
+  "trash-bag": "Túi rác sinh học",
+  "laundry-sheet": "Giặt giũ sinh học",
+
+  // Công dụng & đối tượng cụ thể (category[2...])
+  "oral-care": "Chăm sóc răng miệng",
+  "bath-hair": "Tắm & gội",
+  "unisex": "Unisex",
+  "kids": "Cho bé / Trẻ em",
+  "family": "Gia đình",
+  "office": "Văn phòng",
+  "travel": "Du lịch & Dã ngoại",
+  "refill": "Refill / Tiết kiệm",
+  "takeaway": "Đồ ăn mang đi",
+  "baking": "Nấu nướng",
+  "grocery": "Đi chợ & Rau củ"
+};
+
+function getProductCategories(product) {
+  if (!product || !product.category) return [];
+  return Array.isArray(product.category) ? product.category : [product.category];
+}
+
+function getCategoryGroup(product) {
+  const cats = getProductCategories(product);
+  return cats[0] || "";
+}
+
+function getPrimaryCategory(product) {
+  const cats = getProductCategories(product);
+  return cats.length > 1 ? cats[1] : (cats[0] || "");
+}
+
+function getSubCategories(product) {
+  const cats = getProductCategories(product);
+  return cats.length > 1 ? cats.slice(1) : cats;
+}
+
 const SAMPLE_DATA = {
   stores: [
     { id: "all", name: "Tất cả gian hàng", meta: "Xem tổng hợp toàn hệ thống" },
@@ -98,7 +162,7 @@ const SAMPLE_DATA = {
     {
       id: "p1",
       name: "Túi rác tự hủy sinh học (30 túi)",
-      category: "trash-bag",
+      category: ["home", "trash-bag", "family"],
       icon: "🌿",
       storeId: "san_xanh_mall",
       storeName: "Sàn Xanh Mall Demo",
@@ -112,7 +176,7 @@ const SAMPLE_DATA = {
     {
       id: "p7",
       name: "Túi rác phân hủy sinh học PLA (30 túi)",
-      category: "trash-bag",
+      category: ["home", "trash-bag", "family"],
       icon: "🌱",
       storeId: "san_eco",
       storeName: "Sàn Eco Demo",
@@ -126,7 +190,7 @@ const SAMPLE_DATA = {
     {
       id: "p13",
       name: "Túi rác sinh học size đại 60x80cm (20 túi)",
-      category: "trash-bag",
+      category: ["home", "trash-bag", "family"],
       icon: "🌿",
       storeId: "san_thuan_tu_nhien",
       storeName: "Sàn Thuần Tự Nhiên Demo",
@@ -140,7 +204,7 @@ const SAMPLE_DATA = {
     {
       id: "p14",
       name: "Túi rác mini phân loại bàn làm việc (50 túi)",
-      category: "trash-bag",
+      category: ["home", "trash-bag", "office"],
       icon: "🌱",
       storeId: "san_xanh_mall",
       storeName: "Sàn Xanh Mall Demo",
@@ -154,7 +218,7 @@ const SAMPLE_DATA = {
     {
       id: "p15",
       name: "Túi rác dây rút sinh học 15L (30 túi)",
-      category: "trash-bag",
+      category: ["home", "trash-bag", "family"],
       icon: "🌿",
       storeId: "san_eco",
       storeName: "Sàn Eco Demo",
@@ -170,7 +234,7 @@ const SAMPLE_DATA = {
     {
       id: "p2",
       name: "Bàn chải đánh răng thân tre",
-      category: "toothbrush",
+      category: ["hygiene", "toothbrush", "oral-care", "unisex"],
       icon: "🎋",
       storeId: "san_eco",
       storeName: "Sàn Eco Demo",
@@ -184,7 +248,7 @@ const SAMPLE_DATA = {
     {
       id: "p8",
       name: "Bàn chải tre than hoạt tính",
-      category: "toothbrush",
+      category: ["hygiene", "toothbrush", "oral-care", "unisex"],
       icon: "🎋",
       storeId: "san_thuan_tu_nhien",
       storeName: "Sàn Thuần Tự Nhiên Demo",
@@ -198,7 +262,7 @@ const SAMPLE_DATA = {
     {
       id: "p16",
       name: "Combo 4 bàn chải tre gia đình kèm hộp đựng",
-      category: "toothbrush",
+      category: ["hygiene", "toothbrush", "oral-care", "family", "unisex"],
       icon: "🎋",
       storeId: "san_xanh_mall",
       storeName: "Sàn Xanh Mall Demo",
@@ -212,7 +276,7 @@ const SAMPLE_DATA = {
     {
       id: "p17",
       name: "Bàn chải tre trẻ em lông siêu mềm",
-      category: "toothbrush",
+      category: ["hygiene", "toothbrush", "oral-care", "kids"],
       icon: "🎋",
       storeId: "san_eco",
       storeName: "Sàn Eco Demo",
@@ -228,7 +292,7 @@ const SAMPLE_DATA = {
     {
       id: "p3",
       name: "Nước rửa chén sinh học bồ hòn 500ml",
-      category: "dish-soap",
+      category: ["kitchen", "dish-soap", "family"],
       icon: "🫧",
       storeId: "san_thuan_tu_nhien",
       storeName: "Sàn Thuần Tự Nhiên Demo",
@@ -242,7 +306,7 @@ const SAMPLE_DATA = {
     {
       id: "p9",
       name: "Nước rửa chén enzyme vỏ cam 500ml",
-      category: "dish-soap",
+      category: ["kitchen", "dish-soap", "family"],
       icon: "🫧",
       storeId: "san_eco",
       storeName: "Sàn Eco Demo",
@@ -256,7 +320,7 @@ const SAMPLE_DATA = {
     {
       id: "p18",
       name: "Túi refill nước rửa chén trà xanh quế 1L",
-      category: "dish-soap",
+      category: ["kitchen", "dish-soap", "refill", "family"],
       icon: "🫧",
       storeId: "san_xanh_mall",
       storeName: "Sàn Xanh Mall Demo",
@@ -270,7 +334,7 @@ const SAMPLE_DATA = {
     {
       id: "p19",
       name: "Nước rửa bình sữa & chén đĩa hữu cơ 450ml",
-      category: "dish-soap",
+      category: ["kitchen", "dish-soap", "kids", "family"],
       icon: "🫧",
       storeId: "san_thuan_tu_nhien",
       storeName: "Sàn Thuần Tự Nhiên Demo",
@@ -286,7 +350,7 @@ const SAMPLE_DATA = {
     {
       id: "p4",
       name: "Bộ 4 ống hút inox kèm cọ rửa",
-      category: "straw",
+      category: ["on-the-go", "straw", "takeaway", "unisex"],
       icon: "🥤",
       storeId: "san_eco",
       storeName: "Sàn Eco Demo",
@@ -300,7 +364,7 @@ const SAMPLE_DATA = {
     {
       id: "p10",
       name: "Bộ 4 ống hút inox cong kèm cọ rửa",
-      category: "straw",
+      category: ["on-the-go", "straw", "takeaway", "unisex"],
       icon: "🥤",
       storeId: "san_xanh_mall",
       storeName: "Sàn Xanh Mall Demo",
@@ -314,7 +378,7 @@ const SAMPLE_DATA = {
     {
       id: "p20",
       name: "Bộ 3 ống hút inox đầu lớn uống trà sữa",
-      category: "straw",
+      category: ["on-the-go", "straw", "takeaway", "unisex"],
       icon: "🥤",
       storeId: "san_thuan_tu_nhien",
       storeName: "Sàn Thuần Tự Nhiên Demo",
@@ -328,7 +392,7 @@ const SAMPLE_DATA = {
     {
       id: "p21",
       name: "Ống hút inox gập gọn móc khóa du lịch",
-      category: "straw",
+      category: ["on-the-go", "straw", "travel", "takeaway", "unisex"],
       icon: "🥤",
       storeId: "san_xanh_mall",
       storeName: "Sàn Xanh Mall Demo",
@@ -344,7 +408,7 @@ const SAMPLE_DATA = {
     {
       id: "p5",
       name: "Hộp cơm bã mía 1 ngăn (20 hộp)",
-      category: "food-box",
+      category: ["on-the-go", "food-box", "takeaway"],
       icon: "🥡",
       storeId: "san_xanh_mall",
       storeName: "Sàn Xanh Mall Demo",
@@ -358,7 +422,7 @@ const SAMPLE_DATA = {
     {
       id: "p11",
       name: "Hộp cơm giấy bã mía 2 ngăn (20 hộp)",
-      category: "food-box",
+      category: ["on-the-go", "food-box", "takeaway", "office"],
       icon: "🥡",
       storeId: "san_eco",
       storeName: "Sàn Eco Demo",
@@ -372,7 +436,7 @@ const SAMPLE_DATA = {
     {
       id: "p22",
       name: "Tô tròn bã mía 750ml kèm nắp giấy (25 bộ)",
-      category: "food-box",
+      category: ["on-the-go", "food-box", "takeaway"],
       icon: "🥡",
       storeId: "san_thuan_tu_nhien",
       storeName: "Sàn Thuần Tự Nhiên Demo",
@@ -386,7 +450,7 @@ const SAMPLE_DATA = {
     {
       id: "p23",
       name: "Đĩa bã mía tròn 22cm dùng tiệc ngoài trời (30 cái)",
-      category: "food-box",
+      category: ["on-the-go", "food-box", "travel"],
       icon: "🥡",
       storeId: "san_eco",
       storeName: "Sàn Eco Demo",
@@ -402,7 +466,7 @@ const SAMPLE_DATA = {
     {
       id: "p6",
       name: "Túi vải canvas đi chợ gấp gọn",
-      category: "shopping-bag",
+      category: ["on-the-go", "shopping-bag", "grocery", "unisex"],
       icon: "🛍️",
       storeId: "san_eco",
       storeName: "Sàn Eco Demo",
@@ -416,7 +480,7 @@ const SAMPLE_DATA = {
     {
       id: "p12",
       name: "Túi vải bố đi chợ quai dài",
-      category: "shopping-bag",
+      category: ["on-the-go", "shopping-bag", "grocery", "unisex"],
       icon: "🛍️",
       storeId: "san_thuan_tu_nhien",
       storeName: "Sàn Thuần Tự Nhiên Demo",
@@ -430,7 +494,7 @@ const SAMPLE_DATA = {
     {
       id: "p24",
       name: "Túi lưới cotton đựng rau củ (bộ 3 size)",
-      category: "shopping-bag",
+      category: ["on-the-go", "shopping-bag", "grocery"],
       icon: "🛍️",
       storeId: "san_xanh_mall",
       storeName: "Sàn Xanh Mall Demo",
@@ -444,7 +508,7 @@ const SAMPLE_DATA = {
     {
       id: "p25",
       name: "Túi canvas chia ngăn đựng bình nước & hộp cơm",
-      category: "shopping-bag",
+      category: ["on-the-go", "shopping-bag", "office", "takeaway", "unisex"],
       icon: "🛍️",
       storeId: "san_eco",
       storeName: "Sàn Eco Demo",
@@ -458,7 +522,7 @@ const SAMPLE_DATA = {
     {
       id: "p26",
       name: "Túi tote vải mộc organic gấp ví bỏ túi",
-      category: "shopping-bag",
+      category: ["on-the-go", "shopping-bag", "grocery", "travel", "unisex"],
       icon: "🛍️",
       storeId: "san_xanh_mall",
       storeName: "Sàn Xanh Mall Demo",
@@ -474,7 +538,7 @@ const SAMPLE_DATA = {
     {
       id: "p27",
       name: "Bình giữ nhiệt inox 304 tối giản 500ml",
-      category: "water-bottle",
+      category: ["on-the-go", "water-bottle", "office", "travel", "unisex"],
       icon: "💧",
       storeId: "san_xanh_mall",
       storeName: "Sàn Xanh Mall Demo",
@@ -488,7 +552,7 @@ const SAMPLE_DATA = {
     {
       id: "p28",
       name: "Bình nước thủy tinh borosilicate bọc silicon 550ml",
-      category: "water-bottle",
+      category: ["on-the-go", "water-bottle", "office", "unisex"],
       icon: "💧",
       storeId: "san_eco",
       storeName: "Sàn Eco Demo",
@@ -502,7 +566,7 @@ const SAMPLE_DATA = {
     {
       id: "p29",
       name: "Bình nước thể thao inox 750ml nắp tre",
-      category: "water-bottle",
+      category: ["on-the-go", "water-bottle", "travel", "unisex"],
       icon: "💧",
       storeId: "san_thuan_tu_nhien",
       storeName: "Sàn Thuần Tự Nhiên Demo",
@@ -516,7 +580,7 @@ const SAMPLE_DATA = {
     {
       id: "p30",
       name: "Cốc giữ nhiệt văn phòng inox 450ml kèm ống hút",
-      category: "water-bottle",
+      category: ["on-the-go", "water-bottle", "office", "takeaway", "unisex"],
       icon: "💧",
       storeId: "san_xanh_mall",
       storeName: "Sàn Xanh Mall Demo",
@@ -532,7 +596,7 @@ const SAMPLE_DATA = {
     {
       id: "p31",
       name: "Bộ 3 miếng rửa chén xơ mướp tự nhiên",
-      category: "loofah",
+      category: ["kitchen", "loofah", "family"],
       icon: "🧽",
       storeId: "san_thuan_tu_nhien",
       storeName: "Sàn Thuần Tự Nhiên Demo",
@@ -546,7 +610,7 @@ const SAMPLE_DATA = {
     {
       id: "p32",
       name: "Bàn chải cọ nồi xơ dừa cán gỗ sồi",
-      category: "loofah",
+      category: ["kitchen", "loofah", "family"],
       icon: "🧽",
       storeId: "san_eco",
       storeName: "Sàn Eco Demo",
@@ -560,7 +624,7 @@ const SAMPLE_DATA = {
     {
       id: "p33",
       name: "Miếng rửa bát xơ mướp ép 2 lớp viền cotton (2 cái)",
-      category: "loofah",
+      category: ["kitchen", "loofah", "family"],
       icon: "🧽",
       storeId: "san_xanh_mall",
       storeName: "Sàn Xanh Mall Demo",
@@ -574,7 +638,7 @@ const SAMPLE_DATA = {
     {
       id: "p34",
       name: "Bông tắm xơ mướp hữu cơ tẩy tế bào chết",
-      category: "loofah",
+      category: ["hygiene", "loofah", "bath-hair", "unisex"],
       icon: "🧽",
       storeId: "san_thuan_tu_nhien",
       storeName: "Sàn Thuần Tự Nhiên Demo",
@@ -590,7 +654,7 @@ const SAMPLE_DATA = {
     {
       id: "p35",
       name: "Bộ 3 màng bọc thực phẩm sáp ong tái sử dụng",
-      category: "beeswax-wrap",
+      category: ["kitchen", "beeswax-wrap", "baking", "family"],
       icon: "🐝",
       storeId: "san_thuan_tu_nhien",
       storeName: "Sàn Thuần Tự Nhiên Demo",
@@ -604,7 +668,7 @@ const SAMPLE_DATA = {
     {
       id: "p36",
       name: "Màng bọc thực phẩm sáp ong cỡ lớn bọc tô 33x33cm",
-      category: "beeswax-wrap",
+      category: ["kitchen", "beeswax-wrap", "baking", "family"],
       icon: "🐝",
       storeId: "san_eco",
       storeName: "Sàn Eco Demo",
@@ -618,7 +682,7 @@ const SAMPLE_DATA = {
     {
       id: "p37",
       name: "Giấy nến nướng bánh không tẩy trắng cuộn 10m",
-      category: "beeswax-wrap",
+      category: ["kitchen", "beeswax-wrap", "baking"],
       icon: "🐝",
       storeId: "san_xanh_mall",
       storeName: "Sàn Xanh Mall Demo",
@@ -632,7 +696,7 @@ const SAMPLE_DATA = {
     {
       id: "p38",
       name: "Túi zip vải sáp ong đựng bánh mì & trái cây",
-      category: "beeswax-wrap",
+      category: ["kitchen", "beeswax-wrap", "baking"],
       icon: "🐝",
       storeId: "san_thuan_tu_nhien",
       storeName: "Sàn Thuần Tự Nhiên Demo",
@@ -648,7 +712,7 @@ const SAMPLE_DATA = {
     {
       id: "p39",
       name: "Giấy giặt sinh học đậm đặc không vỏ nhựa (32 tờ)",
-      category: "laundry-sheet",
+      category: ["home", "laundry-sheet", "family", "travel"],
       icon: "🧺",
       storeId: "san_xanh_mall",
       storeName: "Sàn Xanh Mall Demo",
@@ -662,7 +726,7 @@ const SAMPLE_DATA = {
     {
       id: "p40",
       name: "Giấy giặt hương oải hương cho da nhạy cảm (32 tờ)",
-      category: "laundry-sheet",
+      category: ["home", "laundry-sheet", "kids", "family"],
       icon: "🧺",
       storeId: "san_eco",
       storeName: "Sàn Eco Demo",
@@ -676,7 +740,7 @@ const SAMPLE_DATA = {
     {
       id: "p41",
       name: "Nước giặt bồ hòn túi refill tiết kiệm 1.8L",
-      category: "laundry-sheet",
+      category: ["home", "laundry-sheet", "refill", "family"],
       icon: "🧺",
       storeId: "san_thuan_tu_nhien",
       storeName: "Sàn Thuần Tự Nhiên Demo",
@@ -690,7 +754,7 @@ const SAMPLE_DATA = {
     {
       id: "p42",
       name: "Cặp bóng len sấy quần áo giảm thời gian sấy",
-      category: "laundry-sheet",
+      category: ["home", "laundry-sheet", "family"],
       icon: "🧺",
       storeId: "san_xanh_mall",
       storeName: "Sàn Xanh Mall Demo",
@@ -706,7 +770,7 @@ const SAMPLE_DATA = {
     {
       id: "p43",
       name: "Bộ đũa thìa dĩa gỗ trắc kèm túi vải cá nhân",
-      category: "wooden-cutlery",
+      category: ["on-the-go", "wooden-cutlery", "office", "takeaway", "unisex"],
       icon: "🥄",
       storeId: "san_eco",
       storeName: "Sàn Eco Demo",
@@ -720,7 +784,7 @@ const SAMPLE_DATA = {
     {
       id: "p44",
       name: "Thìa dĩa ép từ bã cà phê dùng dã ngoại (20 chiếc)",
-      category: "wooden-cutlery",
+      category: ["on-the-go", "wooden-cutlery", "travel"],
       icon: "🥄",
       storeId: "san_xanh_mall",
       storeName: "Sàn Xanh Mall Demo",
@@ -734,7 +798,7 @@ const SAMPLE_DATA = {
     {
       id: "p45",
       name: "Bộ muỗng nĩa tre xử lý nhiệt kèm hộp tre",
-      category: "wooden-cutlery",
+      category: ["on-the-go", "wooden-cutlery", "office", "takeaway", "unisex"],
       icon: "🥄",
       storeId: "san_thuan_tu_nhien",
       storeName: "Sàn Thuần Tự Nhiên Demo",
@@ -748,7 +812,7 @@ const SAMPLE_DATA = {
     {
       id: "p46",
       name: "Dao thìa dĩa gỗ bạch dương dùng 1 lần (30 chiếc)",
-      category: "wooden-cutlery",
+      category: ["on-the-go", "wooden-cutlery", "travel"],
       icon: "🥄",
       storeId: "san_eco",
       storeName: "Sàn Eco Demo",
@@ -764,7 +828,7 @@ const SAMPLE_DATA = {
     {
       id: "p47",
       name: "Bánh dầu gội bồ kết vỏ bưởi 80g (thay 2 chai nhựa)",
-      category: "solid-cosmetic",
+      category: ["hygiene", "solid-cosmetic", "bath-hair", "travel", "unisex"],
       icon: "🧼",
       storeId: "san_thuan_tu_nhien",
       storeName: "Sàn Thuần Tự Nhiên Demo",
@@ -778,7 +842,7 @@ const SAMPLE_DATA = {
     {
       id: "p48",
       name: "Xà phòng tắm thiên nhiên tràm trà & nghệ hộp giấy",
-      category: "solid-cosmetic",
+      category: ["hygiene", "solid-cosmetic", "bath-hair", "travel", "unisex"],
       icon: "🧼",
       storeId: "san_eco",
       storeName: "Sàn Eco Demo",
@@ -792,7 +856,7 @@ const SAMPLE_DATA = {
     {
       id: "p49",
       name: "Bánh dầu xả bơ hạt mỡ & tinh dầu sả chanh 70g",
-      category: "solid-cosmetic",
+      category: ["hygiene", "solid-cosmetic", "bath-hair", "travel", "unisex"],
       icon: "🧼",
       storeId: "san_xanh_mall",
       storeName: "Sàn Xanh Mall Demo",
@@ -806,7 +870,7 @@ const SAMPLE_DATA = {
     {
       id: "p50",
       name: "Viên đánh răng thảo mộc lọ thủy tinh tái nạp (60 viên)",
-      category: "solid-cosmetic",
+      category: ["hygiene", "solid-cosmetic", "oral-care", "refill", "travel", "unisex"],
       icon: "🧼",
       storeId: "san_thuan_tu_nhien",
       storeName: "Sàn Thuần Tự Nhiên Demo",

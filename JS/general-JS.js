@@ -13,6 +13,8 @@ const WEEKLY_GOAL_GRAMS = 500;
 const state = {
   selectedStore: "all",
   selectedFilter: "all",
+  selectedCategoryGroup: "all",
+  selectedSubCategories: new Set(),
   searchQuery: ""
 };
 
@@ -121,10 +123,186 @@ function renderStoreTabs() {
   updateActiveStoreTab();
 }
 
-// Sản phẩm cùng category (chỉ lấy từ catalog thật), trừ chính nó
+function getAvailableSubCategories(groupId) {
+  const listedProducts = SAMPLE_DATA.products.filter((p) => {
+    if (!TrustScore.isListed(p)) return false;
+    return groupId === "all" || getCategoryGroup(p) === groupId;
+  });
+
+  const counts = new Map();
+  listedProducts.forEach((p) => {
+    getSubCategories(p).forEach((tag) => {
+      counts.set(tag, (counts.get(tag) || 0) + 1);
+    });
+  });
+
+  const knownOrder = Object.keys(SUBCATEGORY_LABELS);
+  return Array.from(counts.entries())
+    .sort(([a], [b]) => {
+      const ia = knownOrder.indexOf(a);
+      const ib = knownOrder.indexOf(b);
+      if (ia !== -1 && ib !== -1) return ia - ib;
+      if (ia !== -1) return -1;
+      if (ib !== -1) return 1;
+      return a.localeCompare(b, "vi");
+    })
+    .map(([id, count]) => ({
+      id,
+      label: SUBCATEGORY_LABELS[id] || id,
+      count
+    }));
+}
+
+function renderCategoryGroupPills() {
+  const container = document.getElementById("category-group-pills");
+  if (!container) return;
+
+  const listedProducts = SAMPLE_DATA.products.filter((p) => TrustScore.isListed(p));
+  container.innerHTML = "";
+
+  CATEGORY_GROUPS.forEach((group) => {
+    const count = group.id === "all"
+      ? listedProducts.length
+      : listedProducts.filter((p) => getCategoryGroup(p) === group.id).length;
+    const isActive = state.selectedCategoryGroup === group.id;
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `pill cat-group-pill${isActive ? " active" : ""}`;
+    btn.setAttribute("role", "radio");
+    btn.setAttribute("aria-checked", String(isActive));
+    btn.dataset.group = group.id;
+    btn.innerHTML = `
+      <span>${group.label}</span>
+      <span class="pill-count">${count}</span>
+    `;
+
+    btn.addEventListener("click", () => {
+      if (state.selectedCategoryGroup === group.id) return;
+      state.selectedCategoryGroup = group.id;
+
+      // Bỏ những tag con không còn thuộc nhóm vừa chọn
+      const validSubIds = new Set(getAvailableSubCategories(group.id).map((s) => s.id));
+      state.selectedSubCategories.forEach((tag) => {
+        if (!validSubIds.has(tag)) state.selectedSubCategories.delete(tag);
+      });
+
+      renderCategoryGroupPills();
+      renderSubCategoryPills(true);
+      renderProducts();
+    });
+
+    container.appendChild(btn);
+  });
+}
+
+function updateSubCategoryScrollNav() {
+  const container = document.getElementById("subcategory-pills");
+  const nav = document.getElementById("subcategory-scroll-nav");
+  const prevBtn = document.getElementById("btn-sub-prev");
+  const nextBtn = document.getElementById("btn-sub-next");
+  if (!container || !nav || !prevBtn || !nextBtn) return;
+
+  const maxScroll = Math.max(0, container.scrollWidth - container.clientWidth);
+  const canScroll = maxScroll > 4;
+  nav.hidden = !canScroll;
+  if (!canScroll) return;
+
+  prevBtn.disabled = container.scrollLeft <= 2;
+  nextBtn.disabled = container.scrollLeft >= maxScroll - 2;
+}
+
+function renderSubCategoryPills(resetScroll = false) {
+  const container = document.getElementById("subcategory-pills");
+  if (!container) return;
+
+  const prevScrollLeft = resetScroll ? 0 : container.scrollLeft;
+  const items = getAvailableSubCategories(state.selectedCategoryGroup);
+  const noteEl = document.getElementById("subcategory-note");
+  const clearBtn = document.getElementById("btn-clear-subcategories");
+  const countEl = document.getElementById("subcategory-selected-count");
+
+  if (noteEl) {
+    const groupName = CATEGORY_GROUP_LABELS[state.selectedCategoryGroup] || "Tất cả khu vực";
+    noteEl.textContent = state.selectedCategoryGroup === "all"
+      ? "Chọn nhiều mục"
+      : `Chọn nhiều mục · Nhóm ${groupName}`;
+  }
+
+  if (clearBtn && countEl) {
+    const selectedCount = state.selectedSubCategories.size;
+    countEl.textContent = selectedCount;
+    clearBtn.hidden = selectedCount === 0;
+  }
+
+  container.innerHTML = "";
+  const half = Math.ceil(items.length / 2);
+  const rows = [items.slice(0, half), items.slice(half)].filter((row) => row.length > 0);
+
+  rows.forEach((rowItems) => {
+    const rowEl = document.createElement("div");
+    rowEl.className = "cat-sub-row";
+
+    rowItems.forEach((item) => {
+      const isActive = state.selectedSubCategories.has(item.id);
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `pill pill-check${isActive ? " active" : ""}`;
+      btn.setAttribute("aria-pressed", String(isActive));
+      btn.dataset.subcategory = item.id;
+      btn.innerHTML = `
+        <span class="pill-check-box" aria-hidden="true">
+          <svg class="ico"><use href="#i-check"></use></svg>
+        </span>
+        <span>${item.label}</span>
+        <span class="pill-count">${item.count}</span>
+      `;
+
+      btn.addEventListener("click", () => {
+        if (state.selectedSubCategories.has(item.id)) {
+          state.selectedSubCategories.delete(item.id);
+        } else {
+          state.selectedSubCategories.add(item.id);
+        }
+        renderSubCategoryPills(false);
+        renderProducts();
+      });
+
+      rowEl.appendChild(btn);
+    });
+
+    container.appendChild(rowEl);
+  });
+
+  container.scrollLeft = prevScrollLeft;
+  requestAnimationFrame(updateSubCategoryScrollNav);
+}
+
+function resetAllFilters() {
+  state.searchQuery = "";
+  state.selectedFilter = "all";
+  state.selectedStore = "all";
+  state.selectedCategoryGroup = "all";
+  state.selectedSubCategories.clear();
+
+  const searchInput = document.getElementById("search-input");
+  if (searchInput) searchInput.value = "";
+
+  document.querySelectorAll("#filter-pills .pill").forEach((el) => {
+    el.classList.toggle("active", el.dataset.filter === "all");
+  });
+
+  renderCategoryGroupPills();
+  renderSubCategoryPills(true);
+  renderStoreTabs();
+  renderProducts();
+}
+
+// Sản phẩm cùng loại sản phẩm chính (category[1], chỉ lấy từ catalog thật), trừ chính nó
 function getSimilarProducts(product) {
+  const primaryCat = getPrimaryCategory(product);
   return SAMPLE_DATA.products.filter(
-    (p) => p.category === product.category && p.id !== product.id && TrustScore.isListed(p)
+    (p) => getPrimaryCategory(p) === primaryCat && p.id !== product.id && TrustScore.isListed(p)
   );
 }
 
@@ -134,11 +312,20 @@ function getFilteredProducts() {
     if (!TrustScore.isListed(p)) return false;
     const matchStore = state.selectedStore === "all" || p.storeId === state.selectedStore;
     const matchFilter = state.selectedFilter === "all" || p.filters.includes(state.selectedFilter);
+    const matchCategoryGroup =
+      state.selectedCategoryGroup === "all" || getCategoryGroup(p) === state.selectedCategoryGroup;
+    const subCats = getSubCategories(p);
+    const matchSubCategories =
+      state.selectedSubCategories.size === 0 ||
+      subCats.some((tag) => state.selectedSubCategories.has(tag));
+    const groupLabel = (CATEGORY_GROUP_LABELS[getCategoryGroup(p)] || "").toLowerCase();
     const matchQuery = !q ||
       p.name.toLowerCase().includes(q) ||
       p.ecoReason.toLowerCase().includes(q) ||
+      groupLabel.includes(q) ||
+      subCats.some((tag) => (SUBCATEGORY_LABELS[tag] || tag).toLowerCase().includes(q)) ||
       p.filters.some((f) => (FILTER_LABELS[f] || f).toLowerCase().includes(q));
-    return matchStore && matchFilter && matchQuery;
+    return matchStore && matchFilter && matchCategoryGroup && matchSubCategories && matchQuery;
   });
 }
 
@@ -155,9 +342,12 @@ function renderProducts() {
   if (items.length === 0) {
     grid.innerHTML = `
       <div class="empty-state">
-        Không tìm thấy sản phẩm phù hợp với bộ lọc hiện tại. Hãy thử xóa từ khóa hoặc chọn "Tất cả gian hàng".
+        <p>Không tìm thấy sản phẩm phù hợp với bộ lọc hiện tại. Hãy thử bỏ bớt tiêu chí hoặc đặt lại bộ lọc.</p>
+        <button type="button" class="btn btn-outline empty-reset-btn">Đặt lại tất cả bộ lọc</button>
       </div>
     `;
+    const resetBtn = grid.querySelector(".empty-reset-btn");
+    if (resetBtn) resetBtn.addEventListener("click", resetAllFilters);
     return;
   }
 
@@ -171,7 +361,7 @@ function renderProducts() {
     const card = document.createElement("article");
     card.className = qtyInCart > 0 ? "product-card in-cart" : "product-card";
     card.dataset.productId = p.id;
-    card.dataset.category = p.category || "";
+    card.dataset.category = getPrimaryCategory(p);
     card.innerHTML = `
       <div class="card-media">
         <span class="product-icon" aria-hidden="true">${p.icon}</span>
@@ -597,17 +787,34 @@ document.getElementById("search-input").addEventListener("input", (e) => {
   renderProducts();
 });
 
-document.getElementById("btn-clear-search").addEventListener("click", () => {
-  state.searchQuery = "";
-  state.selectedFilter = "all";
-  state.selectedStore = "all";
-  document.getElementById("search-input").value = "";
-  document.querySelectorAll("#filter-pills .pill").forEach((el) => {
-    el.classList.toggle("active", el.dataset.filter === "all");
+document.getElementById("btn-clear-search").addEventListener("click", resetAllFilters);
+
+const clearSubBtn = document.getElementById("btn-clear-subcategories");
+if (clearSubBtn) {
+  clearSubBtn.addEventListener("click", () => {
+    state.selectedSubCategories.clear();
+    renderSubCategoryPills(false);
+    renderProducts();
   });
-  renderStoreTabs();
-  renderProducts();
-});
+}
+
+const subPillsEl = document.getElementById("subcategory-pills");
+const subPrevBtn = document.getElementById("btn-sub-prev");
+const subNextBtn = document.getElementById("btn-sub-next");
+if (subPillsEl) {
+  subPillsEl.addEventListener("scroll", updateSubCategoryScrollNav, { passive: true });
+  window.addEventListener("resize", updateSubCategoryScrollNav);
+  if (subPrevBtn) {
+    subPrevBtn.addEventListener("click", () => {
+      subPillsEl.scrollBy({ left: -260, behavior: "smooth" });
+    });
+  }
+  if (subNextBtn) {
+    subNextBtn.addEventListener("click", () => {
+      subPillsEl.scrollBy({ left: 260, behavior: "smooth" });
+    });
+  }
+}
 
 document.querySelectorAll("#filter-pills .pill").forEach((pill) => {
   pill.addEventListener("click", () => {
@@ -678,6 +885,8 @@ let expandedCartStore = null;
 
 // Khởi tạo giao diện ban đầu
 renderTracker();
+renderCategoryGroupPills();
+renderSubCategoryPills();
 renderStoreTabs();
 renderProducts();
 initCartUi();

@@ -610,6 +610,199 @@ button:active {
   font-size: 12.5px;
 }
 
+/* 2 BẢNG LỌC SONG SONG — NƠI SỬ DỤNG & CÔNG DỤNG CỤ THỂ */
+.category-filter-section {
+  display: grid;
+  grid-template-columns: minmax(0, 360px) minmax(0, 1fr);
+  gap: 18px;
+  padding-top: 18px;
+}
+
+.cat-filter-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-1);
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.cat-filter-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.cat-filter-title-wrap {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.cat-sub-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+
+.cat-scroll-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.cat-scroll-nav[hidden] {
+  display: none;
+}
+
+.cat-scroll-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  color: var(--text-soft);
+  display: grid;
+  place-items: center;
+}
+
+.cat-scroll-btn:hover:not(:disabled) {
+  border-color: var(--primary-mid);
+  background: var(--primary-tint);
+  color: var(--primary-dark);
+}
+
+.cat-scroll-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.cat-scroll-btn .ico {
+  width: 14px;
+  height: 14px;
+}
+
+#btn-sub-prev .ico {
+  transform: rotate(90deg);
+}
+
+#btn-sub-next .ico {
+  transform: rotate(-90deg);
+}
+
+.cat-group-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.cat-sub-pills {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-bottom: 6px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+  -webkit-overflow-scrolling: touch;
+}
+
+.cat-sub-pills::-webkit-scrollbar {
+  height: 6px;
+}
+
+.cat-sub-pills::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.cat-sub-pills::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 999px;
+}
+
+.cat-sub-pills::-webkit-scrollbar-thumb:hover {
+  background: var(--primary-mid);
+}
+
+.cat-sub-row {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 8px;
+  align-items: center;
+  width: max-content;
+}
+
+.cat-group-pill,
+.pill-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 13px;
+}
+
+.pill-count {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(27, 42, 28, 0.07);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.pill.active .pill-count {
+  background: rgba(255, 255, 255, 0.22);
+  color: #fff;
+}
+
+.pill-check-box {
+  width: 15px;
+  height: 15px;
+  border-radius: 4px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  transition: background 0.16s ease, border-color 0.16s ease;
+}
+
+.pill-check-box .ico {
+  width: 11px;
+  height: 11px;
+  opacity: 0;
+  transform: scale(0.75);
+  transition: opacity 0.14s ease, transform 0.14s ease;
+}
+
+.pill-check:hover .pill-check-box {
+  border-color: var(--primary-mid);
+}
+
+.pill-check.active .pill-check-box {
+  background: rgba(255, 255, 255, 0.22);
+  border-color: rgba(255, 255, 255, 0.72);
+  color: #fff;
+}
+
+.pill-check.active .pill-check-box .ico {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.empty-reset-btn {
+  margin-top: 12px;
+}
+
 /* THANH SÀN TMĐT */
 .store-section {
   padding-top: 26px;
@@ -3343,7 +3536,8 @@ body.cart-drawer-open .toast-stack {
     grid-template-columns: minmax(0, 1fr) 320px;
   }
 
-  .hero {
+  .hero,
+  .category-filter-section {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -4644,6 +4838,51 @@ html[data-theme="mint"] .pill.active {
   border-color: #8cb64b;
   color: #222825;
   font-weight: 700;
+}
+
+html[data-theme="mint"] .pill .pill-count {
+  background: rgba(56, 58, 57, 0.08);
+  color: #52615f;
+}
+
+html[data-theme="mint"] .pill.active .pill-count {
+  background: rgba(34, 40, 37, 0.14);
+  color: #222825;
+}
+
+html[data-theme="mint"] .pill-check-box {
+  border-color: #b5d3d3;
+  background: #ffffff;
+}
+
+html[data-theme="mint"] .pill-check.active .pill-check-box {
+  background: rgba(34, 40, 37, 0.14);
+  border-color: rgba(34, 40, 37, 0.45);
+  color: #222825;
+}
+
+html[data-theme="mint"] .cat-scroll-btn {
+  background: #f4f9f9;
+  border-color: #d3e6e6;
+  color: #383a39;
+}
+
+html[data-theme="mint"] .cat-scroll-btn:hover:not(:disabled) {
+  background: #ceeced;
+  border-color: #68c0bc;
+  color: #245c50;
+}
+
+html[data-theme="mint"] .cat-sub-pills {
+  scrollbar-color: #b5d3d3 transparent;
+}
+
+html[data-theme="mint"] .cat-sub-pills::-webkit-scrollbar-thumb {
+  background: #b5d3d3;
+}
+
+html[data-theme="mint"] .cat-sub-pills::-webkit-scrollbar-thumb:hover {
+  background: #68c0bc;
 }
 
 html[data-theme="mint"] .store-tab {

@@ -163,7 +163,8 @@ const CATEGORY_MATERIAL = {
 };
 
 function materialOf(product) {
-  const key = product ? CATEGORY_MATERIAL[product.category] : null;
+  const primaryCat = product ? getPrimaryCategory(product) : "";
+  const key = primaryCat ? CATEGORY_MATERIAL[primaryCat] : null;
   return (key && MATERIALS[key]) || null;
 }
 
