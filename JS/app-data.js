@@ -28,7 +28,7 @@ const CATEGORY_GROUP_LABELS = CATEGORY_GROUPS.reduce((acc, g) => {
 const SUBCATEGORY_LABELS = {
   // Loại sản phẩm chính (category[1])
   "toothbrush": "Bàn chải",
-  "solid-cosmetic": "Mỹ phẩm bánh",
+  "solid-cosmetic": "Mỹ phẩm",
   "dish-soap": "Nước rửa chén",
   "loofah": "Xơ mướp & cọ rửa",
   "beeswax-wrap": "Bảo quản thực phẩm",
