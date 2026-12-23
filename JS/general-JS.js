@@ -519,7 +519,6 @@ function openCompareModal(product) {
   document.getElementById("modal-green-id").innerHTML = `
     <div class="green-id-title">Chứng nhận &amp; Tác động: Giảm ${product.plasticSavedGrams}g nhựa</div>
     <p class="eco-reason">${product.ecoReason}</p>
-    ${renderGreenClaimsStrip(product, "modal")}
   `;
 
   const items = [product, ...getSimilarProducts(product)].sort((a, b) => a.price - b.price);
@@ -553,7 +552,6 @@ function openCompareModal(product) {
     const actionBtn = row.querySelector(".btn-offer-action");
     if (actionBtn) {
       actionBtn.addEventListener("click", () => {
-        recordGreenChoice(item);
         showToast(
           "Chuyển hướng sang sàn TMĐT (Demo)",
           `Đang mở trang "${item.name}" tại ${item.storeName} với giá ${formatVND(item.price)}.`
