@@ -1,9 +1,11 @@
- // ANIMATION LÁ NHỎ BAY RA KHI CLICK CHUỘT (cooldown 2 giây)
+ // ANIMATION LÁ NHỎ BAY RA KHI BẤM NÚT
 
  (function () {
   const COOLDOWN_MS = 1000;
   const LEAF_COUNT = 5;
   const LEAF_COLORS = ["#57a62a", "#4c9424", "#68b538", "#3f8220", "#72bd42"];
+  const BUTTON_SELECTOR =
+    'button, [role="button"], input[type="button"], input[type="submit"], input[type="reset"], a.btn, a.btn-icon, a.btn-cart, a.link-btn';
 
   let lastBurstAt = -COOLDOWN_MS;
   let layerEl = null;
@@ -66,12 +68,16 @@
       if (event.clientX === 0 && event.clientY === 0) return;
       if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
+      const target = event.target instanceof Element ? event.target : null;
+      const btn = target ? target.closest(BUTTON_SELECTOR) : null;
+      if (!btn || btn.disabled || btn.getAttribute("aria-disabled") === "true") return;
+
       const now = performance.now();
       if (now - lastBurstAt < COOLDOWN_MS) return;
 
       lastBurstAt = now;
       spawnLeafBurst(event.clientX, event.clientY);
     },
-    { passive: true }
+    { passive: true, capture: true }
   );
 })();
