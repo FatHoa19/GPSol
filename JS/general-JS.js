@@ -592,12 +592,12 @@ const GRAMS_PER_PLASTIC_BAG = 5.4;       // ≈ 41,3 kg nhựa ≈ 7.600 túi ni
 const CO2E_G_PER_G_PLASTIC = 2;          // nhựa phổ biến ≈ 1,5–3,6 kg CO2e/kg; lấy mức giữa là 2
 
 // Hình tròn có diện tích tỉ lệ với số gram nhựa
-function impactBubble(grams, icon, caption, variant) {
+function impactBubble(grams, imgSrc, caption, variant) {
   const size = Math.min(150, Math.max(40, Math.round(150 * Math.sqrt(grams / PLASTIC_WEEKLY_PER_PERSON_G))));
   return `
     <div class="impact-bubble-col">
       <div class="impact-bubble ${variant}" style="width:${size}px; height:${size}px;">
-        <span style="font-size:${Math.round(size * 0.45)}px;">${icon}</span>
+        <img class="impact-bubble-img" src="${imgSrc}" alt="">
       </div>
       <div class="impact-bubble-value">${grams} g</div>
       <div class="impact-bubble-caption">${caption}</div>
@@ -612,8 +612,8 @@ function renderImpactPlastic(p) {
     <section class="impact-section">
       <h4>Lượng nhựa bạn giảm được</h4>
       <div class="impact-bubbles">
-        ${impactBubble(p.plasticSavedGrams, "♻️", "Giảm được khi mua sản phẩm này", "saved")}
-        ${impactBubble(PLASTIC_WEEKLY_PER_PERSON_G, "🗑️", "Một người Việt thải ra trong 1 tuần", "weekly")}
+        ${impactBubble(p.plasticSavedGrams, "assets/impact-bottle.png", "Giảm được khi mua sản phẩm này", "saved")}
+        ${impactBubble(PLASTIC_WEEKLY_PER_PERSON_G, "assets/impact-bottles-pile.png", "Một người Việt thải ra trong 1 tuần", "weekly")}
       </div>
       <p class="impact-text">
         Bằng khoảng <strong>${pct}%</strong> lượng nhựa một người thải ra trong 1 tuần,
@@ -689,8 +689,8 @@ function createInitialDailyStats(today, prevFollowed) {
   const statsByStore = {};
   partnerStores.forEach((s, idx) => {
     statsByStore[s.id] = {
-      visits: 160 + idx * 55, // 160 là số liệu giả lập đầu ngày cho demo
-      gramsSaved: 9500 + idx * 3200
+      visits: 10 + idx * 5, // số liệu giả lập đầu ngày cho demo
+      gramsSaved: 900 + idx * 320
     };
   });
 
@@ -715,7 +715,7 @@ function loadDailyStoreStats() {
         const statsByStore = {};
         partnerStores.forEach((s, idx) => {
           statsByStore[s.id] = parsed.statsByStore[s.id] || {
-            visits: 160 + idx * 55,
+            visits: 10 + idx * 5,
             gramsSaved: 9500 + idx * 3200
           };
         });
@@ -783,7 +783,7 @@ function openStoreStatsModal(storeId, isAuto = false) {
     titleEl.textContent = "📊 Lượt ghé các gian hàng bạn đang theo dõi";
     subEl.textContent = isAuto
       ? `Chào ngày mới (${dailyStoreStats.date}) · Tự động hiển thị 1 lần/ngày`
-      : `Cập nhật hôm nay (${dailyStoreStats.date}) · Nháy đúp "Tất cả gian hàng" để xem lại`;
+      : `Cập nhật hôm nay (${dailyStoreStats.date})`;
 
     const rowsHtml = followed.length
       ? followed.map((s) => {
