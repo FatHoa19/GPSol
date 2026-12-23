@@ -749,21 +749,6 @@ button:active {
   padding: 8px 13px;
 }
 
-.pill-count {
-  font-size: 11px;
-  font-weight: 700;
-  padding: 1px 6px;
-  border-radius: 999px;
-  background: rgba(27, 42, 28, 0.07);
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-}
-
-.pill.active .pill-count {
-  background: rgba(255, 255, 255, 0.22);
-  color: #fff;
-}
-
 .pill-check-box {
   width: 15px;
   height: 15px;
@@ -856,21 +841,6 @@ button:active {
 
 .store-tab-meta {
   display: none;
-}
-
-.store-count {
-  font-size: 11.5px;
-  font-weight: 600;
-  padding: 1px 8px;
-  border-radius: 999px;
-  background: var(--surface-soft);
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-}
-
-.store-tab.active .store-count {
-  background: rgba(255, 255, 255, 0.18);
-  color: #fff;
 }
 
 .store-caption {
@@ -5704,16 +5674,6 @@ html[data-theme="mint"] .pill.active {
   font-weight: 700;
 }
 
-html[data-theme="mint"] .pill .pill-count {
-  background: rgba(56, 58, 57, 0.08);
-  color: #52615f;
-}
-
-html[data-theme="mint"] .pill.active .pill-count {
-  background: rgba(34, 40, 37, 0.14);
-  color: #222825;
-}
-
 html[data-theme="mint"] .pill-check-box {
   border-color: #b5d3d3;
   background: #ffffff;
@@ -5765,11 +5725,6 @@ html[data-theme="mint"] .store-tab.active {
   background: #383a39;
   border-color: #383a39;
   color: #ffffff;
-}
-
-html[data-theme="mint"] .store-tab.active .store-count {
-  background: rgba(206, 236, 237, 0.22);
-  color: #ceeced;
 }
 
 html[data-theme="mint"] .product-card.in-cart {

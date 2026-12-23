@@ -90,21 +90,13 @@ function updateActiveStoreTab() {
 function renderStoreTabs() {
   const container = document.getElementById("store-tabs");
   if (container.children.length === 0) {
-    const listedProducts = SAMPLE_DATA.products.filter((p) => TrustScore.isListed(p));
     SAMPLE_DATA.stores.forEach((store) => {
-      const count = store.id === "all"
-        ? listedProducts.length
-        : listedProducts.filter((p) => p.storeId === store.id).length;
-
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "store-tab";
       btn.dataset.storeId = store.id;
       btn.title = `${store.meta} · Nhấp để lọc, nháy đúp để xem lượt ghé hôm nay`;
-      btn.innerHTML = `
-        <span class="store-tab-name">${store.name}</span>
-        <span class="store-count">${count}</span>
-      `;
+      btn.innerHTML = `<span class="store-tab-name">${store.name}</span>`;
 
       btn.addEventListener("click", () => {
         state.selectedStore = store.id;
@@ -157,13 +149,9 @@ function renderCategoryGroupPills() {
   const container = document.getElementById("category-group-pills");
   if (!container) return;
 
-  const listedProducts = SAMPLE_DATA.products.filter((p) => TrustScore.isListed(p));
   container.innerHTML = "";
 
   CATEGORY_GROUPS.forEach((group) => {
-    const count = group.id === "all"
-      ? listedProducts.length
-      : listedProducts.filter((p) => getCategoryGroup(p) === group.id).length;
     const isActive = state.selectedCategoryGroup === group.id;
 
     const btn = document.createElement("button");
@@ -172,10 +160,7 @@ function renderCategoryGroupPills() {
     btn.setAttribute("role", "radio");
     btn.setAttribute("aria-checked", String(isActive));
     btn.dataset.group = group.id;
-    btn.innerHTML = `
-      <span>${group.label}</span>
-      <span class="pill-count">${count}</span>
-    `;
+    btn.innerHTML = `<span>${group.label}</span>`;
 
     btn.addEventListener("click", () => {
       if (state.selectedCategoryGroup === group.id) return;
@@ -255,7 +240,6 @@ function renderSubCategoryPills(resetScroll = false) {
           <svg class="ico"><use href="#i-check"></use></svg>
         </span>
         <span>${item.label}</span>
-        <span class="pill-count">${item.count}</span>
       `;
 
       btn.addEventListener("click", () => {
