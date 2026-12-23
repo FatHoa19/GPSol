@@ -12,7 +12,18 @@
   <script>try{var t=localStorage.getItem("gpsol_theme_v1");if(t==="mint"||t==="forest")document.documentElement.dataset.theme="mint";}catch(e){}</script>
 </head>
 
-<body>
+<body class="home-page">
+  <div class="page-botanical-bg" aria-hidden="true">
+    <div class="page-top-wash"></div>
+    <img src="assets/bg-banana-leaf.png" alt="" class="bg-banana bg-banana--left" decoding="async" />
+    <img src="assets/bg-banana-leaf.png" alt="" class="bg-banana bg-banana--right" decoding="async" />
+    <img src="assets/bg-fern-frond.png" alt="" class="bg-fern bg-fern--1" loading="lazy" decoding="async" />
+    <img src="assets/bg-fern-frond.png" alt="" class="bg-fern bg-fern--2" loading="lazy" decoding="async" />
+    <img src="assets/bg-fern-frond.png" alt="" class="bg-fern bg-fern--3" loading="lazy" decoding="async" />
+    <img src="assets/bg-fern-frond.png" alt="" class="bg-fern bg-fern--4" loading="lazy" decoding="async" />
+    <img src="assets/bg-fern-frond.png" alt="" class="bg-fern bg-fern--5" loading="lazy" decoding="async" />
+    <img src="assets/bg-fern-frond.png" alt="" class="bg-fern bg-fern--6" loading="lazy" decoding="async" />
+  </div>
   <svg class="icon-sprite" aria-hidden="true" focusable="false" width="0" height="0">
     <symbol id="i-leaf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4c-8.5 0-14 3.6-14 10.2A5.8 5.8 0 0 0 11.8 20C18 20 20 13.6 20 4Z"/><path d="M4 21c1.2-5.4 4.3-9.3 9.4-11.6"/></symbol>
     <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.2 4.2"/></symbol>
@@ -89,32 +100,37 @@
 
   <main id="top" class="container">
     <section class="hero" aria-label="Theo dõi tác động xanh và lọc sản phẩm">
-      <div class="tracker-card">
-        <div class="tracker-head">
-          <span class="tracker-main">Green Tracker</span>
-          <span class="tracker-note" id="tracker-note">Lưu trên máy này</span>
-        </div>
-        <div class="tracker-stats">
-          <div class="tracker-ring" id="tracker-ring" aria-hidden="true">
-            <span class="tracker-ring-value" id="tracker-ring-value">0%</span>
+      <div class="tracker-wrap">
+        <img src="assets/tracker-vine-left.png" alt="" class="tracker-vine tracker-vine--left" aria-hidden="true" decoding="async" />
+        <img src="assets/tracker-vine-right.png" alt="" class="tracker-vine tracker-vine--right" aria-hidden="true" decoding="async" />
+        <div class="tracker-card">
+          <div class="tracker-vine-top" aria-hidden="true"></div>
+          <div class="tracker-head">
+            <span class="tracker-main">Green Tracker</span>
+            <span class="tracker-note" id="tracker-note">Lưu trên máy này</span>
           </div>
-          <div class="tracker-figures">
-            <span class="tracker-value" id="tracker-grams">0g</span>
-            <span class="tracker-caption">nhựa đã giảm · <strong id="tracker-count">0</strong> lần chọn đồ xanh</span>
+          <div class="tracker-stats">
+            <div class="tracker-ring" id="tracker-ring" aria-hidden="true">
+              <span class="tracker-ring-value" id="tracker-ring-value">0%</span>
+            </div>
+            <div class="tracker-figures">
+              <span class="tracker-value" id="tracker-grams">0g</span>
+              <span class="tracker-caption">nhựa đã giảm · <strong id="tracker-count">0</strong> lần chọn đồ xanh</span>
+            </div>
           </div>
-        </div>
-        <div class="progress-wrap">
-          <div class="progress-label">
-            <span>Mục tiêu tuần · 500 g</span>
-            <span id="tracker-percent">0% (0 / 500g)</span>
+          <div class="progress-wrap">
+            <div class="progress-label">
+              <span>Mục tiêu tuần · 500 g</span>
+              <span id="tracker-percent">0% (0 / 500g)</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="tracker-bar"></div>
+            </div>
           </div>
-          <div class="progress-track">
-            <div class="progress-fill" id="tracker-bar"></div>
+          <div class="tracker-actions">
+            <button type="button" id="btn-reset-tracker" class="link-btn">Đặt lại 0g</button>
+            <a href="account.html" id="link-tracker-history" class="link-btn" hidden>Xem thêm</a>
           </div>
-        </div>
-        <div class="tracker-actions">
-          <button type="button" id="btn-reset-tracker" class="link-btn">Đặt lại 0g</button>
-          <a href="account.html" id="link-tracker-history" class="link-btn" hidden>Xem thêm</a>
         </div>
       </div>
 
