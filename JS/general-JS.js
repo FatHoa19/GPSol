@@ -12,9 +12,11 @@ const WEEKLY_GOAL_GRAMS = 500;
 
 const state = {
   selectedStore: "all",
-  selectedFilter: "all",
+  selectedFilters: new Set(),
   selectedCategoryGroup: "all",
   selectedSubCategories: new Set(),
+  sortBy: "popular",
+  showAllSubcats: false,
   searchQuery: ""
 };
 
@@ -79,24 +81,22 @@ function updateActiveStoreTab() {
     btn.classList.toggle("active", active);
     btn.setAttribute("aria-pressed", String(active));
   });
-
-  const store = SAMPLE_DATA.stores.find((s) => s.id === state.selectedStore);
-  const caption = document.getElementById("store-caption");
-  if (caption && store) {
-    caption.innerHTML = `<b>${store.name}</b> · ${store.meta}`;
-  }
 }
 
 function renderStoreTabs() {
   const container = document.getElementById("store-tabs");
+  if (!container) return;
   if (container.children.length === 0) {
     SAMPLE_DATA.stores.forEach((store) => {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "store-tab";
       btn.dataset.storeId = store.id;
-      btn.title = `${store.meta} · Nhấp để lọc, nháy đúp để xem lượt ghé hôm nay`;
-      btn.innerHTML = `<span class="store-tab-name">${store.name}</span>`;
+      btn.title = store.meta
+        ? `${store.meta} · Nhấp để lọc, nháy đúp để xem lượt ghé hôm nay`
+        : "Nhấp để lọc, nháy đúp để xem lượt ghé hôm nay";
+      const shortName = store.id === "all" ? "Tất cả" : store.name.replace(/\s*Demo$/i, "");
+      btn.innerHTML = `<span class="store-tab-name">${shortName}</span>`;
 
       btn.addEventListener("click", () => {
         state.selectedStore = store.id;
@@ -113,6 +113,13 @@ function renderStoreTabs() {
     });
   }
   updateActiveStoreTab();
+}
+
+function getCategoryGroupCount(groupId) {
+  return SAMPLE_DATA.products.filter((p) => {
+    if (!TrustScore.isListed(p)) return false;
+    return groupId === "all" || getCategoryGroup(p) === groupId;
+  }).length;
 }
 
 function getAvailableSubCategories(groupId) {
@@ -153,27 +160,31 @@ function renderCategoryGroupPills() {
 
   CATEGORY_GROUPS.forEach((group) => {
     const isActive = state.selectedCategoryGroup === group.id;
+    const count = getCategoryGroupCount(group.id);
 
     const btn = document.createElement("button");
     btn.type = "button";
-    btn.className = `pill cat-group-pill${isActive ? " active" : ""}`;
+    btn.className = `cat-list-item${isActive ? " active" : ""}`;
     btn.setAttribute("role", "radio");
     btn.setAttribute("aria-checked", String(isActive));
     btn.dataset.group = group.id;
-    btn.innerHTML = `<span>${group.label}</span>`;
+    btn.innerHTML = `
+      <span class="cat-list-label">${group.label}</span>
+      <span class="cat-list-count">${count}</span>
+    `;
 
     btn.addEventListener("click", () => {
       if (state.selectedCategoryGroup === group.id) return;
       state.selectedCategoryGroup = group.id;
+      state.showAllSubcats = false;
 
-      // Bỏ những tag con không còn thuộc nhóm vừa chọn
       const validSubIds = new Set(getAvailableSubCategories(group.id).map((s) => s.id));
       state.selectedSubCategories.forEach((tag) => {
         if (!validSubIds.has(tag)) state.selectedSubCategories.delete(tag);
       });
 
       renderCategoryGroupPills();
-      renderSubCategoryPills(true);
+      renderSubCategoryPills();
       renderProducts();
     });
 
@@ -181,37 +192,21 @@ function renderCategoryGroupPills() {
   });
 }
 
-function updateSubCategoryScrollNav() {
-  const container = document.getElementById("subcategory-pills");
-  const nav = document.getElementById("subcategory-scroll-nav");
-  const prevBtn = document.getElementById("btn-sub-prev");
-  const nextBtn = document.getElementById("btn-sub-next");
-  if (!container || !nav || !prevBtn || !nextBtn) return;
-
-  const maxScroll = Math.max(0, container.scrollWidth - container.clientWidth);
-  const canScroll = maxScroll > 4;
-  nav.hidden = !canScroll;
-  if (!canScroll) return;
-
-  prevBtn.disabled = container.scrollLeft <= 2;
-  nextBtn.disabled = container.scrollLeft >= maxScroll - 2;
-}
-
-function renderSubCategoryPills(resetScroll = false) {
+function renderSubCategoryPills() {
   const container = document.getElementById("subcategory-pills");
   if (!container) return;
 
-  const prevScrollLeft = resetScroll ? 0 : container.scrollLeft;
   const items = getAvailableSubCategories(state.selectedCategoryGroup);
   const noteEl = document.getElementById("subcategory-note");
   const clearBtn = document.getElementById("btn-clear-subcategories");
   const countEl = document.getElementById("subcategory-selected-count");
+  const moreBtn = document.getElementById("btn-toggle-more-subcats");
 
   if (noteEl) {
-    const groupName = CATEGORY_GROUP_LABELS[state.selectedCategoryGroup] || "Tất cả khu vực";
+    const groupName = CATEGORY_GROUP_LABELS[state.selectedCategoryGroup];
     noteEl.textContent = state.selectedCategoryGroup === "all"
-      ? "Chọn nhiều mục"
-      : `Chọn nhiều mục · Nhóm ${groupName}`;
+      ? "Công dụng cụ thể"
+      : `Mục con · ${groupName}`;
   }
 
   if (clearBtn && countEl) {
@@ -220,64 +215,118 @@ function renderSubCategoryPills(resetScroll = false) {
     clearBtn.hidden = selectedCount === 0;
   }
 
+  const COLLAPSE_LIMIT = state.selectedCategoryGroup === "all" ? 0 : 5;
+  const visibleItems = state.showAllSubcats
+    ? items
+    : items.filter((item, idx) => idx < COLLAPSE_LIMIT || state.selectedSubCategories.has(item.id));
+
   container.innerHTML = "";
-  const half = Math.ceil(items.length / 2);
-  const rows = [items.slice(0, half), items.slice(half)].filter((row) => row.length > 0);
 
-  rows.forEach((rowItems) => {
-    const rowEl = document.createElement("div");
-    rowEl.className = "cat-sub-row";
+  visibleItems.forEach((item) => {
+    const isActive = state.selectedSubCategories.has(item.id);
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `check-item${isActive ? " active" : ""}`;
+    btn.setAttribute("aria-pressed", String(isActive));
+    btn.dataset.subcategory = item.id;
+    btn.innerHTML = `
+      <span class="check-box" aria-hidden="true">
+        <svg class="ico"><use href="#i-check"></use></svg>
+      </span>
+      <span class="check-label">${item.label}</span>
+      <span class="check-count">${item.count}</span>
+    `;
 
-    rowItems.forEach((item) => {
-      const isActive = state.selectedSubCategories.has(item.id);
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = `pill pill-check${isActive ? " active" : ""}`;
-      btn.setAttribute("aria-pressed", String(isActive));
-      btn.dataset.subcategory = item.id;
-      btn.innerHTML = `
-        <span class="pill-check-box" aria-hidden="true">
-          <svg class="ico"><use href="#i-check"></use></svg>
-        </span>
-        <span>${item.label}</span>
-      `;
-
-      btn.addEventListener("click", () => {
-        if (state.selectedSubCategories.has(item.id)) {
-          state.selectedSubCategories.delete(item.id);
-        } else {
-          state.selectedSubCategories.add(item.id);
-        }
-        renderSubCategoryPills(false);
-        renderProducts();
-      });
-
-      rowEl.appendChild(btn);
+    btn.addEventListener("click", () => {
+      if (state.selectedSubCategories.has(item.id)) {
+        state.selectedSubCategories.delete(item.id);
+      } else {
+        state.selectedSubCategories.add(item.id);
+      }
+      renderSubCategoryPills();
+      renderProducts();
     });
 
-    container.appendChild(rowEl);
+    container.appendChild(btn);
   });
 
-  container.scrollLeft = prevScrollLeft;
-  requestAnimationFrame(updateSubCategoryScrollNav);
+  if (moreBtn) {
+    const hiddenCount = items.length - visibleItems.length;
+    if (items.length <= COLLAPSE_LIMIT) {
+      moreBtn.hidden = true;
+    } else {
+      moreBtn.hidden = false;
+      moreBtn.textContent = state.showAllSubcats
+        ? "Thu gọn"
+        : (visibleItems.length === 0 ? `Chọn công dụng cụ thể (${hiddenCount})` : `Xem thêm (${hiddenCount})`);
+    }
+  }
+}
+
+function syncGreenFilterUI() {
+  document.querySelectorAll("#filter-pills .check-item").forEach((el) => {
+    const active = state.selectedFilters.has(el.dataset.filter);
+    el.classList.toggle("active", active);
+    el.setAttribute("aria-pressed", String(active));
+  });
+}
+
+function syncSortUI() {
+  const isPriceSort = state.sortBy === "price-asc" || state.sortBy === "price-desc";
+  document.querySelectorAll("#sort-options .sort-btn").forEach((btn) => {
+    const active = !isPriceSort && btn.dataset.sort === state.sortBy;
+    btn.classList.toggle("active", active);
+    btn.setAttribute("aria-pressed", String(active));
+  });
+  const select = document.getElementById("sort-price-select");
+  if (select) {
+    select.value = isPriceSort ? state.sortBy : "";
+    select.classList.toggle("active", isPriceSort);
+  }
+}
+
+function countActiveFilters() {
+  let count = 0;
+  if (state.selectedCategoryGroup !== "all") count += 1;
+  count += state.selectedSubCategories.size;
+  count += state.selectedFilters.size;
+  if (state.selectedStore !== "all") count += 1;
+  if (state.searchQuery.trim()) count += 1;
+  return count;
+}
+
+function updateFilterIndicators(resultCount) {
+  const activeCount = countActiveFilters();
+  const badge = document.getElementById("filter-active-badge");
+  const sidebarReset = document.getElementById("btn-reset-sidebar");
+  const inlineReset = document.getElementById("btn-inline-reset");
+  const applyBtn = document.getElementById("btn-apply-filter");
+
+  if (badge) {
+    badge.textContent = activeCount;
+    badge.hidden = activeCount === 0;
+  }
+  if (sidebarReset) sidebarReset.hidden = activeCount === 0;
+  if (inlineReset) inlineReset.hidden = activeCount === 0;
+  if (applyBtn && typeof resultCount === "number") {
+    applyBtn.textContent = `Xem ${resultCount} sản phẩm`;
+  }
 }
 
 function resetAllFilters() {
   state.searchQuery = "";
-  state.selectedFilter = "all";
+  state.selectedFilters.clear();
   state.selectedStore = "all";
   state.selectedCategoryGroup = "all";
   state.selectedSubCategories.clear();
+  state.showAllSubcats = false;
 
   const searchInput = document.getElementById("search-input");
   if (searchInput) searchInput.value = "";
 
-  document.querySelectorAll("#filter-pills .pill").forEach((el) => {
-    el.classList.toggle("active", el.dataset.filter === "all");
-  });
-
+  syncGreenFilterUI();
   renderCategoryGroupPills();
-  renderSubCategoryPills(true);
+  renderSubCategoryPills();
   renderStoreTabs();
   renderProducts();
 }
@@ -292,25 +341,48 @@ function getSimilarProducts(product) {
 
 function getFilteredProducts() {
   const q = state.searchQuery.trim().toLowerCase();
-  return SAMPLE_DATA.products.filter((p) => {
+  const list = SAMPLE_DATA.products.filter((p) => {
     if (!TrustScore.isListed(p)) return false;
     const matchStore = state.selectedStore === "all" || p.storeId === state.selectedStore;
-    const matchFilter = state.selectedFilter === "all" || p.filters.includes(state.selectedFilter);
+    const matchFilter =
+      state.selectedFilters.size === 0 ||
+      Array.from(state.selectedFilters).every((f) => p.filters.includes(f));
     const matchCategoryGroup =
       state.selectedCategoryGroup === "all" || getCategoryGroup(p) === state.selectedCategoryGroup;
     const subCats = getSubCategories(p);
     const matchSubCategories =
       state.selectedSubCategories.size === 0 ||
       subCats.some((tag) => state.selectedSubCategories.has(tag));
+
     const groupLabel = (CATEGORY_GROUP_LABELS[getCategoryGroup(p)] || "").toLowerCase();
     const matchQuery = !q ||
       p.name.toLowerCase().includes(q) ||
       p.ecoReason.toLowerCase().includes(q) ||
+      p.storeName.toLowerCase().includes(q) ||
       groupLabel.includes(q) ||
       subCats.some((tag) => (SUBCATEGORY_LABELS[tag] || tag).toLowerCase().includes(q)) ||
       p.filters.some((f) => (FILTER_LABELS[f] || f).toLowerCase().includes(q));
     return matchStore && matchFilter && matchCategoryGroup && matchSubCategories && matchQuery;
   });
+
+  if (state.sortBy === "price-asc") {
+    return list.slice().sort((a, b) => a.price - b.price);
+  }
+  if (state.sortBy === "price-desc") {
+    return list.slice().sort((a, b) => b.price - a.price);
+  }
+  if (state.sortBy === "plastic-desc") {
+    return list.slice().sort((a, b) => b.plasticSavedGrams - a.plasticSavedGrams);
+  }
+  if (state.sortBy === "trust-desc") {
+    return list.slice().sort((a, b) => {
+      const ta = TrustScore.getTier(a)?.min || 0;
+      const tb = TrustScore.getTier(b)?.min || 0;
+      if (tb !== ta) return tb - ta;
+      return (b.filters?.length || 0) - (a.filters?.length || 0);
+    });
+  }
+  return list;
 }
 
 function getProductClaims(product) {
@@ -397,9 +469,14 @@ function renderProducts() {
   const items = getFilteredProducts();
   const activeStore = SAMPLE_DATA.stores.find((s) => s.id === state.selectedStore);
 
-  document.getElementById("catalog-heading").textContent =
-    state.selectedStore === "all" ? "Tất cả sản phẩm đã kiểm định" : `Gian hàng: ${activeStore.name}`;
-  document.getElementById("result-count").textContent = `${items.length} sản phẩm`;
+  const headingEl = document.getElementById("catalog-heading");
+  if (headingEl) {
+    headingEl.textContent =
+      state.selectedStore === "all" ? "Tất cả sản phẩm đã kiểm định" : `Gian hàng: ${activeStore.name}`;
+  }
+  const countEl = document.getElementById("result-count");
+  if (countEl) countEl.textContent = `${items.length} sản phẩm`;
+  updateFilterIndicators(items.length);
 
   grid.innerHTML = "";
   if (items.length === 0) {
@@ -417,9 +494,12 @@ function renderProducts() {
   items.forEach((p) => {
     const diff = p.price - p.conventionalPrice;
     const compareText = diff <= 0
-      ? "Bằng giá đồ thường"
-      : `+${formatVND(diff)} so với đồ thường`;
+      ? "Bằng giá thường"
+      : `+${formatVND(diff)}`;
     const qtyInCart = CartStore.qtyOf(p.id);
+    const primaryTags = p.filters.slice(0, 2);
+    const extraTagCount = Math.max(0, p.filters.length - 2);
+    const shortStore = p.storeName.replace(/\s*Demo$/i, "");
 
     const card = document.createElement("article");
     card.className = qtyInCart > 0 ? "product-card in-cart" : "product-card";
@@ -427,56 +507,44 @@ function renderProducts() {
     card.dataset.category = getPrimaryCategory(p);
     card.innerHTML = `
       <div class="card-media">
+        <span class="media-trust">${TrustScore.chipHtml(p, true)}</span>
         <span class="product-icon" aria-hidden="true">${p.icon}</span>
-        <span class="media-grams">−${p.plasticSavedGrams} g nhựa</span>
+        <span class="media-grams">−${p.plasticSavedGrams}g nhựa</span>
       </div>
-      <div class="card-meta">
-        <span class="store-chip">${p.storeName}</span>
-        <span class="trust-row">${TrustScore.chipHtml(p)}</span>
-      </div>
-      <h3 class="product-name">${p.name}</h3>
-      <div class="eco-tags-wrap">
-        <div class="badge-row">
-          ${p.filters.map((f) => `<span class="eco-badge">${FILTER_LABELS[f] || f}</span>`).join("")}
+      <div class="card-body-clean">
+        <span class="card-store-line">${shortStore}</span>
+        <h3 class="product-name">${p.name}</h3>
+        <div class="badge-row badge-row--clean">
+          ${primaryTags.map((f) => `<span class="eco-badge">${FILTER_LABELS[f] || f}</span>`).join("")}
+          ${extraTagCount > 0 ? `<span class="eco-badge eco-badge--more">+${extraTagCount}</span>` : ""}
         </div>
-        <button type="button" class="btn btn-soft btn-impact">
-          <svg class="ico" aria-hidden="true"><use href="#i-leaf"></use></svg>
-          <span>Lợi ích môi trường</span>
-        </button>
-      </div>
-      <div class="price-row">
-        <span class="price-main">${formatVND(p.price)}</span>
-        <span class="price-compare">${compareText}</span>
-      </div>
-      ${qtyInCart > 0
-        ? `<div class="card-incart">
-        <span class="incart-label"><svg class="ico" aria-hidden="true"><use href="#i-check"></use></svg>Trong giỏ</span>
-        <div class="qty-stepper">
-          <button type="button" data-act="dec" aria-label="Giảm số lượng ${p.name}"${qtyInCart <= 1 ? " disabled" : ""}><svg class="ico" aria-hidden="true"><use href="#i-minus"></use></svg></button>
-          <span class="qty-value">${qtyInCart}</span>
-          <button type="button" data-act="inc" aria-label="Tăng số lượng ${p.name}"><svg class="ico" aria-hidden="true"><use href="#i-plus"></use></svg></button>
+        <div class="price-row">
+          <span class="price-main">${formatVND(p.price)}</span>
+          <span class="price-compare" title="So với sản phẩm thường">${compareText}</span>
         </div>
-      </div>`
-        : `<div class="card-actions">
-        <button type="button" class="btn btn-primary" data-act="add">
+      </div>
+      <div class="card-footer-clean">
+        ${qtyInCart > 0
+          ? `<div class="card-incart">
+          <span class="incart-label"><svg class="ico" aria-hidden="true"><use href="#i-check"></use></svg>Trong giỏ</span>
+          <div class="qty-stepper">
+            <button type="button" data-act="dec" aria-label="Giảm số lượng ${p.name}"${qtyInCart <= 1 ? " disabled" : ""}><svg class="ico" aria-hidden="true"><use href="#i-minus"></use></svg></button>
+            <span class="qty-value">${qtyInCart}</span>
+            <button type="button" data-act="inc" aria-label="Tăng số lượng ${p.name}"><svg class="ico" aria-hidden="true"><use href="#i-plus"></use></svg></button>
+          </div>
+        </div>`
+          : `<button type="button" class="btn btn-primary btn-block" data-act="add">
           <svg class="ico" aria-hidden="true"><use href="#i-cart"></use></svg>
           Thêm vào giỏ
+        </button>`}
+        <button type="button" class="btn-verify-link" data-act="verify">
+          <svg class="ico" aria-hidden="true"><use href="#i-shield"></use></svg>
+          <span>Xem kiểm chứng xanh</span>
+          <svg class="ico chev" aria-hidden="true"><use href="#i-chev-right"></use></svg>
         </button>
-        <button type="button" class="btn btn-outline" data-act="compare">So sánh giá</button>
-      </div>`}
-      <details class="green-id-box">
-        <summary>
-          <span>Thẻ căn cước xanh · ${getProductClaims(p).length || p.filters.length} minh chứng</span>
-          <svg class="ico" aria-hidden="true"><use href="#i-chev-down"></use></svg>
-        </summary>
-        <div class="green-id-body">
-          <p class="eco-reason">${p.ecoReason}</p>
-          ${renderGreenClaimsStrip(p, "card")}
-        </div>
-      </details>
+      </div>
     `;
 
-    card.querySelector(".btn-impact").addEventListener("click", () => openImpactModal(p));
     grid.appendChild(card);
   });
 }
@@ -510,16 +578,53 @@ function recordGreenChoice(product) {
 }
 
  
-// 4. MODAL SO SÁNH GIÁ GIỮA CÁC SẢN PHẨM CÙNG LOẠI
- 
-function openCompareModal(product) {
+// 4. MODAL KIỂM CHỨNG XANH (GỒM MINH CHỨNG XANH + LỢI ÍCH MÔI TRƯỜNG + SO SÁNH GIÁ)
+
+function switchVerifyModalTab(tabKey) {
+  document.querySelectorAll("#verify-modal-tabs .modal-tab").forEach((btn) => {
+    const active = btn.dataset.modalTab === tabKey;
+    btn.classList.toggle("active", active);
+    btn.setAttribute("aria-selected", String(active));
+  });
+  const panels = {
+    verify: document.getElementById("modal-panel-verify"),
+    impact: document.getElementById("modal-panel-impact"),
+    compare: document.getElementById("modal-panel-compare")
+  };
+  Object.entries(panels).forEach(([key, el]) => {
+    if (el) el.hidden = key !== tabKey;
+  });
+}
+
+function openCompareModal(product, initialTab = "verify") {
   document.getElementById("modal-product-title").textContent = `${product.icon} ${product.name}`;
   document.getElementById("modal-product-sub").textContent =
-    `Giá đồ thường tham chiếu: ${formatVND(product.conventionalPrice)}`;
+    `${product.storeName} · Giá bán ${formatVND(product.price)} (đồ thường ~${formatVND(product.conventionalPrice)})`;
+
+  const claimsCount = getProductClaims(product).length || product.filters.length;
   document.getElementById("modal-green-id").innerHTML = `
-    <div class="green-id-title">Chứng nhận &amp; Tác động: Giảm ${product.plasticSavedGrams}g nhựa</div>
+    <div class="verify-summary-top">
+      <div class="green-id-title">Thẻ căn cước xanh · ${claimsCount} minh chứng · Giảm ${product.plasticSavedGrams}g nhựa</div>
+      ${TrustScore.chipHtml(product)}
+    </div>
+    <div class="badge-row" style="margin: 8px 0 10px;">
+      ${product.filters.map((f) => `<span class="eco-badge">${FILTER_LABELS[f] || f}</span>`).join("")}
+    </div>
     <p class="eco-reason">${product.ecoReason}</p>
+    ${renderGreenClaimsStrip(product, "modal")}
   `;
+
+  const inlineImpact = document.getElementById("modal-impact-inline");
+  if (inlineImpact) {
+    inlineImpact.innerHTML = `
+      ${renderImpactPlastic(product)}
+      ${renderImpactCarbon(product)}
+      <p class="impact-foot">
+        Số liệu ước tính phục vụ minh họa. Lượng nhựa một người thải ra mỗi tuần quy đổi từ khoảng 38,7 kg/người/năm
+        (Việt Nam, 2023); hệ số khí thải lấy mức giữa trong khoảng 1,5–3,6 kg CO₂e cho mỗi kg nhựa.
+      </p>
+    `;
+  }
 
   const items = [product, ...getSimilarProducts(product)].sort((a, b) => a.price - b.price);
   const minPrice = items[0].price;
@@ -562,6 +667,7 @@ function openCompareModal(product) {
     offerList.appendChild(row);
   });
 
+  switchVerifyModalTab(initialTab);
   document.getElementById("compare-modal").classList.add("open");
 }
 
@@ -1041,37 +1147,97 @@ const clearSubBtn = document.getElementById("btn-clear-subcategories");
 if (clearSubBtn) {
   clearSubBtn.addEventListener("click", () => {
     state.selectedSubCategories.clear();
-    renderSubCategoryPills(false);
+    renderSubCategoryPills();
     renderProducts();
   });
 }
 
-const subPillsEl = document.getElementById("subcategory-pills");
-const subPrevBtn = document.getElementById("btn-sub-prev");
-const subNextBtn = document.getElementById("btn-sub-next");
-if (subPillsEl) {
-  subPillsEl.addEventListener("scroll", updateSubCategoryScrollNav, { passive: true });
-  window.addEventListener("resize", updateSubCategoryScrollNav);
-  if (subPrevBtn) {
-    subPrevBtn.addEventListener("click", () => {
-      subPillsEl.scrollBy({ left: -260, behavior: "smooth" });
-    });
-  }
-  if (subNextBtn) {
-    subNextBtn.addEventListener("click", () => {
-      subPillsEl.scrollBy({ left: 260, behavior: "smooth" });
-    });
-  }
+const moreSubBtn = document.getElementById("btn-toggle-more-subcats");
+if (moreSubBtn) {
+  moreSubBtn.addEventListener("click", () => {
+    state.showAllSubcats = !state.showAllSubcats;
+    renderSubCategoryPills();
+  });
 }
 
-document.querySelectorAll("#filter-pills .pill").forEach((pill) => {
-  pill.addEventListener("click", () => {
-    state.selectedFilter = pill.dataset.filter;
-    document.querySelectorAll("#filter-pills .pill").forEach((el) => el.classList.remove("active"));
-    pill.classList.add("active");
+document.querySelectorAll("#filter-pills .check-item").forEach((item) => {
+  item.addEventListener("click", () => {
+    const key = item.dataset.filter;
+    if (state.selectedFilters.has(key)) {
+      state.selectedFilters.delete(key);
+    } else {
+      state.selectedFilters.add(key);
+    }
+    syncGreenFilterUI();
     renderProducts();
   });
 });
+
+const openStatsBtn = document.getElementById("btn-open-store-stats");
+if (openStatsBtn) {
+  openStatsBtn.addEventListener("click", () => openStoreStatsModal("all"));
+}
+
+document.querySelectorAll("#sort-options .sort-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    state.sortBy = btn.dataset.sort;
+    syncSortUI();
+    renderProducts();
+  });
+});
+
+const sortPriceSelect = document.getElementById("sort-price-select");
+if (sortPriceSelect) {
+  sortPriceSelect.addEventListener("change", (e) => {
+    state.sortBy = e.target.value || "popular";
+    syncSortUI();
+    renderProducts();
+  });
+}
+
+document.querySelectorAll("#verify-modal-tabs .modal-tab").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    switchVerifyModalTab(btn.dataset.modalTab);
+  });
+});
+
+const sidebarResetBtn = document.getElementById("btn-reset-sidebar");
+if (sidebarResetBtn) sidebarResetBtn.addEventListener("click", resetAllFilters);
+
+const inlineResetBtn = document.getElementById("btn-inline-reset");
+if (inlineResetBtn) inlineResetBtn.addEventListener("click", resetAllFilters);
+
+// Mobile Filter Drawer
+function openFilterDrawer() {
+  const sidebar = document.getElementById("filter-sidebar");
+  const scrim = document.getElementById("filter-scrim");
+  const btn = document.getElementById("btn-open-filter");
+  if (!sidebar || !scrim) return;
+  sidebar.classList.add("open");
+  scrim.classList.add("open");
+  document.body.classList.add("filter-drawer-open");
+  if (btn) btn.setAttribute("aria-expanded", "true");
+}
+
+function closeFilterDrawer() {
+  const sidebar = document.getElementById("filter-sidebar");
+  const scrim = document.getElementById("filter-scrim");
+  const btn = document.getElementById("btn-open-filter");
+  if (!sidebar || !scrim) return;
+  sidebar.classList.remove("open");
+  scrim.classList.remove("open");
+  document.body.classList.remove("filter-drawer-open");
+  if (btn) btn.setAttribute("aria-expanded", "false");
+}
+
+const openFilterBtn = document.getElementById("btn-open-filter");
+if (openFilterBtn) openFilterBtn.addEventListener("click", openFilterDrawer);
+const closeFilterBtn = document.getElementById("btn-close-filter");
+if (closeFilterBtn) closeFilterBtn.addEventListener("click", closeFilterDrawer);
+const filterScrim = document.getElementById("filter-scrim");
+if (filterScrim) filterScrim.addEventListener("click", closeFilterDrawer);
+const applyFilterBtn = document.getElementById("btn-apply-filter");
+if (applyFilterBtn) applyFilterBtn.addEventListener("click", closeFilterDrawer);
 
 document.getElementById("btn-reset-tracker").addEventListener("click", () => {
   if (typeof PointsStore !== "undefined") {
@@ -1327,9 +1493,9 @@ function handleProductGridClick(event) {
     CartStore.setQty(productId, CartStore.qtyOf(productId) - 1);
     return;
   }
-  if (action === "compare") {
+  if (action === "compare" || action === "verify") {
     const product = CartStore.productById(productId);
-    if (product) openCompareModal(product);
+    if (product) openCompareModal(product, action === "compare" ? "compare" : "verify");
   }
 }
 
@@ -1373,6 +1539,11 @@ function initCartUi() {
 
   document.addEventListener("keydown", (event) => {
     if (event.key !== "Escape") return;
+    const filterSidebar = document.getElementById("filter-sidebar");
+    if (filterSidebar && filterSidebar.classList.contains("open")) {
+      closeFilterDrawer();
+      return;
+    }
     const drawer = document.getElementById("cart-drawer");
     if (drawer && drawer.classList.contains("open")) {
       closeCartDrawer();

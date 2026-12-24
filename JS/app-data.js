@@ -76,7 +76,7 @@ function getSubCategories(product) {
 
 const SAMPLE_DATA = {
   stores: [
-    { id: "all", name: "Tất cả gian hàng", meta: "Xem tổng hợp toàn hệ thống" },
+    { id: "all", name: "Tất cả gian hàng", meta: "" },
     {
       id: "san_eco",
       name: "Sàn Eco Demo",

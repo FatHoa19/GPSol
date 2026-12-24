@@ -45,6 +45,8 @@
     <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v6c0 4.7 3 7.9 7 9 4-1.1 7-4.3 7-9V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></symbol>
     <symbol id="i-thumb-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 11v9H4a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1h3Zm0 0 3.7-6.6A1.6 1.6 0 0 1 13.5 5v4h5.1a2 2 0 0 1 2 2.4l-1.2 6.8a2 2 0 0 1-2 1.8H7"/></symbol>
     <symbol id="i-thumb-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 13V4h3a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-3Zm0 0-3.7 6.6a1.6 1.6 0 0 1-2.8-.6v-4H5.4a2 2 0 0 1-2-2.4l1.2-6.8a2 2 0 0 1 2-1.8H17"/></symbol>
+    <symbol id="i-filter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M7 12h10M10 18h4"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></symbol>
   </svg>
 
   <header>
@@ -99,26 +101,30 @@
   </header>
 
   <main id="top" class="container">
-    <section class="hero" aria-label="Theo dõi tác động xanh và lọc sản phẩm">
+    <!-- 1. GREEN TRACKER — Dải ngang gọn trên cùng -->
+    <section class="tracker-banner-section" aria-label="Green Tracker theo dõi tác động xanh">
       <div class="tracker-wrap">
         <img src="assets/tracker-vine-left.png" alt="" class="tracker-vine tracker-vine--left" aria-hidden="true" decoding="async" />
         <img src="assets/tracker-vine-right.png" alt="" class="tracker-vine tracker-vine--right" aria-hidden="true" decoding="async" />
-        <div class="tracker-card">
+        <div class="tracker-card tracker-card--bar">
           <div class="tracker-vine-top" aria-hidden="true"></div>
-          <div class="tracker-head">
-            <span class="tracker-main">Green Tracker</span>
-            <span class="tracker-note" id="tracker-note">Lưu trên máy này</span>
-          </div>
-          <div class="tracker-stats">
-            <div class="tracker-ring" id="tracker-ring" aria-hidden="true">
+          <div class="tracker-bar-left">
+            <div class="tracker-ring tracker-ring--compact" id="tracker-ring" aria-hidden="true">
               <span class="tracker-ring-value" id="tracker-ring-value">0%</span>
             </div>
-            <div class="tracker-figures">
-              <span class="tracker-value" id="tracker-grams">0g</span>
-              <span class="tracker-caption">nhựa đã giảm · <strong id="tracker-count">0</strong> lần chọn đồ xanh</span>
+            <div class="tracker-bar-summary">
+              <div class="tracker-head">
+                <span class="tracker-main">Green Tracker</span>
+                <span class="tracker-note" id="tracker-note">Lưu trên máy này</span>
+              </div>
+              <div class="tracker-inline-stats">
+                <span class="tracker-value" id="tracker-grams">0g</span>
+                <span class="tracker-caption">nhựa đã giảm · <strong id="tracker-count">0</strong> lần chọn đồ xanh</span>
+              </div>
             </div>
           </div>
-          <div class="progress-wrap">
+
+          <div class="progress-wrap tracker-bar-progress">
             <div class="progress-label">
               <span>Mục tiêu tuần · 500 g</span>
               <span id="tracker-percent">0% (0 / 500g)</span>
@@ -127,101 +133,174 @@
               <div class="progress-fill" id="tracker-bar"></div>
             </div>
           </div>
-          <div class="tracker-actions">
+
+          <div class="tracker-bar-actions">
+            <button type="button" id="btn-notify" class="btn btn-soft btn-compact">
+              <svg class="ico" aria-hidden="true"><use href="#i-bell"></use></svg>
+              <span>Nhắc xanh</span>
+            </button>
             <button type="button" id="btn-reset-tracker" class="link-btn">Đặt lại 0g</button>
             <a href="account.html" id="link-tracker-history" class="link-btn" hidden>Xem thêm</a>
           </div>
         </div>
       </div>
+    </section>
 
-      <div class="criteria-card">
-        <div class="criteria-head">
-          <h2 class="criteria-title">Chọn lối sống xanh</h2>
-          <span class="criteria-note">Bấm một tiêu chí để lọc sản phẩm bên dưới</span>
-        </div>
-        <div class="filter-pills" id="filter-pills" role="group" aria-label="Tiêu chí xanh">
-          <span class="filter-label">Tiêu chí:</span>
-          <button type="button" class="pill active" data-filter="all">Tất cả</button>
-          <button type="button" class="pill" data-filter="plastic-free">Không nhựa</button>
-          <button type="button" class="pill" data-filter="biodegradable">Tự hủy sinh học</button>
-          <button type="button" class="pill" data-filter="fair-price">Giá tương đương đồ thường</button>
-          <button type="button" class="pill" data-filter="plant-based">Gốc thực vật</button>
-          <button type="button" class="pill" data-filter="water-safe">An toàn nguồn nước</button>
-          <button type="button" class="pill" data-filter="durable">Dùng 5+ năm</button>
-        </div>
-        <div class="criteria-utils">
-          <button type="button" id="btn-notify" class="btn btn-soft">
-            <svg class="ico" aria-hidden="true"><use href="#i-bell"></use></svg>
-            Thử nhắc nhở xanh
-          </button>
-        </div>
+    <!-- 2. DẢI CHỌN THƯƠNG HIỆU / GIAN HÀNG -->
+    <section class="partner-strip" aria-label="Các thương hiệu">
+      <div class="partner-strip-left">
+        <h2 class="partner-pane-title">Các thương hiệu</h2>
+        <div class="store-tabs" id="store-tabs" role="tablist"></div>
+      </div>
+      <div class="partner-strip-right">
+        <span class="partner-hint">Nhấn đúp vào sàn để xem hoạt động hôm nay</span>
+        <button type="button" id="btn-open-store-stats" class="link-btn">Lượt ghé hôm nay</button>
       </div>
     </section>
 
-    <section class="category-filter-section" aria-label="Lọc theo dòng sản phẩm và công dụng">
-      <div class="cat-filter-card cat-group-card">
-        <div class="cat-filter-head">
-          <h2 class="criteria-title">Nơi sử dụng</h2>
-          <span class="criteria-note">Chọn 1 khu vực chung</span>
-        </div>
-        <div class="cat-group-pills" id="category-group-pills" role="radiogroup" aria-label="Phân loại nơi sử dụng"></div>
-      </div>
+    <!-- 3. BỐ CỤC MUA SẮM 2 CỘT: SIDEBAR LỌC TRÁI + LƯỚI SẢN PHẨM PHẢI -->
+    <section class="shop-layout" aria-label="Danh mục, bộ lọc và danh sách sản phẩm xanh">
+      <div class="filter-scrim" id="filter-scrim" aria-hidden="true"></div>
 
-      <div class="cat-filter-card cat-sub-card">
-        <div class="cat-filter-head">
-          <div class="cat-filter-title-wrap">
-            <h2 class="criteria-title">Công dụng &amp; đặc điểm cụ thể</h2>
-            <span class="criteria-note" id="subcategory-note">Chọn nhiều mục</span>
+      <aside class="shop-sidebar" id="filter-sidebar" aria-label="Danh mục và bộ lọc tìm kiếm">
+        <div class="sidebar-mobile-head">
+          <span class="sidebar-mobile-title">Bộ lọc tìm kiếm</span>
+          <button type="button" id="btn-close-filter" class="cart-drawer-close" aria-label="Đóng bộ lọc">
+            <svg class="ico" aria-hidden="true"><use href="#i-x"></use></svg>
+          </button>
+        </div>
+
+        <div class="sidebar-scroll">
+          <div class="sidebar-block">
+            <h2 class="sidebar-title">
+              <svg class="ico" aria-hidden="true"><use href="#i-grid"></use></svg>
+              <span>Tất cả danh mục</span>
+            </h2>
+            <div class="cat-list" id="category-group-pills" role="radiogroup" aria-label="Tất cả danh mục"></div>
+
+            <div class="sidebar-subwrap" id="subcategory-wrap">
+              <div class="sidebar-subhead">
+                <span class="sidebar-subtitle" id="subcategory-note">Công dụng cụ thể</span>
+                <button type="button" id="btn-clear-subcategories" class="link-btn" hidden>
+                  Bỏ (<span id="subcategory-selected-count">0</span>)
+                </button>
+              </div>
+              <div class="subcat-checklist" id="subcategory-pills" role="group" aria-label="Công dụng cụ thể"></div>
+              <button type="button" id="btn-toggle-more-subcats" class="sidebar-more-btn" hidden>Xem thêm</button>
+            </div>
           </div>
-          <div class="cat-sub-actions">
-            <button type="button" id="btn-clear-subcategories" class="link-btn" hidden>
-              Bỏ chọn (<span id="subcategory-selected-count">0</span>)
-            </button>
-            <div class="cat-scroll-nav" id="subcategory-scroll-nav" hidden>
-              <button type="button" id="btn-sub-prev" class="cat-scroll-btn" aria-label="Cuộn sang trái" title="Cuộn sang trái">
-                <svg class="ico" aria-hidden="true"><use href="#i-chev-down"></use></svg>
+
+          <div class="sidebar-block">
+            <h2 class="sidebar-title">
+              <svg class="ico" aria-hidden="true"><use href="#i-filter"></use></svg>
+              <span>Bộ lọc tìm kiếm</span>
+            </h2>
+            <div class="filter-checklist" id="filter-pills" role="group" aria-label="Tiêu chí xanh">
+              <button type="button" class="check-item" data-filter="plastic-free" aria-pressed="false">
+                <span class="check-box" aria-hidden="true"><svg class="ico"><use href="#i-check"></use></svg></span>
+                <span class="check-label">Không nhựa</span>
               </button>
-              <button type="button" id="btn-sub-next" class="cat-scroll-btn" aria-label="Cuộn sang phải" title="Cuộn sang phải">
-                <svg class="ico" aria-hidden="true"><use href="#i-chev-down"></use></svg>
+              <button type="button" class="check-item" data-filter="biodegradable" aria-pressed="false">
+                <span class="check-box" aria-hidden="true"><svg class="ico"><use href="#i-check"></use></svg></span>
+                <span class="check-label">Tự hủy sinh học</span>
+              </button>
+              <button type="button" class="check-item" data-filter="fair-price" aria-pressed="false">
+                <span class="check-box" aria-hidden="true"><svg class="ico"><use href="#i-check"></use></svg></span>
+                <span class="check-label">Giá tương đương đồ thường</span>
+              </button>
+              <button type="button" class="check-item" data-filter="plant-based" aria-pressed="false">
+                <span class="check-box" aria-hidden="true"><svg class="ico"><use href="#i-check"></use></svg></span>
+                <span class="check-label">Gốc thực vật</span>
+              </button>
+              <button type="button" class="check-item" data-filter="water-safe" aria-pressed="false">
+                <span class="check-box" aria-hidden="true"><svg class="ico"><use href="#i-check"></use></svg></span>
+                <span class="check-label">An toàn nguồn nước</span>
+              </button>
+              <button type="button" class="check-item" data-filter="durable" aria-pressed="false">
+                <span class="check-box" aria-hidden="true"><svg class="ico"><use href="#i-check"></use></svg></span>
+                <span class="check-label">Dùng 5+ năm</span>
               </button>
             </div>
           </div>
         </div>
-        <div class="cat-sub-pills" id="subcategory-pills" role="group" aria-label="Công dụng cụ thể"></div>
-      </div>
-    </section>
 
-    <section class="store-section" aria-label="Chọn sàn TMĐT đối tác">
-      <div class="store-bar-head">
-        <h2 class="section-title">Sàn TMĐT đối tác</h2>
-        <span class="section-note">Nhấn đúp vào một sàn để xem lượt ghé hôm nay (số liệu demo)</span>
-      </div>
-      <div class="store-tabs" id="store-tabs" role="tablist"></div>
-      <p class="store-caption" id="store-caption"></p>
-    </section>
+        <div class="sidebar-foot">
+          <button type="button" id="btn-reset-sidebar" class="btn btn-outline btn-block sidebar-reset-btn" hidden>Xóa tất cả bộ lọc</button>
+          <button type="button" id="btn-apply-filter" class="btn btn-primary btn-block sidebar-apply-btn">Xem kết quả</button>
+        </div>
+      </aside>
 
-    <section aria-label="Danh sách sản phẩm xanh">
-      <div class="section-head">
-        <h2 class="section-title" id="catalog-heading">Tất cả sản phẩm đã kiểm định</h2>
-        <span class="section-note" id="result-count">0 sản phẩm</span>
+      <div class="shop-main">
+        <div class="sort-bar" role="region" aria-label="Sắp xếp sản phẩm">
+          <div class="sort-bar-left">
+            <button type="button" id="btn-open-filter" class="btn-filter-mobile" aria-controls="filter-sidebar" aria-expanded="false">
+              <svg class="ico" aria-hidden="true"><use href="#i-filter"></use></svg>
+              <span>Bộ lọc</span>
+              <span class="filter-badge" id="filter-active-badge" hidden>0</span>
+            </button>
+
+            <span class="sort-label">Sắp xếp theo</span>
+            <div class="sort-options" id="sort-options" role="group" aria-label="Tiêu chí sắp xếp">
+              <button type="button" class="sort-btn active" data-sort="popular">Phổ biến</button>
+              <button type="button" class="sort-btn" data-sort="plastic-desc">Giảm nhựa</button>
+              <button type="button" class="sort-btn" data-sort="trust-desc">Uy tín cao</button>
+              <select id="sort-price-select" class="sort-select" aria-label="Sắp xếp theo giá">
+                <option value="">Giá</option>
+                <option value="price-asc">Giá: Thấp đến Cao</option>
+                <option value="price-desc">Giá: Cao đến Thấp</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="sort-bar-right">
+            <span class="section-note" id="result-count">0 sản phẩm</span>
+            <button type="button" id="btn-inline-reset" class="link-btn" hidden>Xóa lọc</button>
+          </div>
+        </div>
+
+        <h2 class="sr-only" id="catalog-heading">Tất cả sản phẩm đã kiểm định</h2>
+        <div class="product-grid" id="product-grid"></div>
       </div>
-      <div class="product-grid" id="product-grid"></div>
     </section>
   </main>
 
-  <!-- So sánh giá giữa các sản phẩm cùng loại -->
+  <!-- Chi tiết kiểm chứng xanh, lợi ích môi trường & so sánh giá -->
   <div class="modal-backdrop" id="compare-modal" role="dialog" aria-modal="true" aria-labelledby="modal-product-title">
-    <div class="modal">
+    <div class="modal verify-modal">
       <div class="modal-head">
         <div>
-          <h3 id="modal-product-title" style="font-size: 18px; font-weight: 700;">Chi tiết sản phẩm</h3>
+          <h3 id="modal-product-title" style="font-size: 18px; font-weight: 700;">Kiểm chứng xanh</h3>
           <p id="modal-product-sub" style="font-size: 13px; color: var(--muted); margin-top: 2px;"></p>
         </div>
         <button type="button" class="modal-close" id="btn-close-compare" aria-label="Đóng">×</button>
       </div>
-      <div id="modal-green-id" class="green-id-box"></div>
-      <h4 style="font-size: 14px; font-weight: 700; margin-top: 18px;">So sánh giá giữa các sản phẩm cùng loại</h4>
-      <div class="offer-list" id="modal-offer-list"></div>
+
+      <div class="modal-tabs" id="verify-modal-tabs" role="tablist">
+        <button type="button" class="modal-tab active" role="tab" aria-selected="true" data-modal-tab="verify">
+          <svg class="ico" aria-hidden="true"><use href="#i-shield"></use></svg>
+          <span>Kiểm chứng xanh</span>
+        </button>
+        <button type="button" class="modal-tab" role="tab" aria-selected="false" data-modal-tab="impact">
+          <svg class="ico" aria-hidden="true"><use href="#i-leaf"></use></svg>
+          <span>Lợi ích môi trường</span>
+        </button>
+        <button type="button" class="modal-tab" role="tab" aria-selected="false" data-modal-tab="compare">
+          <span>So sánh giá</span>
+        </button>
+      </div>
+
+      <div class="modal-tab-panel" id="modal-panel-verify">
+        <div id="modal-green-id" class="green-id-box"></div>
+      </div>
+
+      <div class="modal-tab-panel" id="modal-panel-impact" hidden>
+        <div id="modal-impact-inline"></div>
+      </div>
+
+      <div class="modal-tab-panel" id="modal-panel-compare" hidden>
+        <h4 style="font-size: 14px; font-weight: 700; margin-bottom: 10px;">So sánh giá giữa các sản phẩm cùng loại</h4>
+        <div class="offer-list" id="modal-offer-list"></div>
+      </div>
     </div>
   </div>
 
