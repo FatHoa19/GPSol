@@ -1,5 +1,5 @@
-// DỮ LIỆU DÙNG CHUNG (index.html + cart.html + orders.html)
-// ĐỐI TÁC SÀN TMĐT GIẢ LẬP + THẺ CĂN CƯỚC XANH (50 SẢN PHẨM)
+// DỮ LIỆU DÙNG CHUNG (index.html + product.html + cart.html + orders.html)
+// 56 SẢN PHẨM XANH & THUẦN CHAY (31 Gia dụng hữu cơ & đồ dùng xanh + 25 Mỹ phẩm xanh & thuần chay)
 // Nhãn hiển thị cho từng filter (dùng để render thẻ xanh và tìm kiếm)
 const FILTER_LABELS = {
   "biodegradable": "Tự hủy sinh học",
@@ -10,7 +10,7 @@ const FILTER_LABELS = {
   "durable": "Dùng 5+ năm"
 };
 
-// Cây danh mục 2 cấp chuẩn TMĐT: 2 ngành lớn -> 6 nhóm con đồng đều
+// Cây danh mục 2 cấp chuẩn TMĐT: 2 ngành lớn -> 6 nhóm con
 const CATEGORY_SECTIONS = [
   {
     id: "eco-home",
@@ -57,23 +57,38 @@ const CATEGORY_GROUP_LABELS = (() => {
 
 // Nhãn hiển thị cho các phân loại & công dụng cụ thể (phần tử category[1...])
 const SUBCATEGORY_LABELS = {
-  // Loại sản phẩm chính (category[1])
-  "micellar-water": "Nước tẩy trang",
-  "face-wash": "Sữa rửa mặt",
-  "sunscreen": "Kem chống nắng",
+  // Mỹ phẩm & chăm sóc cá nhân (category[1])
+  "micellar-water": "Tẩy trang",
+  "face-wash": "Rửa mặt",
+  "exfoliator": "Tẩy tế bào chết",
+  "toner": "Nước cân bằng (Toner)",
   "face-mask": "Mặt nạ",
-  "toothbrush": "Bàn chải",
-  "solid-cosmetic": "Mỹ phẩm dạng bánh",
+  "serum": "Tinh chất (Serum)",
+  "moisturizer": "Dưỡng ẩm",
+  "sunscreen": "Chống nắng",
+  "hair-care": "Chăm sóc tóc",
+  "body-care": "Chăm sóc cơ thể",
+  "lip-care": "Dưỡng & chăm sóc môi",
+  "toothbrush": "Bàn chải tre",
+
+  // Gia dụng xanh (category[1])
   "dish-soap": "Nước rửa chén",
-  "loofah": "Xơ mướp & cọ rửa",
+  "dishwasher": "Cho máy rửa chén",
+  "food-wash": "Rửa rau củ & thực phẩm",
+  "kitchen-spray": "Xịt lau nhà bếp",
+  "kitchen-gloves": "Găng tay nhà bếp",
+  "loofah": "Xơ mướp & khăn rửa chén",
   "beeswax-wrap": "Bảo quản thực phẩm",
-  "water-bottle": "Bình & cốc giữ nhiệt",
-  "straw": "Ống hút tái sử dụng",
-  "food-box": "Hộp & đĩa bã mía",
-  "wooden-cutlery": "Đũa thìa gỗ/tre",
-  "shopping-bag": "Túi vải đi chợ",
+  "laundry-sheet": "Giặt xả sinh học",
+  "floor-cleaner": "Lau sàn sinh học",
+  "hand-soap": "Nước rửa tay hữu cơ",
+  "toilet-cleaner": "Tẩy rửa bồn cầu",
   "trash-bag": "Túi rác sinh học",
-  "laundry-sheet": "Giặt giũ sinh học",
+  "water-bottle": "Bình giữ nhiệt",
+  "straw": "Ống hút xanh",
+  "food-box": "Đĩa & đồ bã mía",
+  "wooden-cutlery": "Dao thìa dĩa sinh học",
+  "shopping-bag": "Túi đi chợ xanh",
 
   // Công dụng & đối tượng cụ thể (category[2...])
   "sensitive-skin": "Da nhạy cảm",
@@ -84,8 +99,8 @@ const SUBCATEGORY_LABELS = {
   "travel": "Du lịch & Dã ngoại",
   "refill": "Refill / Tiết kiệm",
   "takeaway": "Đồ ăn mang đi",
-  "baking": "Nấu nướng",
-  "grocery": "Đi chợ & Rau củ"
+  "baking": "Sơ chế & Nấu nướng",
+  "grocery": "Đi chợ & Thực phẩm"
 };
 
 function getProductCategories(product) {
@@ -119,6 +134,39 @@ function getSubCategories(product) {
   return cats.length > 1 ? cats.slice(1) : cats;
 }
 
+function getProductVariants(product) {
+  if (!product) return [];
+  if (Array.isArray(product.variants) && product.variants.length) {
+    return product.variants;
+  }
+  return [
+    {
+      label: "Tiêu chuẩn",
+      price: product.price,
+      conventionalPrice: product.conventionalPrice,
+      plasticSavedGrams: product.plasticSavedGrams
+    }
+  ];
+}
+
+function getDefaultVariant(product) {
+  const variants = getProductVariants(product);
+  return variants.find((v) => v.isDefault) || variants[0] || null;
+}
+
+function getProductPriceRange(product) {
+  const variants = getProductVariants(product);
+  const prices = variants.map((v) => Number(v.price) || 0).filter((n) => n > 0);
+  if (!prices.length) {
+    const p = Number(product?.price) || 0;
+    return { min: p, max: p };
+  }
+  return {
+    min: Math.min(...prices),
+    max: Math.max(...prices)
+  };
+}
+
 const SAMPLE_DATA = {
   stores: [
     { id: "all", name: "Tất cả gian hàng", meta: "" },
@@ -128,7 +176,6 @@ const SAMPLE_DATA = {
       type: "ecommerce",
       meta: "Sàn TMĐT · Hóa đơn điện tử & chuyển link mua",
       warehouse: { name: "Kho Sàn Eco · Q.11", coords: [10.7620, 106.6520] },
-      // Phí giao hàng do sàn quyết định, GPSol chỉ hiển thị lại
       delivery: { fee: 22000, freeFrom: 250000, eta: "Giao 1–2 ngày" }
     },
     {
@@ -148,8 +195,6 @@ const SAMPLE_DATA = {
       delivery: { fee: 18000, freeFrom: 200000, eta: "Giao 2–3 ngày" }
     }
   ],
-  // Điểm lấy hàng dùng chung cho mọi sàn. Tự đến lấy: không mất phí ship,
-  // hàng đi theo chuyến gộp nên mỗi đơn phát thải ít hơn giao tận nhà.
   pickupPoints: [
     {
       id: "pp_locker_q10",
@@ -200,956 +245,1315 @@ const SAMPLE_DATA = {
       hours: "24/7"
     }
   ],
-  // Vị trí dùng để tính quãng đường khi chưa/không lấy được GPS
   origin: { label: "Vị trí giả lập · Q.10", coords: [10.7740, 106.6650] },
   products: [
-    // 1. Túi rác tự hủy sinh học (trash-bag)
+    // =========================================================================
+    // PHẦN A: GIA DỤNG HỮU CƠ & ĐỒ DÙNG XANH (31 SẢN PHẨM)
+    // =========================================================================
+
+    // --- 1. Tẩy rửa & chăm sóc nhà cửa (STT 1–14) ---
     {
       id: "p1",
-      name: "Túi rác tự hủy sinh học (30 túi)",
-      category: ["home", "trash-bag", "family"],
-      icon: "🌿",
-      storeId: "san_xanh_mall",
-      storeName: "Sàn Xanh Mall Demo",
-      filters: ["biodegradable", "fair-price"],
-      ecoReason: "Làm từ tinh bột ngô PLA, phân hủy hoàn toàn sau 6–12 tháng thay vì nhựa PE.",
-      plasticSavedGrams: 120,
-      price: 36000,
-      conventionalPrice: 35000,
-      note: "Giao nhanh 2h · Đóng gói giấy"
-    },
-    {
-      id: "p7",
-      name: "Túi rác phân hủy sinh học PLA (30 túi)",
-      category: ["home", "trash-bag", "family"],
-      icon: "🌱",
-      storeId: "san_eco",
-      storeName: "Sàn Eco Demo",
-      filters: ["biodegradable", "water-safe"],
-      ecoReason: "Sản xuất từ bột ngô, phân hủy trong môi trường ủ compost, không chứa hạt vi nhựa.",
-      plasticSavedGrams: 120,
-      price: 42000,
-      conventionalPrice: 35000,
-      note: "Giao nhanh 2h"
-    },
-    {
-      id: "p13",
-      name: "Túi rác sinh học size đại 60x80cm (20 túi)",
-      category: ["home", "trash-bag", "family"],
-      icon: "🌿",
-      storeId: "san_thuan_tu_nhien",
-      storeName: "Sàn Thuần Tự Nhiên Demo",
-      filters: ["biodegradable", "plant-based"],
-      ecoReason: "Tinh bột sắn và PLA ép dày chống rách, tự hủy hoàn toàn trong trạm ủ công nghiệp.",
-      plasticSavedGrams: 160,
-      price: 49000,
-      conventionalPrice: 42000,
-      note: "Freeship đơn từ 99k"
-    },
-    {
-      id: "p14",
-      name: "Túi rác mini phân loại bàn làm việc (50 túi)",
-      category: ["home", "trash-bag", "office"],
-      icon: "🌱",
-      storeId: "san_xanh_mall",
-      storeName: "Sàn Xanh Mall Demo",
-      filters: ["biodegradable", "fair-price"],
-      ecoReason: "Chất liệu PBAT + tinh bột ngô không mùi, thay thế túi nilon cỡ nhỏ dùng hàng ngày.",
-      plasticSavedGrams: 90,
-      price: 29000,
-      conventionalPrice: 28000,
-      note: "Combo 2 cuộn giảm 5k"
-    },
-    {
-      id: "p15",
-      name: "Túi rác dây rút sinh học 15L (30 túi)",
-      category: ["home", "trash-bag", "family"],
-      icon: "🌿",
-      storeId: "san_eco",
-      storeName: "Sàn Eco Demo",
-      filters: ["biodegradable", "plant-based"],
-      ecoReason: "Có dây rút tiện lợi làm cùng vật liệu PLA phân hủy sinh học, không tạo vi nhựa.",
-      plasticSavedGrams: 135,
-      price: 45000,
-      conventionalPrice: 38000,
-      note: "Đổi trả miễn phí 7 ngày"
-    },
-
-    // 2. Bàn chải thân tre (toothbrush)
-    {
-      id: "p2",
-      name: "Bàn chải đánh răng thân tre",
-      category: ["oral-care", "toothbrush", "unisex"],
-      icon: "🎋",
-      storeId: "san_eco",
-      storeName: "Sàn Eco Demo",
-      filters: ["plastic-free", "biodegradable", "fair-price"],
-      ecoReason: "Cán tre tự nhiên xử lý nhiệt, thay thế hoàn toàn cán nhựa PP khó tái chế.",
-      plasticSavedGrams: 45,
-      price: 25000,
-      conventionalPrice: 24000,
-      note: "Freeship đơn từ 99k"
-    },
-    {
-      id: "p8",
-      name: "Bàn chải tre than hoạt tính",
-      category: ["oral-care", "toothbrush", "unisex"],
-      icon: "🎋",
-      storeId: "san_thuan_tu_nhien",
-      storeName: "Sàn Thuần Tự Nhiên Demo",
-      filters: ["plastic-free", "biodegradable"],
-      ecoReason: "Cán tre mộc, lông chải sợi than hoạt tính, phần cán phân hủy hoàn toàn sau khi bỏ.",
-      plasticSavedGrams: 45,
-      price: 28000,
-      conventionalPrice: 24000,
-      note: "Hộp giấy kraft không nhựa"
-    },
-    {
-      id: "p16",
-      name: "Combo 4 bàn chải tre gia đình kèm hộp đựng",
-      category: ["oral-care", "toothbrush", "family", "unisex"],
-      icon: "🎋",
-      storeId: "san_xanh_mall",
-      storeName: "Sàn Xanh Mall Demo",
-      filters: ["plastic-free", "biodegradable", "fair-price"],
-      ecoReason: "Đóng gói 4 chiếc bằng giấy tái chế, giảm hơn 180g nhựa cán bàn chải cho cả nhà.",
-      plasticSavedGrams: 180,
-      price: 89000,
-      conventionalPrice: 90000,
-      note: "Tặng giá đỡ tre"
-    },
-    {
-      id: "p17",
-      name: "Bàn chải tre trẻ em lông siêu mềm",
-      category: ["oral-care", "toothbrush", "kids"],
-      icon: "🎋",
-      storeId: "san_eco",
-      storeName: "Sàn Eco Demo",
-      filters: ["plastic-free", "biodegradable"],
-      ecoReason: "Cán tre bo tròn an toàn cho bé, lông sợi thực vật dịu nhẹ không BPA.",
-      plasticSavedGrams: 35,
-      price: 26000,
-      conventionalPrice: 22000,
-      note: "Chứng nhận an toàn trẻ nhỏ"
-    },
-
-    // 3. Nước rửa chén sinh học (dish-soap)
-    {
-      id: "p3",
-      name: "Nước rửa chén sinh học bồ hòn 500ml",
-      category: ["kitchen", "dish-soap", "family"],
+      name: "Nước rửa chén enzyme sinh học từ vỏ dứa",
+      category: ["kitchen", "dish-soap", "family", "refill"],
       icon: "🫧",
-      storeId: "san_thuan_tu_nhien",
-      storeName: "Sàn Thuần Tự Nhiên Demo",
+      storeId: "san_xanh_mall",
+      storeName: "Sàn Xanh Mall Demo",
       filters: ["biodegradable", "plant-based", "water-safe"],
-      ecoReason: "Chiết xuất saponin từ quả bồ hòn, không chất tẩy SLS/SLES gây hại thủy sinh.",
+      ecoReason: "Không hóa chất công nghiệp, dịu nhẹ da tay, mùi dứa tự nhiên.",
       plasticSavedGrams: 95,
       price: 68000,
       conventionalPrice: 52000,
-      note: "Tặng gói refill dùng thử"
+      note: "Enzyme lên men tự nhiên · Có can refill 3,8L & 10L",
+      rating: 4.5,
+      soldCount: 1240,
+      publishedDate: "2026-12-20",
+      claims: ["haccp_iso_quality", "ocop_vn"],
+      variantTitle: "Dung tích / Quy cách",
+      variants: [
+        { label: "100ml", price: 17000, conventionalPrice: 15000, plasticSavedGrams: 25, note: "Bộ dùng thử 26.000₫" },
+        { label: "500ml", price: 68000, conventionalPrice: 52000, plasticSavedGrams: 95, priceRange: "68.000₫ – 83.000₫", isDefault: true },
+        { label: "Can 3,8L", price: 325000, conventionalPrice: 260000, plasticSavedGrams: 340, priceRange: "325.000₫ – 450.000₫" },
+        { label: "10L (Refill)", price: 750000, conventionalPrice: 620000, plasticSavedGrams: 720, priceRange: "750.000₫ – 900.000₫" }
+      ]
     },
     {
-      id: "p9",
-      name: "Nước rửa chén enzyme vỏ cam 500ml",
-      category: ["kitchen", "dish-soap", "family"],
-      icon: "🫧",
+      id: "p2",
+      name: "Nước rửa chén & rửa bình sữa ăn dặm cho bé",
+      category: ["kitchen", "dish-soap", "kids", "family"],
+      icon: "🍼",
       storeId: "san_eco",
       storeName: "Sàn Eco Demo",
       filters: ["biodegradable", "plant-based", "water-safe"],
-      ecoReason: "Enzyme từ vỏ cam chanh, không chứa SLS/SLES và an toàn cho hệ sinh vật thủy sinh.",
-      plasticSavedGrams: 95,
-      price: 72000,
-      conventionalPrice: 52000,
-      note: "Gian hàng chính hãng"
+      ecoReason: "Chiết xuất bồ hòn và acid hữu cơ dứa, an toàn cho đồ ăn dặm.",
+      plasticSavedGrams: 85,
+      price: 130000,
+      conventionalPrice: 115000,
+      note: "An toàn đồ ăn dặm cho bé · Đạt chuẩn Ecocert",
+      rating: 4.3,
+      soldCount: 890,
+      publishedDate: "2026-12-18",
+      claims: ["ecocert_ecodetergent"],
+      variantTitle: "Dung tích / Quy cách",
+      variants: [
+        { label: "465ml", price: 130000, conventionalPrice: 115000, plasticSavedGrams: 85, isDefault: true },
+        { label: "500ml (Combo 2 chai)", price: 189000, conventionalPrice: 175000, plasticSavedGrams: 165 },
+        { label: "3,8L (Can lớn)", price: 640000, conventionalPrice: 540000, plasticSavedGrams: 410 }
+      ]
     },
     {
-      id: "p18",
-      name: "Túi refill nước rửa chén trà xanh quế 1L",
-      category: ["kitchen", "dish-soap", "refill", "family"],
-      icon: "🫧",
+      id: "p3",
+      name: "Gel rửa chén chuyên dụng cho máy rửa chén",
+      category: ["kitchen", "dishwasher", "family"],
+      icon: "✨",
       storeId: "san_xanh_mall",
       storeName: "Sàn Xanh Mall Demo",
-      filters: ["biodegradable", "plant-based", "water-safe", "fair-price"],
-      ecoReason: "Dạng túi châm lại tiết kiệm 75% nhựa vỏ chai và dùng hoạt chất thực vật dễ phân hủy.",
-      plasticSavedGrams: 140,
-      price: 98000,
-      conventionalPrice: 95000,
-      note: "Tiết kiệm 15% khi mua túi refill"
+      filters: ["biodegradable", "water-safe"],
+      ecoReason: "Khử mùi hôi, hạn chế đóng cặn, không dùng để rửa tay.",
+      plasticSavedGrams: 90,
+      price: 165000,
+      conventionalPrice: 155000,
+      note: "Chuyên dụng cho máy rửa chén · Không dùng rửa tay",
+      rating: 4.7,
+      soldCount: 520,
+      publishedDate: "2026-12-14",
+      claims: ["haccp_iso_quality"],
+      variantTitle: "Dung tích / Quy cách",
+      variants: [
+        { label: "100ml", price: 30000, conventionalPrice: 28000, plasticSavedGrams: 25, priceRange: "30.000₫ – 35.000₫" },
+        { label: "500ml", price: 165000, conventionalPrice: 155000, plasticSavedGrams: 90, isDefault: true },
+        { label: "Can 2L", price: 440000, conventionalPrice: 410000, plasticSavedGrams: 260 }
+      ]
     },
-    {
-      id: "p19",
-      name: "Nước rửa bình sữa & chén đĩa hữu cơ 450ml",
-      category: ["kitchen", "dish-soap", "kids", "family"],
-      icon: "🫧",
-      storeId: "san_thuan_tu_nhien",
-      storeName: "Sàn Thuần Tự Nhiên Demo",
-      filters: ["plant-based", "water-safe"],
-      ecoReason: "100% gốc dừa và bồ hòn lên men, không hương liệu tổng hợp, xả sạch nhanh ít tốn nước.",
-      plasticSavedGrams: 85,
-      price: 79000,
-      conventionalPrice: 65000,
-      note: "Giao hỏa tốc nội thành"
-    },
-
-    // 4. Ống hút tái sử dụng (straw)
     {
       id: "p4",
-      name: "Bộ 4 ống hút inox kèm cọ rửa",
-      category: ["on-the-go", "straw", "takeaway", "unisex"],
-      icon: "🥤",
+      name: "Nước hỗ trợ làm bóng bát đĩa cho máy rửa chén",
+      category: ["kitchen", "dishwasher", "family"],
+      icon: "💧",
       storeId: "san_eco",
       storeName: "Sàn Eco Demo",
-      filters: ["plastic-free", "fair-price", "durable"],
-      ecoReason: "Inox 304 an toàn thực phẩm, thay thế hàng trăm ống hút nhựa dùng một lần.",
-      plasticSavedGrams: 150,
-      price: 46000,
-      conventionalPrice: 45000,
-      note: "Tặng túi vải đựng"
+      filters: ["biodegradable", "water-safe", "fair-price"],
+      ecoReason: "Hỗ trợ làm khô nhanh và tăng độ bóng chén đĩa thủy tinh/sứ.",
+      plasticSavedGrams: 75,
+      price: 125000,
+      conventionalPrice: 120000,
+      note: "Giúp bát đĩa thủy tinh/sứ khô nhanh sáng bóng",
+      rating: 4.5,
+      soldCount: 240,
+      publishedDate: "2026-11-28",
+      claims: ["ecocert_ecodetergent", "epa_safer_choice"],
+      variantTitle: "Dung tích",
+      variants: [
+        { label: "500ml", price: 125000, conventionalPrice: 120000, plasticSavedGrams: 75, isDefault: true }
+      ]
+    },
+    {
+      id: "p5",
+      name: "Muối làm mềm nước cho máy rửa chén",
+      category: ["kitchen", "dishwasher", "family"],
+      icon: "🧂",
+      storeId: "san_xanh_mall",
+      storeName: "Sàn Xanh Mall Demo",
+      filters: ["water-safe", "fair-price"],
+      ecoReason: "Giảm độ cứng nước, ngăn cặn vôi bám trong máy rửa chén.",
+      plasticSavedGrams: 110,
+      price: 155000,
+      conventionalPrice: 150000,
+      note: "Bảo vệ máy rửa chén khỏi cặn vôi",
+      rating: 4.7,
+      soldCount: 410,
+      publishedDate: "2026-12-04",
+      claims: ["iso_9001", "eu_ecolabel"],
+      variantTitle: "Quy cách",
+      variants: [
+        { label: "Túi 2kg", price: 155000, conventionalPrice: 150000, plasticSavedGrams: 110, priceRange: "155.000₫ – 199.000₫", isDefault: true }
+      ]
+    },
+    {
+      id: "p6",
+      name: "Nước rửa chén thảo mộc / bồ hòn hương quýt & trà xanh",
+      category: ["kitchen", "dish-soap", "family", "refill"],
+      icon: "🍊",
+      storeId: "san_thuan_tu_nhien",
+      storeName: "Sàn Thuần Tự Nhiên Demo",
+      filters: ["biodegradable", "plant-based", "water-safe", "fair-price"],
+      ecoReason: "97% gốc thực vật (với bản thảo mộc 750ml); không paraben, ít bọt.",
+      plasticSavedGrams: 105,
+      price: 62000,
+      conventionalPrice: 58000,
+      note: "Nhiều dung tích từ 300ml đến can 5L tiết kiệm",
+      rating: 4.8,
+      soldCount: 675,
+      publishedDate: "2026-12-11",
+      claims: ["usda_biobased", "ecocert_ecodetergent", "epa_safer_choice"],
+      variantTitle: "Dung tích / Quy cách",
+      variants: [
+        { label: "300ml", price: 12500, conventionalPrice: 14000, plasticSavedGrams: 40 },
+        { label: "750ml", price: 62000, conventionalPrice: 58000, plasticSavedGrams: 105, priceRange: "62.000₫ – 65.000₫", isDefault: true },
+        { label: "800ml", price: 49000, conventionalPrice: 50000, plasticSavedGrams: 110 },
+        { label: "Túi 2L", price: 109000, conventionalPrice: 105000, plasticSavedGrams: 220 },
+        { label: "Can 3,6L", price: 172900, conventionalPrice: 170000, plasticSavedGrams: 320 },
+        { label: "Can 3,8kg", price: 118900, conventionalPrice: 125000, plasticSavedGrams: 340 },
+        { label: "Can 4,2L", price: 200000, conventionalPrice: 195000, plasticSavedGrams: 370 },
+        { label: "Can 5L", price: 229000, conventionalPrice: 225000, plasticSavedGrams: 430 }
+      ]
+    },
+    {
+      id: "p7",
+      name: "Nước giặt enzyme sinh học hương cam / bạc hà",
+      category: ["home", "laundry-sheet", "sensitive-skin", "kids", "family"],
+      icon: "🧺",
+      storeId: "san_xanh_mall",
+      storeName: "Sàn Xanh Mall Demo",
+      filters: ["biodegradable", "plant-based", "water-safe"],
+      ecoReason: "Dịu nhẹ cho da nhạy cảm, quần áo em bé và đồ lụa.",
+      plasticSavedGrams: 190,
+      price: 155000,
+      conventionalPrice: 140000,
+      note: "An toàn đồ em bé & da nhạy cảm · Hương cam / bạc hà",
+      rating: 4.2,
+      soldCount: 940,
+      publishedDate: "2026-12-21",
+      claims: ["haccp_iso_quality", "eu_ecolabel"],
+      variantTitle: "Dung tích / Phiên bản",
+      variants: [
+        { label: "100ml", price: 18000, conventionalPrice: 16000, plasticSavedGrams: 25, priceRange: "18.000₫ – 19.000₫" },
+        { label: "300ml", price: 15000, conventionalPrice: 18000, plasticSavedGrams: 45 },
+        { label: "2L", price: 155000, conventionalPrice: 140000, plasticSavedGrams: 190, isDefault: true },
+        { label: "3,5L (Bạc hà)", price: 430000, conventionalPrice: 360000, plasticSavedGrams: 310 },
+        { label: "5L", price: 275000, conventionalPrice: 260000, plasticSavedGrams: 420 }
+      ]
+    },
+    {
+      id: "p8",
+      name: "Nước xả vải hữu cơ hương nhài / hương bưởi",
+      category: ["home", "laundry-sheet", "family"],
+      icon: "🌸",
+      storeId: "san_thuan_tu_nhien",
+      storeName: "Sàn Thuần Tự Nhiên Demo",
+      filters: ["biodegradable", "plant-based", "water-safe"],
+      ecoReason: "Làm mềm vải và giữ màu quần áo bằng tinh dầu thiên nhiên.",
+      plasticSavedGrams: 180,
+      price: 245000,
+      conventionalPrice: 195000,
+      note: "Giá niêm yết 299.000₫ · Tinh dầu hoa nhài / bưởi",
+      rating: 5.0,
+      soldCount: 310,
+      publishedDate: "2026-11-30",
+      claims: ["ecocert_ecodetergent", "usda_biobased"],
+      variantTitle: "Mùi hương & Quy cách",
+      variants: [
+        { label: "Can 2L · Hương nhài", price: 245000, conventionalPrice: 195000, plasticSavedGrams: 180, note: "Giá niêm yết 299.000₫", isDefault: true },
+        { label: "Can 2L · Hương bưởi", price: 245000, conventionalPrice: 195000, plasticSavedGrams: 180, note: "Giá niêm yết 299.000₫" }
+      ]
+    },
+    {
+      id: "p9",
+      name: "Nước lau sàn sinh học hương sả chanh / quế",
+      category: ["home", "floor-cleaner", "family"],
+      icon: "🍋",
+      storeId: "san_eco",
+      storeName: "Sàn Eco Demo",
+      filters: ["biodegradable", "plant-based", "water-safe", "fair-price"],
+      ecoReason: "Khử mùi, hỗ trợ xua đuổi muỗi kiến bằng tinh dầu sả chanh/quế.",
+      plasticSavedGrams: 120,
+      price: 98000,
+      conventionalPrice: 88000,
+      note: "Tinh dầu sả chanh & quế tự nhiên xua muỗi kiến",
+      rating: 4.4,
+      soldCount: 780,
+      publishedDate: "2026-12-15",
+      claims: ["ocop_vn", "haccp_iso_quality"],
+      variantTitle: "Dung tích / Quy cách",
+      variants: [
+        { label: "100ml", price: 17000, conventionalPrice: 16000, plasticSavedGrams: 25 },
+        { label: "300ml", price: 10000, conventionalPrice: 15000, plasticSavedGrams: 45 },
+        { label: "1L", price: 98000, conventionalPrice: 88000, plasticSavedGrams: 120, isDefault: true },
+        { label: "1,25L", price: 49000, conventionalPrice: 52000, plasticSavedGrams: 140 },
+        { label: "Can đậm đặc 2L", price: 270000, conventionalPrice: 220000, plasticSavedGrams: 260 }
+      ]
     },
     {
       id: "p10",
-      name: "Bộ 4 ống hút inox cong kèm cọ rửa",
-      category: ["on-the-go", "straw", "takeaway", "unisex"],
-      icon: "🥤",
-      storeId: "san_xanh_mall",
-      storeName: "Sàn Xanh Mall Demo",
-      filters: ["plastic-free", "durable"],
-      ecoReason: "Inox 304 dùng được nhiều năm, thay thế hàng trăm ống hút nhựa dùng một lần.",
-      plasticSavedGrams: 150,
+      name: "Nước ngâm rửa rau củ & thực phẩm enzyme dứa",
+      category: ["kitchen", "food-wash", "grocery", "family"],
+      icon: "🥬",
+      storeId: "san_eco",
+      storeName: "Sàn Eco Demo",
+      filters: ["biodegradable", "plant-based", "water-safe", "fair-price"],
+      ecoReason: "100% enzyme lên men từ vỏ dứa, làm sạch bụi bẩn và tạp chất.",
+      plasticSavedGrams: 85,
       price: 55000,
-      conventionalPrice: 45000,
-      note: "Kèm bao vải linen"
-    },
-    {
-      id: "p20",
-      name: "Bộ 3 ống hút inox đầu lớn uống trà sữa",
-      category: ["on-the-go", "straw", "takeaway", "unisex"],
-      icon: "🥤",
-      storeId: "san_thuan_tu_nhien",
-      storeName: "Sàn Thuần Tự Nhiên Demo",
-      filters: ["plastic-free", "durable", "fair-price"],
-      ecoReason: "Đường kính 12mm bo mép mịn, thay thế ống hút nhựa trân châu dùng 1 lần.",
-      plasticSavedGrams: 170,
-      price: 48000,
-      conventionalPrice: 45000,
-      note: "Có cọ vệ sinh đi kèm"
-    },
-    {
-      id: "p21",
-      name: "Ống hút inox gập gọn móc khóa du lịch",
-      category: ["on-the-go", "straw", "travel", "takeaway", "unisex"],
-      icon: "🥤",
-      storeId: "san_xanh_mall",
-      storeName: "Sàn Xanh Mall Demo",
-      filters: ["plastic-free", "durable"],
-      ecoReason: "Thiết kế ống lồng gọn trong hộp nhôm, tiện mang theo mỗi ngày không lo quên.",
-      plasticSavedGrams: 160,
-      price: 69000,
-      conventionalPrice: 45000,
-      note: "Hộp nhôm siêu nhẹ"
-    },
-
-    // 5. Hộp cơm bã mía (food-box)
-    {
-      id: "p5",
-      name: "Hộp cơm bã mía 1 ngăn (20 hộp)",
-      category: ["on-the-go", "food-box", "takeaway"],
-      icon: "🥡",
-      storeId: "san_xanh_mall",
-      storeName: "Sàn Xanh Mall Demo",
-      filters: ["plastic-free", "biodegradable"],
-      ecoReason: "Ép từ sợi bã mía tự nhiên, chịu nhiệt tới 100°C và không sinh độc tố như hộp xốp.",
-      plasticSavedGrams: 200,
-      price: 54000,
-      conventionalPrice: 36000,
-      note: "Freeship Extra · Giao trong ngày"
+      conventionalPrice: 52000,
+      note: "100% enzyme vỏ dứa · An toàn cho rau quả ăn sống",
+      rating: 4.2,
+      soldCount: 630,
+      publishedDate: "2026-12-13",
+      claims: ["haccp_iso_quality"],
+      variantTitle: "Dung tích",
+      variants: [
+        { label: "100ml", price: 16000, conventionalPrice: 15000, plasticSavedGrams: 25 },
+        { label: "500ml", price: 55000, conventionalPrice: 52000, plasticSavedGrams: 85, isDefault: true },
+        { label: "1L", price: 76000, conventionalPrice: 75000, plasticSavedGrams: 150, priceRange: "76.000₫ – 94.000₫" }
+      ]
     },
     {
       id: "p11",
-      name: "Hộp cơm giấy bã mía 2 ngăn (20 hộp)",
-      category: ["on-the-go", "food-box", "takeaway", "office"],
-      icon: "🥡",
-      storeId: "san_eco",
-      storeName: "Sàn Eco Demo",
-      filters: ["plastic-free", "biodegradable"],
-      ecoReason: "Ép từ sợi bã mía, chịu nhiệt và dầu mỡ tốt, thay thế hộp xốp dùng một lần.",
-      plasticSavedGrams: 200,
-      price: 58000,
-      conventionalPrice: 36000,
-      note: "Giao trong ngày"
-    },
-    {
-      id: "p22",
-      name: "Tô tròn bã mía 750ml kèm nắp giấy (25 bộ)",
-      category: ["on-the-go", "food-box", "takeaway"],
-      icon: "🥡",
-      storeId: "san_thuan_tu_nhien",
-      storeName: "Sàn Thuần Tự Nhiên Demo",
-      filters: ["plastic-free", "biodegradable"],
-      ecoReason: "Thay thế hoàn toàn tô nhựa PP đựng bún phở mang về, phân hủy sinh học sau 45 ngày ủ.",
-      plasticSavedGrams: 230,
-      price: 69000,
-      conventionalPrice: 48000,
-      note: "Không thấm dầu, dùng được lò vi sóng"
-    },
-    {
-      id: "p23",
-      name: "Đĩa bã mía tròn 22cm dùng tiệc ngoài trời (30 cái)",
-      category: ["on-the-go", "food-box", "travel"],
-      icon: "🥡",
-      storeId: "san_eco",
-      storeName: "Sàn Eco Demo",
-      filters: ["plastic-free", "biodegradable", "fair-price"],
-      ecoReason: "Không tẩy trắng clo, thay thế đĩa nhựa xốp dùng một lần khi dã ngoại.",
-      plasticSavedGrams: 180,
-      price: 49000,
-      conventionalPrice: 45000,
-      note: "Đóng gói màng giấy"
-    },
-
-    // 6. Túi vải đi chợ (shopping-bag)
-    {
-      id: "p6",
-      name: "Túi vải canvas đi chợ gấp gọn",
-      category: ["on-the-go", "shopping-bag", "grocery", "unisex"],
-      icon: "🛍️",
-      storeId: "san_eco",
-      storeName: "Sàn Eco Demo",
-      filters: ["plastic-free", "fair-price"],
-      ecoReason: "Vải cotton thô chịu tải 10kg, giúp từ chối trung bình 3–5 túi nilon mỗi lần đi chợ.",
+      name: "Nước xịt lau đa năng nhà bếp (hương nhu / bạc hà)",
+      category: ["kitchen", "kitchen-spray", "family"],
+      icon: "🌿",
+      storeId: "san_xanh_mall",
+      storeName: "Sàn Xanh Mall Demo",
+      filters: ["biodegradable", "plant-based", "water-safe"],
+      ecoReason: "Lau sạch bếp, bàn ăn, mặt kính và các bề mặt gia đình.",
       plasticSavedGrams: 80,
-      price: 35000,
-      conventionalPrice: 35000,
-      note: "Nhiều màu lựa chọn"
+      price: 95000,
+      conventionalPrice: 82000,
+      note: "Xịt lau đa năng mặt bếp, bàn ăn & kính",
+      rating: 4.9,
+      soldCount: 295,
+      publishedDate: "2026-12-03",
+      claims: ["haccp_iso_quality", "epa_safer_choice"],
+      variantTitle: "Mùi hương",
+      variants: [
+        { label: "500ml · Hương nhu", price: 95000, conventionalPrice: 82000, plasticSavedGrams: 80, priceRange: "95.000₫ – 112.000₫", isDefault: true },
+        { label: "500ml · Bạc hà", price: 112000, conventionalPrice: 82000, plasticSavedGrams: 80 }
+      ]
     },
     {
       id: "p12",
-      name: "Túi vải bố đi chợ quai dài",
-      category: ["on-the-go", "shopping-bag", "grocery", "unisex"],
-      icon: "🛍️",
+      name: "Nước rửa tay hữu cơ dạng gel hương quýt",
+      category: ["home", "hand-soap", "family"],
+      icon: "🧴",
       storeId: "san_thuan_tu_nhien",
       storeName: "Sàn Thuần Tự Nhiên Demo",
-      filters: ["plastic-free", "fair-price"],
-      ecoReason: "Vải bố dày chịu tải tốt, dùng lại nhiều lần thay cho túi nilon đi chợ.",
-      plasticSavedGrams: 80,
-      price: 36000,
-      conventionalPrice: 35000,
-      note: "Voucher giảm 10% đơn đầu"
+      filters: ["biodegradable", "plant-based", "water-safe"],
+      ecoReason: "Nước rửa tay hữu cơ dạng gel hương quýt dịu nhẹ. Lưu ý: Cần hồ sơ công bố mỹ phẩm hợp lệ khi kinh doanh thực tế.",
+      plasticSavedGrams: 65,
+      price: 86000,
+      conventionalPrice: 68000,
+      note: "Dạng gel hương quýt tự nhiên · Dịu nhẹ da tay",
+      rating: 4.5,
+      soldCount: 445,
+      publishedDate: "2026-12-07",
+      claims: ["cosmos_organic", "ecocert_organic", "iso_22716_gmp"],
+      variantTitle: "Dung tích",
+      variants: [
+        { label: "100ml", price: 19000, conventionalPrice: 18000, plasticSavedGrams: 25 },
+        { label: "300ml", price: 86000, conventionalPrice: 68000, plasticSavedGrams: 65, isDefault: true }
+      ]
+    },
+    {
+      id: "p13",
+      name: "Nước rửa tay hữu cơ dạng bọt dịu nhẹ",
+      category: ["home", "hand-soap", "kids", "sensitive-skin"],
+      icon: "🫧",
+      storeId: "san_thuan_tu_nhien",
+      storeName: "Sàn Thuần Tự Nhiên Demo",
+      filters: ["biodegradable", "plant-based", "water-safe"],
+      ecoReason: "Tạo bọt sẵn giúp tiết kiệm nước, phù hợp cho trẻ em.",
+      plasticSavedGrams: 70,
+      price: 87000,
+      conventionalPrice: 72000,
+      note: "Vòi tạo bọt tiết kiệm nước · Dịu nhẹ cho bé",
+      rating: 4.4,
+      soldCount: 260,
+      publishedDate: "2026-11-26",
+      claims: ["cosmos_organic", "ecocert_organic", "iso_22716_gmp"],
+      variantTitle: "Dung tích",
+      variants: [
+        { label: "300ml", price: 87000, conventionalPrice: 72000, plasticSavedGrams: 70, isDefault: true }
+      ]
+    },
+    {
+      id: "p14",
+      name: "Nước tẩy rửa bồn cầu sinh học (tinh dầu khuynh diệp)",
+      category: ["home", "toilet-cleaner", "family"],
+      icon: "🌱",
+      storeId: "san_eco",
+      storeName: "Sàn Eco Demo",
+      filters: ["biodegradable", "water-safe", "fair-price"],
+      ecoReason: "Không mùi clo gắt, làm sạch cặn bẩn bằng enzyme sinh học.",
+      plasticSavedGrams: 90,
+      price: 75000,
+      conventionalPrice: 65000,
+      note: "Tinh dầu khuynh diệp · Không mùi clo gắt",
+      rating: 4.8,
+      soldCount: 515,
+      publishedDate: "2026-12-09",
+      claims: ["epa_safer_choice", "eu_ecolabel"],
+      variantTitle: "Dung tích",
+      variants: [
+        { label: "100ml", price: 18000, conventionalPrice: 16000, plasticSavedGrams: 25 },
+        { label: "500ml", price: 75000, conventionalPrice: 65000, plasticSavedGrams: 90, priceRange: "75.000₫ – 122.000₫", isDefault: true },
+        { label: "Chai lớn 1L", price: 149000, conventionalPrice: 125000, plasticSavedGrams: 165 }
+      ]
+    },
+
+    // --- 2. Bao bì & dùng 1 lần sinh học (STT 15–24) ---
+    {
+      id: "p15",
+      name: "Túi rác phân hủy sinh học hoàn toàn",
+      category: ["home", "trash-bag", "family"],
+      icon: "♻️",
+      storeId: "san_xanh_mall",
+      storeName: "Sàn Xanh Mall Demo",
+      filters: ["biodegradable", "water-safe"],
+      ecoReason: "Không chứa vi nhựa, phân hủy sinh học hoàn toàn theo chuẩn EU/Mỹ.",
+      plasticSavedGrams: 180,
+      price: 89250,
+      conventionalPrice: 68000,
+      note: "Đạt chuẩn TCVN 13114, OK Compost HOME & BPI",
+      rating: 4.2,
+      soldCount: 1120,
+      publishedDate: "2026-12-22",
+      claims: ["tcvn_13114", "ok_compost_home", "ok_compost_industrial", "bpi_compostable", "din_certco"],
+      variantTitle: "Kích cỡ / Quy cách",
+      variants: [
+        { label: "Hộp 50 túi (6L)", price: 89250, conventionalPrice: 68000, plasticSavedGrams: 180, isDefault: true },
+        { label: "Hộp 30 túi (30L)", price: 127500, conventionalPrice: 95000, plasticSavedGrams: 260 },
+        { label: "Cuộn 110 túi (9,8L)", price: 148750, conventionalPrice: 115000, plasticSavedGrams: 340 }
+      ]
+    },
+    {
+      id: "p16",
+      name: "Găng tay phân hủy sinh học dùng trong bếp",
+      category: ["kitchen", "kitchen-gloves", "baking", "family"],
+      icon: "🧤",
+      storeId: "san_eco",
+      storeName: "Sàn Eco Demo",
+      filters: ["biodegradable", "plant-based"],
+      ecoReason: "Dùng sơ chế thực phẩm, vệ sinh nhà bếp.",
+      plasticSavedGrams: 130,
+      price: 140250,
+      conventionalPrice: 105000,
+      note: "An toàn sơ chế thực phẩm · Tự hủy hoàn toàn",
+      rating: 4.3,
+      soldCount: 340,
+      publishedDate: "2026-12-01",
+      claims: ["tcvn_13114", "ok_compost_home", "bpi_compostable", "din_certco"],
+      variantTitle: "Quy cách",
+      variants: [
+        { label: "Hộp 100 chiếc", price: 140250, conventionalPrice: 105000, plasticSavedGrams: 130, isDefault: true }
+      ]
+    },
+    {
+      id: "p17",
+      name: "Túi Zip đựng thực phẩm phân hủy sinh học",
+      category: ["kitchen", "beeswax-wrap", "grocery", "family"],
+      icon: "🛍️",
+      storeId: "san_xanh_mall",
+      storeName: "Sàn Xanh Mall Demo",
+      filters: ["biodegradable", "plant-based"],
+      ecoReason: "Bảo quản thực phẩm tươi sống trong tủ lạnh thay túi nhựa PE.",
+      plasticSavedGrams: 115,
+      price: 97750,
+      conventionalPrice: 75000,
+      note: "Thay thế túi zip nhựa PE bảo quản tủ lạnh",
+      rating: 5.0,
+      soldCount: 410,
+      publishedDate: "2026-12-06",
+      claims: ["tcvn_13114", "ok_compost_home", "bpi_compostable", "din_certco"],
+      variantTitle: "Quy cách",
+      variants: [
+        { label: "Hộp 25 túi", price: 97750, conventionalPrice: 75000, plasticSavedGrams: 115, isDefault: true }
+      ]
+    },
+    {
+      id: "p18",
+      name: "Túi có quai mua sắm phân hủy sinh học",
+      category: ["on-the-go", "shopping-bag", "grocery"],
+      icon: "👜",
+      storeId: "san_eco",
+      storeName: "Sàn Eco Demo",
+      filters: ["biodegradable", "water-safe"],
+      ecoReason: "Màu xanh, chịu lực tốt, không để lại vi nhựa.",
+      plasticSavedGrams: 160,
+      price: 129200,
+      conventionalPrice: 95000,
+      note: "Chịu lực tốt · Không để lại hạt vi nhựa",
+      rating: 4.2,
+      soldCount: 365,
+      publishedDate: "2026-11-29",
+      claims: ["tcvn_13114", "ok_compost_home", "bpi_compostable", "din_certco"],
+      variantTitle: "Quy cách",
+      variants: [
+        { label: "Gói tiêu chuẩn", price: 129200, conventionalPrice: 95000, plasticSavedGrams: 160, isDefault: true }
+      ]
+    },
+    {
+      id: "p19",
+      name: "Đĩa bã mía phân hủy sinh học",
+      category: ["on-the-go", "food-box", "takeaway", "travel"],
+      icon: "🍽️",
+      storeId: "san_xanh_mall",
+      storeName: "Sàn Xanh Mall Demo",
+      filters: ["plastic-free", "biodegradable", "plant-based"],
+      ecoReason: "Ép khuôn từ bã mía, thay thế đĩa xốp/nhựa dùng 1 lần.",
+      plasticSavedGrams: 220,
+      price: 109650,
+      conventionalPrice: 88000,
+      note: "100% sợi bã mía ép · Dùng tiệc & dã ngoại",
+      rating: 4.6,
+      soldCount: 470,
+      publishedDate: "2026-12-10",
+      claims: ["bpi_compostable", "ok_compost_industrial", "din_certco"],
+      variantTitle: "Quy cách",
+      variants: [
+        { label: "Gói 50 chiếc", price: 109650, conventionalPrice: 88000, plasticSavedGrams: 220, isDefault: true }
+      ]
+    },
+    {
+      id: "p20",
+      name: "Ống hút bã mía (size 6x210mm)",
+      category: ["on-the-go", "straw", "takeaway"],
+      icon: "🧋",
+      storeId: "san_eco",
+      storeName: "Sàn Eco Demo",
+      filters: ["plastic-free", "biodegradable", "plant-based"],
+      ecoReason: "Không tan trong nước nóng/lạnh; thùng 2.000 ống đạt 5.0/5 sao.",
+      plasticSavedGrams: 95,
+      price: 54180,
+      conventionalPrice: 42000,
+      note: "Size 6x210mm · Không tan trong nước nóng/lạnh",
+      rating: 4.8,
+      soldCount: 735,
+      publishedDate: "2026-12-16",
+      claims: ["bpi_compostable", "ok_compost_home", "fda_food_contact"],
+      variantTitle: "Quy cách đóng gói",
+      variants: [
+        { label: "Hộp 50 ống", price: 54180, conventionalPrice: 42000, plasticSavedGrams: 95, isDefault: true },
+        { label: "Thùng 2.000 ống", price: 850000, conventionalPrice: 680000, plasticSavedGrams: 1850, note: "Đạt 5.0/5 sao" }
+      ]
+    },
+    {
+      id: "p21",
+      name: "Ống hút bã cà phê (size 6x210mm)",
+      category: ["on-the-go", "straw", "takeaway"],
+      icon: "☕",
+      storeId: "san_thuan_tu_nhien",
+      storeName: "Sàn Thuần Tự Nhiên Demo",
+      filters: ["plastic-free", "biodegradable", "plant-based"],
+      ecoReason: "Tận dụng phụ phẩm bã cà phê, giữ form tốt khi ngâm nước.",
+      plasticSavedGrams: 95,
+      price: 54180,
+      conventionalPrice: 42000,
+      note: "Size 6x210mm · Giữ form lâu trong đồ uống",
+      rating: 4.5,
+      soldCount: 620,
+      publishedDate: "2026-12-19",
+      claims: ["ok_compost_industrial", "bpi_compostable", "fda_food_contact"],
+      variantTitle: "Quy cách",
+      variants: [
+        { label: "Hộp 50 ống", price: 54180, conventionalPrice: 42000, plasticSavedGrams: 95, isDefault: true }
+      ]
+    },
+    {
+      id: "p22",
+      name: "Ống hút cỏ tự nhiên (size 6x200mm)",
+      category: ["on-the-go", "straw", "takeaway"],
+      icon: "🌾",
+      storeId: "san_thuan_tu_nhien",
+      storeName: "Sàn Thuần Tự Nhiên Demo",
+      filters: ["plastic-free", "biodegradable", "plant-based"],
+      ecoReason: "100% nguồn gốc thực vật tự nhiên, phù hợp đồ uống lạnh.",
+      plasticSavedGrams: 90,
+      price: 59000,
+      conventionalPrice: 45000,
+      note: "Size 6x200mm · 100% cỏ bàng tự nhiên",
+      rating: 4.8,
+      soldCount: 380,
+      publishedDate: "2026-11-27",
+      claims: ["fda_food_contact", "sgs_reach_safe"],
+      variantTitle: "Quy cách",
+      variants: [
+        { label: "Hộp 50 ống", price: 59000, conventionalPrice: 45000, plasticSavedGrams: 90, isDefault: true }
+      ]
+    },
+    {
+      id: "p23",
+      name: "Bộ dao, muỗng, nĩa bã cà phê dùng 1 lần",
+      category: ["on-the-go", "wooden-cutlery", "takeaway", "travel"],
+      icon: "🥄",
+      storeId: "san_eco",
+      storeName: "Sàn Eco Demo",
+      filters: ["plastic-free", "biodegradable", "plant-based"],
+      ecoReason: "Thay thế bộ thìa dĩa nhựa dùng 1 lần khi mang đi/dã ngoại.",
+      plasticSavedGrams: 110,
+      price: 75000,
+      conventionalPrice: 55000,
+      note: "Phù hợp mang đi, văn phòng & dã ngoại",
+      rating: 4.5,
+      soldCount: 330,
+      publishedDate: "2026-12-02",
+      claims: ["ok_compost_industrial", "bpi_compostable", "din_certco"],
+      variantTitle: "Quy cách",
+      variants: [
+        { label: "Hộp 30 chiếc", price: 75000, conventionalPrice: 55000, plasticSavedGrams: 110, isDefault: true }
+      ]
     },
     {
       id: "p24",
-      name: "Túi lưới cotton đựng rau củ (bộ 3 size)",
-      category: ["on-the-go", "shopping-bag", "grocery"],
-      icon: "🛍️",
+      name: "Ống hút giấy kraft / nhựa sinh học PLA",
+      category: ["on-the-go", "straw", "takeaway"],
+      icon: "🥤",
       storeId: "san_xanh_mall",
       storeName: "Sàn Xanh Mall Demo",
-      filters: ["plastic-free", "durable"],
-      ecoReason: "Giặt sạch tái sử dụng hàng trăm lần, thay thế túi nilon mỏng đựng từng loại rau.",
-      plasticSavedGrams: 110,
-      price: 59000,
-      conventionalPrice: 45000,
-      note: "Có dây rút phân loại S/M/L"
+      filters: ["biodegradable", "plant-based", "fair-price"],
+      ecoReason: "Phân hủy sinh học trong 6–12 tháng ở điều kiện phù hợp.",
+      plasticSavedGrams: 85,
+      price: 54000,
+      conventionalPrice: 48000,
+      note: "Hộp 50–100 ống theo quy cách · Tự hủy 6–12 tháng",
+      rating: 4.4,
+      soldCount: 415,
+      publishedDate: "2026-11-25",
+      claims: ["fsc_plastic_free", "bpi_compostable", "din_certco"],
+      variantTitle: "Chất liệu & Quy cách",
+      variants: [
+        { label: "Hộp 50 ống (Giấy kraft)", price: 54000, conventionalPrice: 48000, plasticSavedGrams: 85, priceRange: "54.000₫ – 60.000₫", isDefault: true },
+        { label: "Hộp 50 ống (Sinh học PLA)", price: 60000, conventionalPrice: 48000, plasticSavedGrams: 85 },
+        { label: "Hộp 100 ống", price: 108000, conventionalPrice: 92000, plasticSavedGrams: 170 }
+      ]
     },
+
+    // --- 3. Đồ dùng tái sử dụng & cá nhân (STT 25–31) ---
     {
       id: "p25",
-      name: "Túi canvas chia ngăn đựng bình nước & hộp cơm",
-      category: ["on-the-go", "shopping-bag", "office", "takeaway", "unisex"],
-      icon: "🛍️",
-      storeId: "san_eco",
-      storeName: "Sàn Eco Demo",
-      filters: ["plastic-free", "durable"],
-      ecoReason: "Vải canvas 12oz may chắc chắn, thay túi nilon mang đồ ăn trưa văn phòng.",
-      plasticSavedGrams: 100,
-      price: 65000,
-      conventionalPrice: 50000,
-      note: "Chống bám bẩn nhẹ"
+      name: "Bình giữ nhiệt cá nhân tái sử dụng",
+      category: ["on-the-go", "water-bottle", "office", "travel"],
+      icon: "🧊",
+      storeId: "san_xanh_mall",
+      storeName: "Sàn Xanh Mall Demo",
+      filters: ["plastic-free", "durable", "water-safe"],
+      ecoReason: "Phiên bản Trắng đạt 4.9/5; phiên bản Đen đạt 5.0/5 sao.",
+      plasticSavedGrams: 350,
+      price: 216750,
+      conventionalPrice: 190000,
+      note: "Inox 304/316 không BPA · Hai màu Đen / Trắng",
+      rating: 4.7,
+      soldCount: 1050,
+      publishedDate: "2026-12-23",
+      claims: ["fda_lfgb_food_contact"],
+      variantTitle: "Màu sắc (500ml)",
+      variants: [
+        { label: "500ml · Màu Trắng", price: 216750, conventionalPrice: 190000, plasticSavedGrams: 350, note: "Đạt 4.9/5 sao", isDefault: true },
+        { label: "500ml · Màu Đen", price: 216750, conventionalPrice: 190000, plasticSavedGrams: 350, note: "Đạt 5.0/5 sao" }
+      ]
     },
     {
       id: "p26",
-      name: "Túi tote vải mộc organic gấp ví bỏ túi",
-      category: ["on-the-go", "shopping-bag", "grocery", "travel", "unisex"],
-      icon: "🛍️",
-      storeId: "san_xanh_mall",
-      storeName: "Sàn Xanh Mall Demo",
-      filters: ["plastic-free", "fair-price"],
-      ecoReason: "Siêu nhẹ chỉ 45g, dễ mang theo trong balo để từ chối túi nhựa khi nhận hàng.",
-      plasticSavedGrams: 75,
-      price: 34000,
-      conventionalPrice: 35000,
-      note: "Bằng giá túi thông thường"
-    },
-
-    // 7. Bình nước tái sử dụng (water-bottle - LOẠI MỚI)
-    {
-      id: "p27",
-      name: "Bình giữ nhiệt inox 304 tối giản 500ml",
-      category: ["on-the-go", "water-bottle", "office", "travel", "unisex"],
-      icon: "💧",
-      storeId: "san_xanh_mall",
-      storeName: "Sàn Xanh Mall Demo",
-      filters: ["plastic-free", "durable"],
-      ecoReason: "Thay thế trung bình 150 chai nước nhựa dùng một lần mỗi năm, giữ nóng/lạnh 12h.",
-      plasticSavedGrams: 350,
-      price: 165000,
-      conventionalPrice: 140000,
-      note: "Bảo hành nắp 12 tháng"
-    },
-    {
-      id: "p28",
-      name: "Bình nước thủy tinh borosilicate bọc silicon 550ml",
-      category: ["on-the-go", "water-bottle", "office", "unisex"],
-      icon: "💧",
-      storeId: "san_eco",
-      storeName: "Sàn Eco Demo",
-      filters: ["plastic-free", "durable", "water-safe"],
-      ecoReason: "Thủy tinh an toàn không thôi nhiễm vi nhựa, lớp vỏ silicon chống trơn trượt.",
-      plasticSavedGrams: 300,
-      price: 129000,
-      conventionalPrice: 120000,
-      note: "Freeship đơn từ 99k"
-    },
-    {
-      id: "p29",
-      name: "Bình nước thể thao inox 750ml nắp tre",
-      category: ["on-the-go", "water-bottle", "travel", "unisex"],
-      icon: "💧",
-      storeId: "san_thuan_tu_nhien",
-      storeName: "Sàn Thuần Tự Nhiên Demo",
-      filters: ["plastic-free", "durable"],
-      ecoReason: "Thân inox không sơn phủ độc hại, nắp bọc tre tự nhiên, dùng bền trên 5 năm.",
-      plasticSavedGrams: 400,
-      price: 185000,
-      conventionalPrice: 160000,
-      note: "Quai xách tiện lợi"
-    },
-    {
-      id: "p30",
-      name: "Cốc giữ nhiệt văn phòng inox 450ml kèm ống hút",
-      category: ["on-the-go", "water-bottle", "office", "takeaway", "unisex"],
-      icon: "💧",
-      storeId: "san_xanh_mall",
-      storeName: "Sàn Xanh Mall Demo",
-      filters: ["plastic-free", "durable", "fair-price"],
-      ecoReason: "Mang theo khi mua cà phê mang đi để từ chối ly nhựa và nắp nhựa dùng 1 lần.",
-      plasticSavedGrams: 280,
-      price: 145000,
-      conventionalPrice: 145000,
-      note: "Đựng vừa khay xe máy"
-    },
-
-    // 8. Bông rửa chén xơ mướp & xơ dừa (loofah - LOẠI MỚI)
-    {
-      id: "p31",
-      name: "Bộ 3 miếng rửa chén xơ mướp tự nhiên",
+      name: "Khăn & miếng rửa chén xơ mướp tự nhiên",
       category: ["kitchen", "loofah", "family"],
       icon: "🧽",
       storeId: "san_thuan_tu_nhien",
       storeName: "Sàn Thuần Tự Nhiên Demo",
       filters: ["plastic-free", "biodegradable", "plant-based", "fair-price"],
-      ecoReason: "100% xơ mướp phơi khô, không rã hạt vi nhựa tổng hợp xuống cống như mút xốp.",
-      plasticSavedGrams: 60,
-      price: 29000,
+      ecoReason: "Thấm hút, dễ tách dầu mỡ, phân hủy sinh học sau khi thải bỏ.",
+      plasticSavedGrams: 70,
+      price: 30000,
       conventionalPrice: 28000,
-      note: "Làm sạch không trầy chảo"
+      note: "Không hóa chất tẩy trắng · Không rã vi nhựa",
+      rating: 4.8,
+      soldCount: 910,
+      publishedDate: "2026-12-17",
+      claims: ["sgs_reach_safe"],
+      variantTitle: "Combo / Quy cách",
+      variants: [
+        { label: "Combo 3 miếng", price: 30000, conventionalPrice: 28000, plasticSavedGrams: 70, isDefault: true },
+        { label: "Combo 5 miếng", price: 50000, conventionalPrice: 46000, plasticSavedGrams: 115, priceRange: "50.000₫ – 61.000₫" },
+        { label: "Túi 10 khăn", price: 50000, conventionalPrice: 48000, plasticSavedGrams: 140 }
+      ]
     },
     {
-      id: "p32",
-      name: "Bàn chải cọ nồi xơ dừa cán gỗ sồi",
-      category: ["kitchen", "loofah", "family"],
-      icon: "🧽",
+      id: "p27",
+      name: "Bàn chải đánh răng thân tre tự nhiên",
+      category: ["oral-care", "toothbrush", "unisex"],
+      icon: "🎋",
       storeId: "san_eco",
       storeName: "Sàn Eco Demo",
-      filters: ["plastic-free", "biodegradable", "plant-based"],
-      ecoReason: "Lông cọ từ xơ dừa cứng cáp, cán gỗ tự nhiên, thay thế bàn chải cọ rửa bằng nhựa.",
-      plasticSavedGrams: 75,
-      price: 42000,
-      conventionalPrice: 35000,
-      note: "Có dây treo khô nhanh"
-    },
-    {
-      id: "p33",
-      name: "Miếng rửa bát xơ mướp ép 2 lớp viền cotton (2 cái)",
-      category: ["kitchen", "loofah", "family"],
-      icon: "🧽",
-      storeId: "san_xanh_mall",
-      storeName: "Sàn Xanh Mall Demo",
-      filters: ["plastic-free", "biodegradable", "water-safe"],
-      ecoReason: "Tạo bọt tốt, không giữ mùi ẩm mốc và phân hủy hoàn toàn khi bỏ đi.",
-      plasticSavedGrams: 50,
-      price: 32000,
-      conventionalPrice: 25000,
-      note: "Giao nhanh 2h"
-    },
-    {
-      id: "p34",
-      name: "Bông tắm xơ mướp hữu cơ tẩy tế bào chết",
-      category: ["bath-body", "loofah", "unisex"],
-      icon: "🧽",
-      storeId: "san_thuan_tu_nhien",
-      storeName: "Sàn Thuần Tự Nhiên Demo",
-      filters: ["plastic-free", "biodegradable", "plant-based"],
-      ecoReason: "Thay thế bông tắm lưới nhựa PE hay phát tán vi nhựa vào nguồn nước tắm.",
-      plasticSavedGrams: 65,
-      price: 38000,
-      conventionalPrice: 30000,
-      note: "Xuất xứ Đắk Lắk"
-    },
-
-    // 9. Màng bọc thực phẩm sáp ong & giấy nến (beeswax-wrap - LOẠI MỚI)
-    {
-      id: "p35",
-      name: "Bộ 3 màng bọc thực phẩm sáp ong tái sử dụng",
-      category: ["kitchen", "beeswax-wrap", "baking", "family"],
-      icon: "🐝",
-      storeId: "san_thuan_tu_nhien",
-      storeName: "Sàn Thuần Tự Nhiên Demo",
-      filters: ["plastic-free", "biodegradable", "plant-based"],
-      ecoReason: "Vải cotton hữu cơ phủ sáp ong tự nhiên, rửa nước mát dùng lại tới 1 năm thay màng bọc PVC.",
-      plasticSavedGrams: 190,
-      price: 115000,
-      conventionalPrice: 75000,
-      note: "3 kích cỡ S/M/L"
-    },
-    {
-      id: "p36",
-      name: "Màng bọc thực phẩm sáp ong cỡ lớn bọc tô 33x33cm",
-      category: ["kitchen", "beeswax-wrap", "baking", "family"],
-      icon: "🐝",
-      storeId: "san_eco",
-      storeName: "Sàn Eco Demo",
-      filters: ["plastic-free", "biodegradable"],
-      ecoReason: "Ôm khít miệng bát đĩa nhờ hơi ấm bàn tay, thay thế hàng chục mét màng bọc nhựa.",
-      plasticSavedGrams: 130,
-      price: 68000,
-      conventionalPrice: 48000,
-      note: "Tặng hướng dẫn bảo quản"
-    },
-    {
-      id: "p37",
-      name: "Giấy nến nướng bánh không tẩy trắng cuộn 10m",
-      category: ["kitchen", "beeswax-wrap", "baking"],
-      icon: "🐝",
-      storeId: "san_xanh_mall",
-      storeName: "Sàn Xanh Mall Demo",
       filters: ["plastic-free", "biodegradable", "fair-price"],
-      ecoReason: "Giấy gỗ nguyên sinh không phủ nhựa hay tẩy clo, an toàn khi nướng và dễ ủ compost.",
-      plasticSavedGrams: 95,
-      price: 45000,
-      conventionalPrice: 44000,
-      note: "Chịu nhiệt 220°C"
+      ecoReason: "Cán tre tự nhiên, lông mềm êm nướu, giảm rác thải nhựa.",
+      plasticSavedGrams: 45,
+      price: 35000,
+      conventionalPrice: 32000,
+      note: "Cán tre FSC · Lông mềm êm nướu",
+      rating: 4.4,
+      soldCount: 840,
+      publishedDate: "2026-12-12",
+      claims: ["fsc_plastic_free", "iso_9001"],
+      variantTitle: "Quy cách",
+      variants: [
+        { label: "1 cây", price: 35000, conventionalPrice: 32000, plasticSavedGrams: 45, isDefault: true }
+      ]
     },
     {
-      id: "p38",
-      name: "Túi zip vải sáp ong đựng bánh mì & trái cây",
-      category: ["kitchen", "beeswax-wrap", "baking"],
-      icon: "🐝",
+      id: "p28",
+      name: "Bàn chải đánh răng than tre hoạt tính",
+      category: ["oral-care", "toothbrush", "unisex", "family"],
+      icon: "🎋",
       storeId: "san_thuan_tu_nhien",
       storeName: "Sàn Thuần Tự Nhiên Demo",
-      filters: ["plastic-free", "biodegradable"],
-      ecoReason: "Giữ rau quả tươi lâu nhờ khả năng thoáng khí tự nhiên, thay thế túi zip nhựa dùng 1 lần.",
-      plasticSavedGrams: 140,
-      price: 89000,
-      conventionalPrice: 60000,
-      note: "Họa tiết lá xanh"
-    },
-
-    // 10. Giấy giặt & viên giặt sinh học hộp giấy (laundry-sheet - LOẠI MỚI)
-    {
-      id: "p39",
-      name: "Giấy giặt sinh học đậm đặc không vỏ nhựa (32 tờ)",
-      category: ["home", "laundry-sheet", "family", "travel"],
-      icon: "🧺",
-      storeId: "san_xanh_mall",
-      storeName: "Sàn Xanh Mall Demo",
-      filters: ["plastic-free", "biodegradable", "water-safe"],
-      ecoReason: "Đóng gói hoàn toàn bằng bìa giấy tái chế, loại bỏ can nhựa 2L và giảm khí thải vận chuyển.",
-      plasticSavedGrams: 180,
-      price: 112000,
-      conventionalPrice: 105000,
-      note: "Hòa tan 100% trong nước lạnh"
+      filters: ["plastic-free", "biodegradable", "fair-price"],
+      ecoReason: "Lông mềm hỗ trợ làm sạch nướu nhạy cảm.",
+      plasticSavedGrams: 50,
+      price: 40000,
+      conventionalPrice: 36000,
+      note: "Lông than tre hoạt tính · Có bộ gia đình 4 & 6 cây",
+      rating: 4.9,
+      soldCount: 790,
+      publishedDate: "2026-12-14",
+      claims: ["fsc_plastic_free", "iso_9001"],
+      variantTitle: "Quy cách",
+      variants: [
+        { label: "1 cây", price: 40000, conventionalPrice: 36000, plasticSavedGrams: 50, isDefault: true },
+        { label: "Bộ 4 cây", price: 28000, conventionalPrice: 30000, plasticSavedGrams: 180 },
+        { label: "Bộ 6 cây", price: 36000, conventionalPrice: 45000, plasticSavedGrams: 270, priceRange: "36.000₫ – 90.000₫" }
+      ]
     },
     {
-      id: "p40",
-      name: "Giấy giặt hương oải hương cho da nhạy cảm (32 tờ)",
-      category: ["home", "laundry-sheet", "kids", "family"],
-      icon: "🧺",
-      storeId: "san_eco",
-      storeName: "Sàn Eco Demo",
-      filters: ["plastic-free", "plant-based", "water-safe"],
-      ecoReason: "Không photphat, không chất tăng trắng quang học, hộp giấy mỏng dễ tái chế.",
-      plasticSavedGrams: 180,
-      price: 118000,
-      conventionalPrice: 105000,
-      note: "Phù hợp đồ trẻ em"
-    },
-    {
-      id: "p41",
-      name: "Nước giặt bồ hòn túi refill tiết kiệm 1.8L",
-      category: ["home", "laundry-sheet", "refill", "family"],
-      icon: "🧺",
-      storeId: "san_thuan_tu_nhien",
-      storeName: "Sàn Thuần Tự Nhiên Demo",
-      filters: ["plant-based", "biodegradable", "water-safe", "fair-price"],
-      ecoReason: "Enzyme thực vật phân hủy nhanh trong nước thải, túi châm giảm 80% nhựa so với can cứng.",
-      plasticSavedGrams: 150,
-      price: 125000,
-      conventionalPrice: 125000,
-      note: "Bằng giá nước giặt phổ thông"
-    },
-    {
-      id: "p42",
-      name: "Cặp bóng len sấy quần áo giảm thời gian sấy",
-      category: ["home", "laundry-sheet", "family"],
-      icon: "🧺",
-      storeId: "san_xanh_mall",
-      storeName: "Sàn Xanh Mall Demo",
-      filters: ["plastic-free", "durable"],
-      ecoReason: "Len cừu tự nhiên thay giấy thơm tẩm hóa chất dùng 1 lần, dùng bền tới 1.000 lần sấy.",
-      plasticSavedGrams: 120,
-      price: 95000,
-      conventionalPrice: 80000,
-      note: "Giảm nhăn và tĩnh điện"
-    },
-
-    // 11. Bộ dụng cụ ăn uống gỗ & bã cà phê (wooden-cutlery - LOẠI MỚI)
-    {
-      id: "p43",
-      name: "Bộ đũa thìa dĩa gỗ trắc kèm túi vải cá nhân",
-      category: ["on-the-go", "wooden-cutlery", "office", "takeaway", "unisex"],
-      icon: "🥄",
+      id: "p29",
+      name: "Bộ ống hút inox tái sử dụng (kèm cọ rửa & túi đựng)",
+      category: ["on-the-go", "straw", "office", "travel"],
+      icon: "🥢",
       storeId: "san_eco",
       storeName: "Sàn Eco Demo",
       filters: ["plastic-free", "durable", "fair-price"],
-      ecoReason: "Mang theo khi đặt đồ ăn online để từ chối bộ đũa thìa nhựa dùng một lần.",
+      ecoReason: "Bền bỉ, tái sử dụng lâu dài cho đồ uống lạnh.",
+      plasticSavedGrams: 180,
+      price: 59000,
+      conventionalPrice: 55000,
+      note: "Thép không gỉ 304 · Kèm cọ rửa & túi đựng",
+      rating: 4.5,
+      soldCount: 530,
+      publishedDate: "2026-12-05",
+      claims: ["fda_lfgb_food_contact"],
+      variantTitle: "Quy cách",
+      variants: [
+        { label: "1 bộ (kèm cọ & túi đựng)", price: 59000, conventionalPrice: 55000, plasticSavedGrams: 180, isDefault: true }
+      ]
+    },
+    {
+      id: "p30",
+      name: "Vải bọc thực phẩm phủ sáp ong",
+      category: ["kitchen", "beeswax-wrap", "grocery", "family"],
+      icon: "🍯",
+      storeId: "san_thuan_tu_nhien",
+      storeName: "Sàn Thuần Tự Nhiên Demo",
+      filters: ["plastic-free", "biodegradable", "plant-based", "fair-price"],
+      ecoReason: "Rửa nước mát, tái sử dụng thay màng bọc thực phẩm nhựa.",
+      plasticSavedGrams: 120,
+      price: 35000,
+      conventionalPrice: 34000,
+      note: "Vải cotton phủ sáp ong · Rửa nước mát tái dùng",
+      rating: 4.7,
+      soldCount: 460,
+      publishedDate: "2026-12-08",
+      claims: ["gots_cotton_zero_plastic", "fda_food_contact"],
+      variantTitle: "Quy cách",
+      variants: [
+        { label: "1 tấm", price: 35000, conventionalPrice: 34000, plasticSavedGrams: 120, isDefault: true }
+      ]
+    },
+    {
+      id: "p31",
+      name: "Túi vải không dệt đi chợ tái sử dụng",
+      category: ["on-the-go", "shopping-bag", "grocery"],
+      icon: "🛒",
+      storeId: "san_xanh_mall",
+      storeName: "Sàn Xanh Mall Demo",
+      filters: ["durable", "fair-price"],
+      ecoReason: "Sợi nhẹ, dễ gấp gọn mang theo khi đi siêu thị.",
+      plasticSavedGrams: 240,
+      price: 19000,
+      conventionalPrice: 19000,
+      note: "Gấp gọn tiện lợi · Tái sử dụng nhiều lần",
+      rating: 5.0,
+      soldCount: 690,
+      publishedDate: "2026-11-24",
+      claims: ["gots_cotton_zero_plastic", "grs_recycled"],
+      variantTitle: "Quy cách",
+      variants: [
+        { label: "1 túi", price: 19000, conventionalPrice: 19000, plasticSavedGrams: 240, isDefault: true }
+      ]
+    },
+
+    // =========================================================================
+    // PHẦN B: MỸ PHẨM XANH & THUẦN CHAY (25 SẢN PHẨM)
+    // =========================================================================
+
+    // --- 1. Làm sạch & tẩy da chết mặt (STT 1–7) ---
+    {
+      id: "p32",
+      name: "Nước tẩy trang bí đao cho da dầu mụn",
+      category: ["skincare", "micellar-water", "unisex"],
+      icon: "💧",
+      storeId: "san_thuan_tu_nhien",
+      storeName: "Sàn Thuần Tự Nhiên Demo",
+      filters: ["plant-based", "water-safe", "fair-price"],
+      ecoReason: "Làm sạch bụi bẩn, lớp trang điểm và hỗ trợ giảm dầu thừa.",
+      plasticSavedGrams: 80,
+      price: 143000,
+      conventionalPrice: 140000,
+      note: "Thuần chay · Chứng nhận PETA Cruelty-Free & Vegan",
+      rating: 4.7,
+      soldCount: 1580,
+      publishedDate: "2026-12-25",
+      claims: ["peta_vegan"],
+      variantTitle: "Dung tích",
+      variants: [
+        { label: "50ml", price: 85000, conventionalPrice: 80000, plasticSavedGrams: 35 },
+        { label: "140ml", price: 143000, conventionalPrice: 140000, plasticSavedGrams: 80, priceRange: "143.000₫ – 145.000₫", isDefault: true },
+        { label: "500ml", price: 295000, conventionalPrice: 285000, plasticSavedGrams: 190, priceRange: "295.000₫ – 299.000₫" },
+        { label: "1.000ml", price: 535000, conventionalPrice: 510000, plasticSavedGrams: 340 }
+      ]
+    },
+    {
+      id: "p33",
+      name: "Nước tẩy trang hoa hồng hai lớp dịu nhẹ",
+      category: ["skincare", "micellar-water", "sensitive-skin"],
+      icon: "🌹",
+      storeId: "san_thuan_tu_nhien",
+      storeName: "Sàn Thuần Tự Nhiên Demo",
+      filters: ["plant-based", "water-safe", "fair-price"],
+      ecoReason: "Phù hợp da thường đến da khô, không gây khô căng.",
+      plasticSavedGrams: 75,
+      price: 122000,
+      conventionalPrice: 125000,
+      note: "Dịu nhẹ cho da thường & da khô · Thuần chay",
+      rating: 5.0,
+      soldCount: 820,
+      publishedDate: "2026-12-16",
+      claims: ["peta_vegan"],
+      variantTitle: "Dung tích",
+      variants: [
+        { label: "140ml", price: 122000, conventionalPrice: 125000, plasticSavedGrams: 75, priceRange: "122.000₫ – 153.000₫", isDefault: true }
+      ]
+    },
+    {
+      id: "p34",
+      name: "Nước tẩy trang dịu nhẹ chiết xuất ô liu",
+      category: ["skincare", "micellar-water", "refill", "sensitive-skin"],
+      icon: "🫒",
+      storeId: "san_eco",
+      storeName: "Sàn Eco Demo",
+      filters: ["plant-based", "water-safe", "fair-price"],
+      ecoReason: "Dịu nhẹ cho mọi loại da, có phiên bản túi châm thêm giảm rác nhựa.",
+      plasticSavedGrams: 135,
+      price: 133000,
+      conventionalPrice: 135000,
+      note: "Có phiên bản túi Refill 480ml giảm rác nhựa",
+      rating: 4.5,
+      soldCount: 745,
+      publishedDate: "2026-12-20",
+      claims: ["leaping_bunny", "cosmos_natural", "ewg_verified"],
+      variantTitle: "Phiên bản / Dung tích",
+      variants: [
+        { label: "480ml (Túi Refill)", price: 133000, conventionalPrice: 135000, plasticSavedGrams: 135, isDefault: true },
+        { label: "500ml (Chai)", price: 145000, conventionalPrice: 145000, plasticSavedGrams: 85, priceRange: "133.000₫ – 160.000₫" }
+      ]
+    },
+    {
+      id: "p35",
+      name: "Sáp tẩy trang thảo mộc & đất sét",
+      category: ["skincare", "micellar-water", "sensitive-skin"],
+      icon: "🪴",
+      storeId: "san_xanh_mall",
+      storeName: "Sàn Xanh Mall Demo",
+      filters: ["plastic-free", "plant-based", "water-safe"],
+      ecoReason: "Làm sạch sâu lớp trang điểm, không để lại màng nhờn.",
+      plasticSavedGrams: 95,
+      price: 216750,
+      conventionalPrice: 205000,
+      note: "Đánh giá 5.0/5 sao · Không để lại màng nhờn",
+      rating: 4.4,
+      soldCount: 540,
+      publishedDate: "2026-12-24",
+      claims: ["vegan_society", "cosmos_organic", "leaping_bunny"],
+      variantTitle: "Khối lượng",
+      variants: [
+        { label: "110g", price: 216750, conventionalPrice: 205000, plasticSavedGrams: 95, isDefault: true }
+      ]
+    },
+    {
+      id: "p36",
+      name: "Gel rửa mặt bí đao giảm dầu mụn",
+      category: ["skincare", "face-wash", "unisex"],
+      icon: "🫧",
+      storeId: "san_thuan_tu_nhien",
+      storeName: "Sàn Thuần Tự Nhiên Demo",
+      filters: ["biodegradable", "plant-based", "water-safe"],
+      ecoReason: "Làm sạch dịu nhẹ, không chứa xà phòng mạnh hay hạt vi nhựa.",
+      plasticSavedGrams: 85,
+      price: 154000,
+      conventionalPrice: 145000,
+      note: "Không xà phòng mạnh · Không hạt vi nhựa",
+      rating: 4.3,
+      soldCount: 1190,
+      publishedDate: "2026-12-22",
+      claims: ["peta_vegan"],
+      variantTitle: "Dung tích",
+      variants: [
+        { label: "140ml", price: 154000, conventionalPrice: 145000, plasticSavedGrams: 85, priceRange: "154.000₫ – 192.000₫", isDefault: true },
+        { label: "310ml", price: 299000, conventionalPrice: 275000, plasticSavedGrams: 155 }
+      ]
+    },
+    {
+      id: "p37",
+      name: "Sữa rửa mặt nghệ sáng da",
+      category: ["skincare", "face-wash", "unisex"],
+      icon: "✨",
+      storeId: "san_thuan_tu_nhien",
+      storeName: "Sàn Thuần Tự Nhiên Demo",
+      filters: ["biodegradable", "plant-based", "water-safe"],
+      ecoReason: "Chiết xuất nghệ tự nhiên giúp làm sạch và hỗ trợ đều màu da.",
+      plasticSavedGrams: 85,
+      price: 154000,
+      conventionalPrice: 148000,
+      note: "Chiết xuất nghệ Hưng Yên tự nhiên · Thuần chay",
+      rating: 4.7,
+      soldCount: 870,
+      publishedDate: "2026-12-18",
+      claims: ["peta_vegan"],
+      variantTitle: "Dung tích",
+      variants: [
+        { label: "140ml", price: 154000, conventionalPrice: 148000, plasticSavedGrams: 85, priceRange: "154.000₫ – 192.000₫", isDefault: true },
+        { label: "310ml", price: 239000, conventionalPrice: 235000, plasticSavedGrams: 155, priceRange: "239.000₫ – 299.000₫" }
+      ]
+    },
+    {
+      id: "p38",
+      name: "Tẩy tế bào chết da mặt hạt cà phê",
+      category: ["skincare", "exfoliator", "unisex"],
+      icon: "☕",
+      storeId: "san_eco",
+      storeName: "Sàn Eco Demo",
+      filters: ["biodegradable", "plant-based", "water-safe", "fair-price"],
+      ecoReason: "Bột hạt cà phê xay mịn phân hủy sinh học, thay hạt vi nhựa.",
+      plasticSavedGrams: 90,
+      price: 105000,
+      conventionalPrice: 105000,
+      note: "Hạt cà phê tự nhiên 100% · Không vi nhựa microbeads",
+      rating: 4.5,
+      soldCount: 1320,
+      publishedDate: "2026-12-23",
+      claims: ["peta_vegan"],
+      variantTitle: "Dung tích",
+      variants: [
+        { label: "150ml", price: 105000, conventionalPrice: 105000, plasticSavedGrams: 90, priceRange: "105.000₫ – 153.000₫", isDefault: true }
+      ]
+    },
+
+    // --- 2. Dưỡng da, mặt nạ & chống nắng (STT 8–17) ---
+    {
+      id: "p39",
+      name: "Nước cân bằng (Toner) bí đao",
+      category: ["skincare", "toner", "unisex"],
+      icon: "🍃",
+      storeId: "san_thuan_tu_nhien",
+      storeName: "Sàn Thuần Tự Nhiên Demo",
+      filters: ["plant-based", "water-safe"],
+      ecoReason: "Cân bằng độ pH, hỗ trợ kiềm dầu và làm dịu da mụn.",
+      plasticSavedGrams: 80,
+      price: 154000,
+      conventionalPrice: 145000,
+      note: "Không cồn · Cân bằng pH và làm dịu da mụn",
+      rating: 4.6,
+      soldCount: 930,
+      publishedDate: "2026-12-19",
+      claims: ["peta_vegan"],
+      variantTitle: "Dung tích",
+      variants: [
+        { label: "140ml", price: 154000, conventionalPrice: 145000, plasticSavedGrams: 80, priceRange: "154.000₫ – 195.000₫", isDefault: true },
+        { label: "310ml", price: 239000, conventionalPrice: 230000, plasticSavedGrams: 150, priceRange: "239.000₫ – 299.000₫" }
+      ]
+    },
+    {
+      id: "p40",
+      name: "Nước cân bằng (Toner) nghệ sáng da",
+      category: ["skincare", "toner", "unisex"],
+      icon: "🌼",
+      storeId: "san_thuan_tu_nhien",
+      storeName: "Sàn Thuần Tự Nhiên Demo",
+      filters: ["plant-based", "water-safe"],
+      ecoReason: "Hỗ trợ làm sáng, cải thiện vết thâm và cấp ẩm nhẹ.",
+      plasticSavedGrams: 80,
+      price: 154000,
+      conventionalPrice: 145000,
+      note: "Hỗ trợ mờ thâm & cấp ẩm dịu nhẹ",
+      rating: 4.8,
+      soldCount: 710,
+      publishedDate: "2026-12-15",
+      claims: ["peta_vegan"],
+      variantTitle: "Dung tích",
+      variants: [
+        { label: "140ml", price: 154000, conventionalPrice: 145000, plasticSavedGrams: 80, priceRange: "154.000₫ – 195.000₫", isDefault: true },
+        { label: "310ml", price: 239000, conventionalPrice: 230000, plasticSavedGrams: 150, priceRange: "239.000₫ – 299.000₫" }
+      ]
+    },
+    {
+      id: "p41",
+      name: "Nước cân bằng (Toner) hoa hồng cấp ẩm",
+      category: ["skincare", "toner", "sensitive-skin"],
+      icon: "🌺",
+      storeId: "san_eco",
+      storeName: "Sàn Eco Demo",
+      filters: ["plant-based", "water-safe"],
+      ecoReason: "Cấp ẩm nhanh, làm dịu da sau khi rửa mặt.",
+      plasticSavedGrams: 75,
+      price: 195000,
+      conventionalPrice: 185000,
+      note: "Chưng cất cánh hoa hồng hữu cơ · Cấp ẩm nhanh",
+      rating: 4.5,
+      soldCount: 485,
+      publishedDate: "2026-12-08",
+      claims: ["peta_vegan"],
+      variantTitle: "Dung tích",
+      variants: [
+        { label: "140ml", price: 195000, conventionalPrice: 185000, plasticSavedGrams: 75, isDefault: true }
+      ]
+    },
+    {
+      id: "p42",
+      name: "Mặt nạ bí đao giảm dầu & mụn",
+      category: ["skincare", "face-mask", "unisex"],
+      icon: "🥒",
+      storeId: "san_thuan_tu_nhien",
+      storeName: "Sàn Thuần Tự Nhiên Demo",
+      filters: ["plastic-free", "plant-based", "water-safe"],
+      ecoReason: "Kết hợp bí đao, rau má và tràm trà giúp thông thoáng lỗ chân lông.",
       plasticSavedGrams: 110,
-      price: 49000,
-      conventionalPrice: 48000,
-      note: "Phủ dầu thực vật an toàn"
+      price: 145000,
+      conventionalPrice: 140000,
+      note: "Bí đao, rau má & tràm trà · Thay mặt nạ giấy dùng 1 lần",
+      rating: 4.8,
+      soldCount: 860,
+      publishedDate: "2026-12-17",
+      claims: ["peta_vegan"],
+      variantTitle: "Dung tích",
+      variants: [
+        { label: "30ml", price: 145000, conventionalPrice: 140000, plasticSavedGrams: 110, priceRange: "145.000₫ – 152.000₫", isDefault: true },
+        { label: "100ml", price: 295000, conventionalPrice: 280000, plasticSavedGrams: 220 }
+      ]
+    },
+    {
+      id: "p43",
+      name: "Mặt nạ nghệ sáng da mờ thâm",
+      category: ["skincare", "face-mask", "unisex"],
+      icon: "🍯",
+      storeId: "san_xanh_mall",
+      storeName: "Sàn Xanh Mall Demo",
+      filters: ["plastic-free", "plant-based", "water-safe", "fair-price"],
+      ecoReason: "Làm sáng và cải thiện độ mịn màng của bề mặt da.",
+      plasticSavedGrams: 110,
+      price: 122000,
+      conventionalPrice: 125000,
+      note: "Tinh bột nghệ & yến mạch · Không hạt vi nhựa",
+      rating: 4.9,
+      soldCount: 995,
+      publishedDate: "2026-12-21",
+      claims: ["peta_vegan"],
+      variantTitle: "Dung tích",
+      variants: [
+        { label: "30ml", price: 122000, conventionalPrice: 125000, plasticSavedGrams: 110, priceRange: "122.000₫ – 152.000₫", isDefault: true },
+        { label: "100ml", price: 345000, conventionalPrice: 320000, plasticSavedGrams: 220 }
+      ]
     },
     {
       id: "p44",
-      name: "Thìa dĩa ép từ bã cà phê dùng dã ngoại (20 chiếc)",
-      category: ["on-the-go", "wooden-cutlery", "travel"],
-      icon: "🥄",
-      storeId: "san_xanh_mall",
-      storeName: "Sàn Xanh Mall Demo",
-      filters: ["plastic-free", "biodegradable", "plant-based"],
-      ecoReason: "Tận dụng bã cà phê tái chế, chịu nhiệt tốt và tự phân hủy thay vì nhựa PS.",
-      plasticSavedGrams: 140,
-      price: 44000,
-      conventionalPrice: 32000,
-      note: "Hương cà phê nhẹ tự nhiên"
+      name: "Mặt nạ hoa hồng dưỡng ẩm làm dịu",
+      category: ["skincare", "face-mask", "sensitive-skin"],
+      icon: "🌷",
+      storeId: "san_thuan_tu_nhien",
+      storeName: "Sàn Thuần Tự Nhiên Demo",
+      filters: ["plastic-free", "plant-based", "water-safe"],
+      ecoReason: "Bổ sung độ ẩm chuyên sâu cho làn da khô, thiếu nước.",
+      plasticSavedGrams: 110,
+      price: 145000,
+      conventionalPrice: 140000,
+      note: "Cánh hoa hồng thật nghiền mịn · Cấp ẩm sâu",
+      rating: 4.8,
+      soldCount: 640,
+      publishedDate: "2026-12-13",
+      claims: ["peta_vegan"],
+      variantTitle: "Dung tích",
+      variants: [
+        { label: "30ml", price: 145000, conventionalPrice: 140000, plasticSavedGrams: 110, isDefault: true },
+        { label: "100ml", price: 325000, conventionalPrice: 310000, plasticSavedGrams: 220 }
+      ]
     },
     {
       id: "p45",
-      name: "Bộ muỗng nĩa tre xử lý nhiệt kèm hộp tre",
-      category: ["on-the-go", "wooden-cutlery", "office", "takeaway", "unisex"],
-      icon: "🥄",
-      storeId: "san_thuan_tu_nhien",
-      storeName: "Sàn Thuần Tự Nhiên Demo",
-      filters: ["plastic-free", "biodegradable"],
-      ecoReason: "Nhẹ gọn dễ rửa, không sơn bóng hóa học, thay thế hoàn toàn muỗng nhựa mang đi.",
-      plasticSavedGrams: 105,
-      price: 55000,
-      conventionalPrice: 45000,
-      note: "Khắc tên miễn phí"
+      name: "Tinh chất (Serum) bí đao kiềm dầu giảm mụn",
+      category: ["skincare", "serum", "unisex"],
+      icon: "🧪",
+      storeId: "san_xanh_mall",
+      storeName: "Sàn Xanh Mall Demo",
+      filters: ["plant-based", "water-safe"],
+      ecoReason: "Hỗ trợ giảm bóng nhờn, làm dịu nốt mụn và mờ vết thâm.",
+      plasticSavedGrams: 75,
+      price: 239000,
+      conventionalPrice: 230000,
+      note: "Hai phiên bản: Tiêu chuẩn & Đậm đặc N15",
+      rating: 4.6,
+      soldCount: 915,
+      publishedDate: "2026-12-24",
+      claims: ["peta_vegan"],
+      variantTitle: "Phiên bản (70ml)",
+      variants: [
+        { label: "70ml · Bản tiêu chuẩn", price: 239000, conventionalPrice: 230000, plasticSavedGrams: 75, priceRange: "239.000₫ – 299.000₫", isDefault: true },
+        { label: "70ml · Bản đậm đặc N15", price: 389000, conventionalPrice: 375000, plasticSavedGrams: 85, priceRange: "389.000₫ – 486.000₫" }
+      ]
     },
     {
       id: "p46",
-      name: "Dao thìa dĩa gỗ bạch dương dùng 1 lần (30 chiếc)",
-      category: ["on-the-go", "wooden-cutlery", "travel"],
-      icon: "🥄",
-      storeId: "san_eco",
-      storeName: "Sàn Eco Demo",
-      filters: ["plastic-free", "biodegradable", "fair-price"],
-      ecoReason: "Gỗ rừng trồng chuẩn FSC không tẩm tẩy, phân hủy tự nhiên trong đất sau sử dụng.",
-      plasticSavedGrams: 130,
-      price: 39000,
-      conventionalPrice: 35000,
-      note: "Phù hợp tiệc & picnic"
-    },
-
-    // 12. Mỹ phẩm dạng bánh không chai nhựa (solid-cosmetic)
-    {
-      id: "p47",
-      name: "Bánh dầu gội bồ kết vỏ bưởi 80g (thay 2 chai nhựa)",
-      category: ["bath-body", "solid-cosmetic", "travel", "unisex"],
-      icon: "🧼",
+      name: "Tinh chất (Serum) nghệ sáng da mờ thâm",
+      category: ["skincare", "serum", "unisex"],
+      icon: "✨",
       storeId: "san_thuan_tu_nhien",
       storeName: "Sàn Thuần Tự Nhiên Demo",
-      filters: ["plastic-free", "plant-based", "water-safe"],
-      ecoReason: "Cô đặc không nước và bọc hộp giấy tái chế, thay thế 2 chai dầu gội nhựa 250ml.",
-      plasticSavedGrams: 160,
-      price: 115000,
-      conventionalPrice: 110000,
-      note: "Dùng được 50–60 lần gội"
+      filters: ["plant-based", "water-safe"],
+      ecoReason: "Dưỡng sáng đều màu da bằng chiết xuất nghệ tự nhiên.",
+      plasticSavedGrams: 70,
+      price: 256000,
+      conventionalPrice: 250000,
+      note: "Hai phiên bản: Tiêu chuẩn & Đậm đặc C22",
+      rating: 4.7,
+      soldCount: 785,
+      publishedDate: "2026-12-22",
+      claims: ["peta_vegan"],
+      variantTitle: "Phiên bản (30ml)",
+      variants: [
+        { label: "30ml · Bản tiêu chuẩn", price: 256000, conventionalPrice: 250000, plasticSavedGrams: 70, priceRange: "256.000₫ – 320.000₫", isDefault: true },
+        { label: "30ml · Bản đậm đặc C22", price: 366000, conventionalPrice: 355000, plasticSavedGrams: 75, priceRange: "366.000₫ – 457.000₫" }
+      ]
+    },
+    {
+      id: "p47",
+      name: "Thạch dưỡng ẩm bí đao / kem thạch nghệ",
+      category: ["skincare", "moisturizer", "sensitive-skin"],
+      icon: "🫧",
+      storeId: "san_eco",
+      storeName: "Sàn Eco Demo",
+      filters: ["plant-based", "water-safe", "fair-price"],
+      ecoReason: "Kết cấu thạch mỏng nhẹ, thấm nhanh, không gây bí da.",
+      plasticSavedGrams: 80,
+      price: 154000,
+      conventionalPrice: 155000,
+      note: "Kết cấu thạch mỏng nhẹ · Phiên bản Bí đao / Nghệ",
+      rating: 4.9,
+      soldCount: 680,
+      publishedDate: "2026-12-12",
+      claims: ["peta_vegan"],
+      variantTitle: "Phiên bản (30ml)",
+      variants: [
+        { label: "30ml · Nghệ", price: 154000, conventionalPrice: 155000, plasticSavedGrams: 80, priceRange: "154.000₫ – 192.000₫", isDefault: true },
+        { label: "30ml · Bí đao", price: 192000, conventionalPrice: 185000, plasticSavedGrams: 80 }
+      ]
     },
     {
       id: "p48",
-      name: "Xà phòng tắm thiên nhiên tràm trà & nghệ hộp giấy",
-      category: ["bath-body", "solid-cosmetic", "travel", "unisex"],
-      icon: "🧼",
-      storeId: "san_eco",
-      storeName: "Sàn Eco Demo",
-      filters: ["plastic-free", "plant-based", "water-safe", "fair-price"],
-      ecoReason: "Dầu thực vật ép lạnh, không chứa hạt vi nhựa tẩy tế bào chết và không chai nhựa.",
-      plasticSavedGrams: 95,
-      price: 58000,
-      conventionalPrice: 58000,
-      note: "Bằng giá sữa tắm phổ thông"
-    },
-    {
-      id: "p49",
-      name: "Bánh dầu xả bơ hạt mỡ & tinh dầu sả chanh 70g",
-      category: ["bath-body", "solid-cosmetic", "travel", "unisex"],
-      icon: "🧼",
+      name: "Kem / sữa chống nắng bí đao SPF 50+ PA++++",
+      category: ["skincare", "sunscreen", "unisex"],
+      icon: "☀️",
       storeId: "san_xanh_mall",
       storeName: "Sàn Xanh Mall Demo",
-      filters: ["plastic-free", "plant-based", "water-safe"],
-      ecoReason: "Không silicon khó phân hủy, đóng gói giấy kraft hoàn toàn không màng co nhựa.",
-      plasticSavedGrams: 130,
-      price: 120000,
-      conventionalPrice: 110000,
-      note: "Tặng túi lưới tạo bọt"
+      filters: ["plant-based", "water-safe"],
+      ecoReason: "Bảo vệ phổ rộng SPF 50+ PA++++, công thức thuần chay.",
+      plasticSavedGrams: 75,
+      price: 346000,
+      conventionalPrice: 330000,
+      note: "SPF 50+ PA++++ · Chọn dạng sữa hoặc dạng kem",
+      rating: 4.5,
+      soldCount: 1090,
+      publishedDate: "2026-12-25",
+      claims: ["peta_vegan"],
+      variantTitle: "Kết cấu (50ml)",
+      variants: [
+        { label: "50ml · Dạng sữa", price: 346000, conventionalPrice: 330000, plasticSavedGrams: 75, priceRange: "346.000₫ – 432.000₫", isDefault: true },
+        { label: "50ml · Dạng kem", price: 388000, conventionalPrice: 365000, plasticSavedGrams: 75, priceRange: "388.000₫ – 395.000₫" }
+      ]
+    },
+
+    // --- 3. Chăm sóc tóc & da đầu (STT 18–21) ---
+    {
+      id: "p49",
+      name: "Dầu gội tinh dầu bưởi không sulfate",
+      category: ["bath-body", "hair-care", "unisex"],
+      icon: "🍈",
+      storeId: "san_thuan_tu_nhien",
+      storeName: "Sàn Thuần Tự Nhiên Demo",
+      filters: ["biodegradable", "plant-based", "water-safe"],
+      ecoReason: "Không sulfate, làm sạch da đầu dịu nhẹ và giảm gãy rụng.",
+      plasticSavedGrams: 95,
+      price: 184000,
+      conventionalPrice: 170000,
+      note: "Không sulfate · Tinh dầu vỏ bưởi truyền thống",
+      rating: 4.6,
+      soldCount: 960,
+      publishedDate: "2026-12-21",
+      claims: ["peta_vegan"],
+      variantTitle: "Dung tích",
+      variants: [
+        { label: "310ml", price: 184000, conventionalPrice: 170000, plasticSavedGrams: 95, priceRange: "184.000₫ – 265.000₫", isDefault: true },
+        { label: "500ml (Quy đổi từ combo)", price: 280300, conventionalPrice: 260000, plasticSavedGrams: 145 }
+      ]
     },
     {
       id: "p50",
-      name: "Viên đánh răng thảo mộc lọ thủy tinh tái nạp (60 viên)",
-      category: ["oral-care", "solid-cosmetic", "refill", "travel", "unisex"],
-      icon: "🧼",
+      name: "Dầu xả tinh dầu bưởi nuôi dưỡng tóc",
+      category: ["bath-body", "hair-care", "unisex"],
+      icon: "🌿",
       storeId: "san_thuan_tu_nhien",
       storeName: "Sàn Thuần Tự Nhiên Demo",
-      filters: ["plastic-free", "plant-based"],
-      ecoReason: "Thay thế tuýp kem đánh răng nhựa nhiều lớp rất khó tái chế tại Việt Nam.",
-      plasticSavedGrams: 85,
-      price: 75000,
-      conventionalPrice: 55000,
-      note: "Kèm gói refill giấy"
+      filters: ["biodegradable", "plant-based", "water-safe", "fair-price"],
+      ecoReason: "Làm mềm mượt sợi tóc, hỗ trợ phục hồi tóc khô xơ.",
+      plasticSavedGrams: 90,
+      price: 138700,
+      conventionalPrice: 140000,
+      note: "Phục hồi tóc khô xơ · Công thức thuần chay",
+      rating: 4.3,
+      soldCount: 575,
+      publishedDate: "2026-12-10",
+      claims: ["peta_vegan"],
+      variantTitle: "Dung tích",
+      variants: [
+        { label: "310ml (Quy đổi từ combo)", price: 138700, conventionalPrice: 140000, plasticSavedGrams: 90, isDefault: true }
+      ]
     },
-
-    // 13. Nước tẩy trang thuần chay (micellar-water)
     {
       id: "p51",
-      name: "Nước tẩy trang bí đao thuần chay chai thủy tinh 300ml",
-      category: ["skincare", "micellar-water", "sensitive-skin", "unisex"],
+      name: "Nước dưỡng tóc tinh dầu bưởi",
+      category: ["bath-body", "hair-care", "unisex"],
       icon: "💧",
-      storeId: "san_thuan_tu_nhien",
-      storeName: "Sàn Thuần Tự Nhiên Demo",
-      filters: ["plastic-free", "plant-based", "water-safe", "fair-price"],
-      ecoReason: "Chiết xuất bí đao & rau má hữu cơ không cồn, đóng chai thủy tinh tái sử dụng thay chai nhựa PET.",
-      plasticSavedGrams: 95,
-      price: 145000,
-      conventionalPrice: 140000,
-      note: "Thuần chay · Không cồn"
+      storeId: "san_xanh_mall",
+      storeName: "Sàn Xanh Mall Demo",
+      filters: ["plant-based", "water-safe"],
+      ecoReason: "Không cồn, không paraben; giúp tóc chắc khỏe và bồng bềnh.",
+      plasticSavedGrams: 70,
+      price: 165000,
+      conventionalPrice: 155000,
+      note: "Không cồn, không paraben · Giúp tóc chắc khỏe",
+      rating: 4.5,
+      soldCount: 1410,
+      publishedDate: "2026-12-23",
+      claims: ["peta_vegan"],
+      variantTitle: "Dung tích",
+      variants: [
+        { label: "140ml", price: 165000, conventionalPrice: 155000, plasticSavedGrams: 70, isDefault: true }
+      ]
     },
     {
       id: "p52",
-      name: "Nước tẩy trang hoa cúc dịu nhẹ túi refill 400ml",
-      category: ["skincare", "micellar-water", "sensitive-skin", "refill"],
-      icon: "💧",
+      name: "Xịt dưỡng tóc thảo mộc (bưởi, sả, gừng)",
+      category: ["bath-body", "hair-care", "unisex"],
+      icon: "🌱",
       storeId: "san_eco",
       storeName: "Sàn Eco Demo",
       filters: ["plant-based", "water-safe", "fair-price"],
-      ecoReason: "Công thức sinh học dễ phân hủy trong nguồn nước, túi chiết rót giảm 78% nhựa vỏ chai mới.",
-      plasticSavedGrams: 110,
-      price: 129000,
-      conventionalPrice: 135000,
-      note: "Tiết kiệm 78% nhựa bao bì"
-    },
-    {
-      id: "p53",
-      name: "Nước tẩy trang trà xanh & lô hội không hương liệu 250ml",
-      category: ["skincare", "micellar-water", "sensitive-skin", "travel", "unisex"],
-      icon: "💧",
-      storeId: "san_xanh_mall",
-      storeName: "Sàn Xanh Mall Demo",
-      filters: ["plastic-free", "plant-based", "water-safe"],
-      ecoReason: "Không paraben, không dầu khoáng và chai nhôm tái chế vòng kín giúp bảo quản tinh chất tự nhiên.",
-      plasticSavedGrams: 85,
-      price: 158000,
-      conventionalPrice: 145000,
-      note: "Chai nhôm tái chế 100%"
+      ecoReason: "Chiết xuất tinh dầu thiên nhiên chăm sóc da đầu hằng ngày.",
+      plasticSavedGrams: 60,
+      price: 60000,
+      conventionalPrice: 65000,
+      note: "Tinh dầu bưởi, sả, gừng · Giá dễ tiếp cận",
+      rating: 4.7,
+      soldCount: 520,
+      publishedDate: "2026-12-06",
+      claims: ["cosmos_natural", "ecocert_organic"],
+      variantTitle: "Dung tích",
+      variants: [
+        { label: "100ml", price: 60000, conventionalPrice: 65000, plasticSavedGrams: 60, isDefault: true }
+      ]
     },
 
-    // 14. Sữa rửa mặt thuần chay / dạng bánh (face-wash)
+    // --- 4. Chăm sóc cơ thể & dưỡng môi (STT 22–25) ---
+    {
+      id: "p53",
+      name: "Sữa tắm kem hương bơ hạt mỡ thuần chay",
+      category: ["bath-body", "body-care", "sensitive-skin"],
+      icon: "🛁",
+      storeId: "san_xanh_mall",
+      storeName: "Sàn Xanh Mall Demo",
+      filters: ["biodegradable", "plant-based", "water-safe"],
+      ecoReason: "Chuyển đổi hoàn toàn sang công thức thuần chay, cấp ẩm mịn da.",
+      plasticSavedGrams: 95,
+      price: 299000,
+      conventionalPrice: 265000,
+      note: "Chứng nhận The Vegan Society (Anh)",
+      rating: 4.5,
+      soldCount: 390,
+      publishedDate: "2026-12-11",
+      claims: ["vegan_society"],
+      variantTitle: "Dung tích",
+      variants: [
+        { label: "250ml", price: 299000, conventionalPrice: 265000, plasticSavedGrams: 95, isDefault: true }
+      ]
+    },
     {
       id: "p54",
-      name: "Gel rửa mặt tràm trà & nghệ dịu nhẹ chai thủy tinh 200ml",
-      category: ["skincare", "face-wash", "sensitive-skin", "unisex"],
-      icon: "🫧",
+      name: "Tẩy tế bào chết cơ thể cà phê & bơ ca cao",
+      category: ["bath-body", "body-care", "exfoliator"],
+      icon: "☕",
       storeId: "san_thuan_tu_nhien",
       storeName: "Sàn Thuần Tự Nhiên Demo",
-      filters: ["plastic-free", "plant-based", "water-safe", "fair-price"],
-      ecoReason: "Chất làm sạch gốc dừa không sulfate, không hạt vi nhựa và đựng trong chai thủy tinh tái nạp.",
-      plasticSavedGrams: 90,
-      price: 135000,
-      conventionalPrice: 130000,
-      note: "pH 5.5 dịu nhẹ"
+      filters: ["biodegradable", "plant-based", "water-safe", "fair-price"],
+      ecoReason: "Làm mịn da cơ thể bằng hạt cà phê tự nhiên, không vi nhựa.",
+      plasticSavedGrams: 115,
+      price: 125000,
+      conventionalPrice: 125000,
+      note: "Hạt cà phê Đắk Lắk & bơ ca cao · Không vi nhựa",
+      rating: 5.0,
+      soldCount: 1490,
+      publishedDate: "2026-12-24",
+      claims: ["peta_vegan"],
+      variantTitle: "Dung tích",
+      variants: [
+        { label: "200ml", price: 125000, conventionalPrice: 125000, plasticSavedGrams: 115, priceRange: "125.000₫ – 175.000₫", isDefault: true }
+      ]
     },
     {
       id: "p55",
-      name: "Bánh rửa mặt đất sét xanh & yến mạch không nhựa 75g",
-      category: ["skincare", "face-wash", "sensitive-skin", "travel", "unisex"],
-      icon: "🫧",
+      name: "Tẩy tế bào chết cơ thể đường thốt nốt",
+      category: ["bath-body", "body-care", "exfoliator"],
+      icon: "🍯",
       storeId: "san_eco",
       storeName: "Sàn Eco Demo",
-      filters: ["plastic-free", "biodegradable", "plant-based", "water-safe"],
-      ecoReason: "Cô đặc không nước bọc giấy kraft, thay thế 2 tuýp sữa rửa mặt nhựa và cực gọn khi đi du lịch.",
-      plasticSavedGrams: 120,
-      price: 118000,
-      conventionalPrice: 115000,
-      note: "Dùng được 2–3 tháng"
+      filters: ["biodegradable", "plant-based", "water-safe", "fair-price"],
+      ecoReason: "Hỗ trợ làm đều màu và mềm mại bề mặt da cơ thể.",
+      plasticSavedGrams: 110,
+      price: 130000,
+      conventionalPrice: 130000,
+      note: "Đường thốt nốt An Giang tự tan · Không vi nhựa",
+      rating: 4.8,
+      soldCount: 760,
+      publishedDate: "2026-12-19",
+      claims: ["peta_vegan"],
+      variantTitle: "Dung tích",
+      variants: [
+        { label: "200ml", price: 130000, conventionalPrice: 130000, plasticSavedGrams: 110, priceRange: "130.000₫ – 165.000₫", isDefault: true }
+      ]
     },
     {
       id: "p56",
-      name: "Sữa rửa mặt rau má & diếp cá túi refill 300ml",
-      category: ["skincare", "face-wash", "refill", "unisex"],
-      icon: "🫧",
-      storeId: "san_xanh_mall",
-      storeName: "Sàn Xanh Mall Demo",
-      filters: ["plant-based", "water-safe", "fair-price"],
-      ecoReason: "Chiết xuất thảo mộc canh tác hữu cơ, không vi nhựa gây hại sinh vật thủy sinh.",
-      plasticSavedGrams: 105,
-      price: 125000,
-      conventionalPrice: 128000,
-      note: "Giao nhanh 2h"
-    },
-
-    // 15. Kem chống nắng thân thiện rạn san hô (sunscreen)
-    {
-      id: "p57",
-      name: "Kem chống nắng vật lý SPF50+ thân thiện rạn san hô 50ml",
-      category: ["skincare", "sunscreen", "sensitive-skin", "travel", "unisex"],
-      icon: "☀️",
-      storeId: "san_xanh_mall",
-      storeName: "Sàn Xanh Mall Demo",
-      filters: ["plastic-free", "plant-based", "water-safe"],
-      ecoReason: "Không chứa Oxybenzone & Octinoxate gây tẩy trắng san hô, đựng trong tuýp nhôm tái chế.",
-      plasticSavedGrams: 75,
-      price: 245000,
-      conventionalPrice: 230000,
-      note: "Reef-safe · Không nano"
-    },
-    {
-      id: "p58",
-      name: "Sáp chống nắng khoáng chất dạng thỏi ống giấy SPF45",
-      category: ["skincare", "sunscreen", "travel", "unisex"],
-      icon: "☀️",
+      name: "Tẩy tế bào chết môi cà phê, dầu macca & bơ hạt mỡ",
+      category: ["bath-body", "lip-care", "unisex"],
+      icon: "💋",
       storeId: "san_thuan_tu_nhien",
       storeName: "Sàn Thuần Tự Nhiên Demo",
-      filters: ["plastic-free", "biodegradable", "plant-based", "water-safe"],
-      ecoReason: "Ống giấy kraft đẩy tay phân hủy sinh học, thành phần kẽm oxit khoáng an toàn cho biển và da bé.",
-      plasticSavedGrams: 95,
-      price: 215000,
-      conventionalPrice: 205000,
-      note: "Không nhựa 100%"
-    },
-    {
-      id: "p59",
-      name: "Kem chống nắng phổ rộng bí đao & trà xanh tuýp nhôm 60ml",
-      category: ["skincare", "sunscreen", "sensitive-skin", "unisex"],
-      icon: "☀️",
-      storeId: "san_eco",
-      storeName: "Sàn Eco Demo",
-      filters: ["plastic-free", "plant-based", "water-safe", "fair-price"],
-      ecoReason: "Bộ lọc khoáng thân thiện hệ sinh thái nước, tuýp nhôm tái chế thay thế tuýp nhựa đa lớp.",
-      plasticSavedGrams: 80,
-      price: 198000,
-      conventionalPrice: 195000,
-      note: "Kiềm dầu · Không nâng tông ảo"
-    },
-
-    // 16. Mặt nạ thiên nhiên phân hủy sinh học (face-mask)
-    {
-      id: "p60",
-      name: "Mặt nạ đất sét trắng & trà xanh hũ thủy tinh 100g",
-      category: ["skincare", "face-mask", "sensitive-skin", "unisex"],
-      icon: "🍃",
-      storeId: "san_thuan_tu_nhien",
-      storeName: "Sàn Thuần Tự Nhiên Demo",
-      filters: ["plastic-free", "plant-based", "water-safe", "fair-price"],
-      ecoReason: "Thay thế hàng chục gói mặt nạ giấy bọc nhôm-nhựa dùng 1 lần, hũ thủy tinh nắp tre tái dùng lâu dài.",
-      plasticSavedGrams: 140,
-      price: 165000,
-      conventionalPrice: 160000,
-      note: "Dùng được 20–25 lần đắp"
-    },
-    {
-      id: "p61",
-      name: "Bộ 5 mặt nạ sợi sinh học Tencel cấp ẩm rau má",
-      category: ["skincare", "face-mask", "sensitive-skin", "travel"],
-      icon: "🍃",
-      storeId: "san_eco",
-      storeName: "Sàn Eco Demo",
-      filters: ["biodegradable", "plant-based", "water-safe"],
-      ecoReason: "Phôi mặt nạ từ sợi cellulose gỗ bạch đàn tự phân hủy trong đất sau 4 tuần, không sợi polyester.",
-      plasticSavedGrams: 60,
-      price: 115000,
-      conventionalPrice: 105000,
-      note: "Phôi mặt nạ 100% tự hủy"
-    },
-    {
-      id: "p62",
-      name: "Mặt nạ nghệ Hưng Yên & mật ong hoa nhãn hũ thủy tinh 100g",
-      category: ["skincare", "face-mask", "unisex"],
-      icon: "🍃",
-      storeId: "san_xanh_mall",
-      storeName: "Sàn Xanh Mall Demo",
-      filters: ["plastic-free", "plant-based", "water-safe", "fair-price"],
-      ecoReason: "Nguyên liệu nông sản Việt sạch, không hạt scrub vi nhựa và hoàn toàn không bao bì nilon đơn lẻ.",
-      plasticSavedGrams: 135,
-      price: 155000,
-      conventionalPrice: 150000,
-      note: "Kèm cọ quét cán tre"
+      filters: ["biodegradable", "plant-based", "fair-price"],
+      ecoReason: "Không chứa sáp ong/thành phần động vật, làm mềm môi khô.",
+      plasticSavedGrams: 35,
+      price: 59000,
+      conventionalPrice: 60000,
+      note: "Dạng thỏi 5g tiện lợi · 100% thuần chay",
+      rating: 4.3,
+      soldCount: 830,
+      publishedDate: "2026-12-20",
+      claims: ["peta_vegan"],
+      variantTitle: "Quy cách",
+      variants: [
+        { label: "5g (Dạng thỏi)", price: 59000, conventionalPrice: 60000, plasticSavedGrams: 35, priceRange: "59.000₫ – 74.000₫", isDefault: true }
+      ]
     }
   ]
 };
-
-// Dữ liệu bổ sung cho sắp xếp "Mới nhất" và "Bán chạy"
-(function hydrateProductSortMeta() {
-  const curatedSold = {
-    p1: 1280,
-    p2: 1140,
-    p51: 980,
-    p27: 920,
-    p3: 860,
-    p6: 810,
-    p31: 760,
-    p57: 720,
-    p39: 685,
-    p16: 640,
-    p4: 590,
-    p47: 550,
-    p62: 515,
-    p18: 480,
-    p28: 465,
-    p54: 440,
-    p35: 420,
-    p41: 395,
-    p24: 380,
-    p14: 365
-  };
-
-  // Danh sách các sản phẩm mới lên kệ gần đây (xếp từ mới nhất)
-  const newestOrder = [
-    "p62", "p58", "p50", "p44", "p38", "p30", "p21", "p19", "p15",
-    "p61", "p55", "p49", "p42", "p36", "p29", "p25", "p17", "p13",
-    "p60", "p56", "p48", "p45", "p34", "p26", "p22", "p11", "p7"
-  ];
-  const newestRank = new Map(newestOrder.map((id, idx) => [id, idx]));
-  const baseDateMs = Date.parse("2026-12-25T12:00:00Z");
-  const dayMs = 24 * 60 * 60 * 1000;
-
-  SAMPLE_DATA.products.forEach((p, idx) => {
-    const numId = parseInt(String(p.id).replace(/\D/g, ""), 10) || (idx + 1);
-    if (typeof p.soldCount !== "number") {
-      p.soldCount = curatedSold[p.id] || (85 + ((numId * 53 + idx * 19) % 275));
-    }
-    if (!p.createdAt) {
-      const daysAgo = newestRank.has(p.id)
-        ? newestRank.get(p.id) * 2
-        : 60 + ((63 - numId) * 3);
-      p.createdAt = new Date(baseDateMs - daysAgo * dayMs).toISOString().slice(0, 10);
-    }
-  });
-})();

@@ -25,12 +25,16 @@ function storeIcon() {
 
 function cartRowHtml(row) {
   const product = row.product;
+  const variantChip = row.variantLabel
+    ? `<span class="cart-variant-chip">Phân loại: ${row.variantLabel}</span>`
+    : "";
   return `
-    <div class="cart-row" data-id="${product.id}" data-category="${getPrimaryCategory(product)}">
+    <div class="cart-row" data-id="${row.key}" data-product-id="${product.id}" data-category="${getPrimaryCategory(product)}">
       <div class="cart-product">
         <span class="cart-product-icon" aria-hidden="true">${product.icon}</span>
         <div>
-          <div class="cart-product-name">${product.name}</div>
+          <a href="product.html?id=${encodeURIComponent(product.id)}" class="cart-product-name">${product.name}</a>
+          ${variantChip}
           <div class="cart-product-note">${product.note}</div>
         </div>
       </div>
@@ -153,44 +157,6 @@ function cartGroupHtml(group) {
   `;
 }
 
-function cartSuggestHtml(groups) {
-  const inCart = new Set(CartStore.rows().map((r) => r.id));
-  const categories = new Set(
-    CartStore.rows().map((r) => getPrimaryCategory(r.product)).filter(Boolean)
-  );
-  const suggestions = SAMPLE_DATA.products
-    .filter((p) => categories.has(getPrimaryCategory(p)) && !inCart.has(p.id))
-    .slice(0, 3);
-
-  if (!suggestions.length) return "";
-
-  return `
-    <section class="cart-suggest">
-      <div class="cart-suggest-head">
-        <h2>Sản phẩm cùng loại</h2>
-        <span>${suggestions.length} sản phẩm</span>
-      </div>
-      ${suggestions
-        .map(
-          (p) => `
-        <div class="cart-suggest-row">
-          <span class="cart-suggest-icon" aria-hidden="true">${p.icon}</span>
-          <div>
-            <div class="cart-suggest-name">${p.name}</div>
-            <div class="cart-suggest-meta">${p.storeName} · giảm ${p.plasticSavedGrams} g nhựa</div>
-          </div>
-          <div class="cart-suggest-right">
-            <span class="cart-suggest-price">${CartStore.money(p.price)}</span>
-            <button type="button" class="btn btn-outline cart-suggest-add" data-add="${p.id}">Thêm</button>
-          </div>
-        </div>
-      `
-        )
-        .join("")}
-    </section>
-  `;
-}
-
 function cartSummaryHtml(groups) {
   const all = CartStore.totals();
 
@@ -285,7 +251,7 @@ function renderCartPage() {
 
   cartSummaryEl.hidden = false;
   cartMetaEl.textContent = `${all.units} sản phẩm · ${groups.length} gian hàng`;
-  cartLedgerEl.innerHTML = groups.map(cartGroupHtml).join("") + cartSuggestHtml(groups);
+  cartLedgerEl.innerHTML = groups.map(cartGroupHtml).join("");
   cartSummaryEl.innerHTML = cartSummaryHtml(groups);
 }
 
@@ -345,13 +311,6 @@ function confirmStorePurchase(storeId) {
 
 // Sự kiện trên danh sách giỏ
 cartLedgerEl.addEventListener("click", (event) => {
-  const addBtn = event.target.closest("[data-add]");
-  if (addBtn) {
-    CartStore.add(addBtn.dataset.add, 1);
-    renderCartPage();
-    return;
-  }
-
   const modeBtn = event.target.closest("[data-mode]");
   if (modeBtn) {
     Delivery.setMode(modeBtn.dataset.store, modeBtn.dataset.mode);

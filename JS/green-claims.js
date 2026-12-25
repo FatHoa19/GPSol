@@ -141,7 +141,7 @@ const GreenClaims = (function () {
       status: "verified",
       statusLabel: "Đã kiểm chứng",
       theme: "compost",
-      title: "OK Compost Industrial",
+      title: "TUV OK Compost INDUSTRIAL",
       emblem: { code: "EN", sub: "13432", tone: "compost" },
       summary: "Đạt chuẩn châu Âu EN 13432 về phân hủy sinh học hoàn toàn trong điều kiện ủ công nghiệp, không để lại vi nhựa.",
       scheme: {
@@ -234,7 +234,7 @@ const GreenClaims = (function () {
       status: "verified",
       statusLabel: "Đã kiểm chứng",
       theme: "compost",
-      title: "Tự hủy tự nhiên tại nhà",
+      title: "TUV OK Compost HOME",
       emblem: { code: "HOME", sub: "COMPOST", tone: "compost" },
       summary: "Vật liệu hữu cơ thuần tự nhiên (tre, gỗ mộc, xơ mướp, sáp ong, giấy nguyên sinh) phân hủy trực tiếp trong đất vườn.",
       scheme: {
@@ -266,7 +266,7 @@ const GreenClaims = (function () {
       status: "verified",
       statusLabel: "Đã kiểm chứng",
       theme: "material",
-      title: "FSC® 100% · Gỗ & Tre Mộc",
+      title: "FSC® (Nguồn rừng bền vững)",
       emblem: { code: "FSC", sub: "100%", tone: "material" },
       summary: "Nguyên liệu tre và gỗ rừng trồng được quản lý bền vững chuẩn FSC®, thay thế hoàn toàn thân nhựa dùng một lần.",
       scheme: {
@@ -328,8 +328,8 @@ const GreenClaims = (function () {
       status: "verified",
       statusLabel: "Đã kiểm chứng",
       theme: "material",
-      title: "Cotton Tự Nhiên · 0% Polyester",
-      emblem: { code: "GOTS", sub: "COTTON", tone: "material" },
+      title: "GOTS / OEKO-TEX Standard 100",
+      emblem: { code: "GOTS", sub: "OEKO", tone: "material" },
       summary: "Sợi bông tự nhiên chuẩn GOTS / OEKO-TEX, không pha sợi polyester hay nylon phát tán vi nhựa khi giặt.",
       scheme: {
         org: "Global Organic Textile Standard (GOTS)",
@@ -601,6 +601,720 @@ const GreenClaims = (function () {
         auditNote: "Giá tham chiếu được tổng hợp từ trung bình giá các sản phẩm nhựa/phổ thông bán chạy cùng quy cách."
       },
       howVerified: "Hệ thống GPSol tự động đối chiếu giá niêm yết của gian hàng với giỏ sản phẩm phổ thông tham chiếu và hiển thị công khai mức chênh lệch."
+    },
+
+    // --- CHỨNG NHẬN QUỐC TẾ TỪ DANH MỤC MỸ PHẨM XANH & GIA DỤNG HỮU CƠ ---
+    peta_vegan: {
+      id: "peta_vegan",
+      greenTag: "plant-based",
+      type: "certification",
+      typeLabel: "Chứng nhận quốc tế",
+      status: "verified",
+      statusLabel: "Đã kiểm chứng",
+      theme: "botanical",
+      title: "PETA Cruelty-Free & Vegan",
+      emblem: { code: "PETA", sub: "VEGAN", tone: "botanical" },
+      summary: "Không thử nghiệm trên động vật và 100% không chứa thành phần có nguồn gốc động vật theo chuẩn PETA.",
+      scheme: {
+        org: "PETA (Hoa Kỳ / Quốc tế)",
+        standardCode: "PETA Beauty Without Bunnies",
+        name: "Chứng nhận thuần chay & không thử nghiệm trên động vật",
+        definition: "Chương trình Beauty Without Bunnies của PETA xác nhận sản phẩm và toàn bộ chuỗi cung ứng nguyên liệu không thử nghiệm trên động vật và hoàn toàn thuần chay.",
+        criteria: [
+          "100% không thử nghiệm trên động vật ở mọi công đoạn nguyên liệu lẫn thành phẩm.",
+          "Không sử dụng sáp ong, mỡ cừu, collagen động vật hay chiết xuất có nguồn gốc động vật.",
+          "Minh bạch hồ sơ nhà cung cấp nguyên liệu thực vật."
+        ],
+        validUntil: "12/2027"
+      },
+      evidence: {
+        classification: "Chứng nhận quốc tế PETA Cruelty-Free & Vegan",
+        docTitle: "Hồ sơ công bố thuần chay & xác nhận không thử nghiệm động vật",
+        auditNote: "Đã đối chiếu chứng nhận PETA và bảng thành phần thuần thực vật."
+      },
+      howVerified: "PETA thẩm định cam kết của nhãn hàng và toàn bộ nhà cung cấp nguyên liệu trước khi cấp quyền sử dụng biểu trưng."
+    },
+
+    vegan_society: {
+      id: "vegan_society",
+      greenTag: "plant-based",
+      type: "certification",
+      typeLabel: "Chứng nhận quốc tế",
+      status: "verified",
+      statusLabel: "Đã kiểm chứng",
+      theme: "botanical",
+      title: "The Vegan Society",
+      emblem: { code: "VEGAN", sub: "UK", tone: "botanical" },
+      summary: "Chứng nhận sản phẩm thuần chay chuẩn quốc tế nghiêm ngặt từ The Vegan Society (Anh).",
+      scheme: {
+        org: "The Vegan Society (Vương quốc Anh)",
+        standardCode: "Vegan Trademark",
+        name: "Tiêu chuẩn sản phẩm thuần chay The Vegan Society",
+        definition: "Một trong những chứng nhận thuần chay lâu đời và khắt khe nhất thế giới, kiểm tra cả nguyên liệu, chất trợ gia công và nguy cơ nhiễm chéo trong dây chuyền.",
+        criteria: [
+          "Không chứa bất kỳ thành phần hoặc phụ phẩm nào từ động vật.",
+          "Không thử nghiệm trên động vật do hãng hoặc bên thứ ba thực hiện.",
+          "Kiểm soát dây chuyền sản xuất tránh nhiễm chéo thành phần động vật."
+        ],
+        validUntil: "12/2027"
+      },
+      evidence: {
+        classification: "Nhãn hiệu chứng nhận The Vegan Society",
+        docTitle: "Chứng nhận Vegan Trademark & bảng thành phần INCI",
+        auditNote: "Đã xác nhận công thức thuần chay hoàn toàn và tiêu chuẩn an toàn da."
+      },
+      howVerified: "Đội ngũ thẩm định The Vegan Society kiểm tra chi tiết từng nguyên liệu đầu vào cho từng SKU đăng ký."
+    },
+
+    leaping_bunny: {
+      id: "leaping_bunny",
+      greenTag: "plant-based",
+      type: "certification",
+      typeLabel: "Chứng nhận quốc tế",
+      status: "verified",
+      statusLabel: "Đã kiểm chứng",
+      theme: "botanical",
+      title: "Leaping Bunny",
+      emblem: { code: "CFI", sub: "CRUELTY-FREE", tone: "botanical" },
+      summary: "Tiêu chuẩn vàng toàn cầu về không thử nghiệm trên động vật do Cruelty Free International quản lý.",
+      scheme: {
+        org: "Cruelty Free International (Quốc tế)",
+        standardCode: "Leaping Bunny Standard",
+        name: "Chứng nhận không thử nghiệm trên động vật Leaping Bunny",
+        definition: "Leaping Bunny yêu cầu doanh nghiệp thiết lập hệ thống giám sát nhà cung cấp liên tục và chấp nhận kiểm toán độc lập định kỳ.",
+        criteria: [
+          "Áp dụng ngày chốt cố định (Fixed Cut-off Date) cấm hoàn toàn thử nghiệm động vật.",
+          "Giám sát định kỳ toàn bộ nhà cung cấp nguyên liệu theo chuỗi.",
+          "Chấp nhận kiểm toán độc lập xác minh tuân thủ."
+        ],
+        validUntil: "12/2027"
+      },
+      evidence: {
+        classification: "Tiêu chuẩn quốc tế Leaping Bunny",
+        docTitle: "Hồ sơ tuân thủ không thử nghiệm động vật Cruelty Free International",
+        auditNote: "Áp dụng theo tiêu chuẩn ngành mỹ phẩm nhân đạo quốc tế."
+      },
+      howVerified: "Cruelty Free International thẩm định và kiểm toán độc lập chuỗi cung ứng nguyên liệu."
+    },
+
+    cosmos_organic: {
+      id: "cosmos_organic",
+      greenTag: "plant-based",
+      type: "certification",
+      typeLabel: "Chứng nhận quốc tế",
+      status: "verified",
+      statusLabel: "Đã kiểm chứng",
+      theme: "botanical",
+      title: "COSMOS Organic",
+      emblem: { code: "COSMOS", sub: "ORGANIC", tone: "botanical" },
+      summary: "Mỹ phẩm hữu cơ đạt tỷ lệ nguyên liệu nông nghiệp hữu cơ quy định theo tiêu chuẩn châu Âu COSMOS.",
+      scheme: {
+        org: "COSMOS-standard (Châu Âu)",
+        standardCode: "COSMOS-ORGANIC",
+        name: "Chứng nhận mỹ phẩm hữu cơ COSMOS Organic",
+        definition: "Tiêu chuẩn thống nhất châu Âu do Ecocert, BDIH, Soil Association, Cosmebio và ICEA xây dựng cho mỹ phẩm hữu cơ.",
+        criteria: [
+          "Tối thiểu 95% nguyên liệu thực vật chế biến vật lý là hữu cơ.",
+          "Không chứa paraben, phenoxyethanol, hương liệu tổng hợp hay vi nhựa.",
+          "Bao bì hướng tới tối giản, tái chế hoặc tái nạp."
+        ],
+        validUntil: "12/2027"
+      },
+      evidence: {
+        classification: "Tiêu chuẩn hữu cơ châu Âu COSMOS Organic",
+        docTitle: "Hồ sơ thành phần hữu cơ & quy trình sản xuất xanh COSMOS",
+        auditNote: "Đáp ứng tiêu chuẩn minh bạch thành phần hữu cơ và quy trình chế biến sạch."
+      },
+      howVerified: "Tổ chức chứng nhận được COSMOS ủy quyền (như Ecocert) kiểm tra định kỳ hằng năm."
+    },
+
+    cosmos_natural: {
+      id: "cosmos_natural",
+      greenTag: "plant-based",
+      type: "certification",
+      typeLabel: "Chứng nhận quốc tế",
+      status: "verified",
+      statusLabel: "Đã kiểm chứng",
+      theme: "botanical",
+      title: "COSMOS Natural",
+      emblem: { code: "COSMOS", sub: "NATURAL", tone: "botanical" },
+      summary: "Mỹ phẩm nguồn gốc tự nhiên, quy trình chế biến xanh và bao bì thân thiện môi trường chuẩn COSMOS.",
+      scheme: {
+        org: "COSMOS-standard (Châu Âu)",
+        standardCode: "COSMOS-NATURAL",
+        name: "Chứng nhận mỹ phẩm tự nhiên COSMOS Natural",
+        definition: "Đảm bảo nguyên liệu có nguồn gốc tự nhiên, cấm các hóa chất hóa dầu gây hại và yêu cầu bao bì thân thiện môi trường.",
+        criteria: [
+          "Thành phần nguồn gốc tự nhiên chiếm tỷ lệ chủ đạo theo quy chuẩn COSMOS.",
+          "Quy trình chiết xuất xanh, hạn chế phát thải và nước thải độc hại.",
+          "Không chứa thành phần GMO hay chất bảo quản tổng hợp bị cấm."
+        ],
+        validUntil: "12/2027"
+      },
+      evidence: {
+        classification: "Tiêu chuẩn mỹ phẩm tự nhiên châu Âu COSMOS Natural",
+        docTitle: "Hồ sơ tỷ lệ nguồn gốc tự nhiên & đánh giá bao bì COSMOS",
+        auditNote: "Đối chiếu bảng thành phần nguồn gốc thực vật và tiêu chuẩn bao bì giảm nhựa."
+      },
+      howVerified: "Đơn vị chứng nhận quốc tế kiểm tra công thức, quy trình sản xuất và bao bì."
+    },
+
+    ewg_verified: {
+      id: "ewg_verified",
+      greenTag: "water-safe",
+      type: "certification",
+      typeLabel: "Chứng nhận quốc tế",
+      status: "verified",
+      statusLabel: "Đã kiểm chứng",
+      theme: "water",
+      title: "EWG Verified",
+      emblem: { code: "EWG", sub: "SAFE", tone: "water" },
+      summary: "Đáp ứng tiêu chuẩn minh bạch thành phần và an toàn sức khỏe nghiêm ngặt của Environmental Working Group (Mỹ).",
+      scheme: {
+        org: "Environmental Working Group (Hoa Kỳ)",
+        standardCode: "EWG VERIFIED™",
+        name: "Chứng nhận minh bạch thành phần & an toàn sức khỏe EWG",
+        definition: "EWG đánh giá độc tính từng thành phần mỹ phẩm dựa trên cơ sở dữ liệu Skin Deep, loại bỏ hoàn toàn các chất gây lo ngại cho sức khỏe và môi trường.",
+        criteria: [
+          "Không chứa thành phần nằm trong danh sách cấm hoặc hạn chế của EWG.",
+          "Công khai đầy đủ 100% thành phần kể cả hương liệu tự nhiên.",
+          "Tuân thủ thực hành sản xuất tốt (GMP) đảm bảo độ tinh khiết."
+        ],
+        validUntil: "12/2027"
+      },
+      evidence: {
+        classification: "Tiêu chuẩn an toàn thành phần EWG Verified",
+        docTitle: "Báo cáo rà soát bảng thành phần INCI theo thang EWG",
+        auditNote: "Không chứa các chất gây kích ứng mạnh hay hóa chất bền vững trong nguồn nước."
+      },
+      howVerified: "Đội ngũ nhà khoa học độc chất học EWG thẩm định đầy đủ bảng thành phần và quy trình sản xuất."
+    },
+
+    reef_friendly_sunscreen: {
+      id: "reef_friendly_sunscreen",
+      greenTag: "water-safe",
+      type: "certification",
+      typeLabel: "Tiêu chuẩn quốc tế",
+      status: "verified",
+      statusLabel: "Đã kiểm chứng",
+      theme: "water",
+      title: "Reef-Friendly / Ocean-Safe",
+      emblem: { code: "REEF", sub: "SAFE", tone: "water" },
+      summary: "Không chứa màng lọc hóa học gây hại rạn san hô (oxybenzone, octinoxate), an toàn cho hệ sinh thái biển.",
+      scheme: {
+        org: "Tiêu chuẩn ngành kem chống nắng thân thiện biển",
+        standardCode: "REEF-SAFE · OCEAN-SAFE",
+        name: "Tiêu chuẩn chống nắng an toàn cho rạn san hô & nguồn nước",
+        definition: "Loại trừ các bộ lọc UV hóa học như oxybenzone và octinoxate vốn gây tẩy trắng rạn san hô và ô nhiễm hệ thủy sinh.",
+        criteria: [
+          "0% Oxybenzone và 0% Octinoxate trong công thức chống nắng.",
+          "Bảo vệ phổ rộng SPF 50+ PA++++ với công thức thuần chay dịu nhẹ.",
+          "Giảm thiểu tồn dư hóa học trôi ra nguồn nước sinh hoạt và biển."
+        ],
+        validUntil: "12/2027"
+      },
+      evidence: {
+        classification: "Tiêu chuẩn công thức chống nắng thân thiện hệ thủy sinh",
+        docTitle: "Bảng thành phần màng lọc UV thân thiện môi trường nước",
+        auditNote: "Đã kiểm tra danh mục màng lọc chống nắng không chứa chất gây hại san hô."
+      },
+      howVerified: "Đối chiếu công thức màng lọc UV công bố với danh mục hạn chế Reef-Safe quốc tế."
+    },
+
+    ecocert_ecodetergent: {
+      id: "ecocert_ecodetergent",
+      greenTag: "plant-based",
+      type: "certification",
+      typeLabel: "Chứng nhận quốc tế",
+      status: "verified",
+      statusLabel: "Đã kiểm chứng",
+      theme: "botanical",
+      title: "Ecocert (Ecodetergent)",
+      emblem: { code: "ECO", sub: "CERT", tone: "botanical" },
+      summary: "Chứng nhận chất tẩy rửa sinh học & hóa phẩm gia dụng gốc thực vật do Ecocert (Pháp) cấp.",
+      scheme: {
+        org: "Ecocert (Pháp)",
+        standardCode: "ECOCERT Ecodetergent",
+        name: "Chứng nhận chất tẩy rửa sinh học thân thiện môi trường",
+        definition: "Ecocert Ecodetergent yêu cầu sản phẩm tẩy rửa sử dụng nguyên liệu có nguồn gốc tự nhiên, dễ phân hủy sinh học và bảo vệ nguồn nước.",
+        criteria: [
+          "Ưu tiên tối đa nguyên liệu nguồn gốc thực vật tái tạo (bồ hòn, enzyme, tinh dầu).",
+          "Chất hoạt động bề mặt dễ phân hủy sinh học, giảm độc tính thủy sinh.",
+          "Quy trình sản xuất và bao bì được kiểm soát tác động môi trường."
+        ],
+        validUntil: "12/2027"
+      },
+      evidence: {
+        classification: "Chứng nhận Ecocert Ecodetergent",
+        docTitle: "Hồ sơ chứng nhận thành phần tẩy rửa sinh học Ecocert",
+        auditNote: "Đã đối chiếu công thức gốc thực vật không chứa hóa chất tẩy rửa gốc dầu mỏ mạnh."
+      },
+      howVerified: "Tổ chức chứng nhận độc lập Ecocert kiểm toán nguồn nguyên liệu và nhà máy sản xuất định kỳ."
+    },
+
+    epa_safer_choice: {
+      id: "epa_safer_choice",
+      greenTag: "water-safe",
+      type: "certification",
+      typeLabel: "Chứng nhận quốc tế",
+      status: "verified",
+      statusLabel: "Đã kiểm chứng",
+      theme: "water",
+      title: "EPA Safer Choice",
+      emblem: { code: "EPA", sub: "SAFER", tone: "water" },
+      summary: "Tiêu chuẩn hóa phẩm làm sạch an toàn cho sức khỏe gia đình & môi trường của EPA (Hoa Kỳ).",
+      scheme: {
+        org: "Cơ quan Bảo vệ Môi trường Hoa Kỳ (EPA)",
+        standardCode: "EPA Safer Choice",
+        name: "Nhãn hóa phẩm làm sạch an toàn EPA Safer Choice",
+        definition: "Đánh giá từng thành phần hóa học theo tiêu chí an toàn cho con người và hệ thủy sinh mà vẫn đảm bảo hiệu quả làm sạch.",
+        criteria: [
+          "Mọi thành phần phải đạt ngưỡng an toàn độc tính cho người và sinh vật nước.",
+          "Không sử dụng chất tẩy clo gắt hay dung môi bay hơi gây hại hô hấp.",
+          "Bao bì và pH sản phẩm an toàn trong sử dụng gia đình hằng ngày."
+        ],
+        validUntil: "12/2027"
+      },
+      evidence: {
+        classification: "Tiêu chuẩn hóa phẩm an toàn EPA Safer Choice",
+        docTitle: "Hồ sơ đánh giá an toàn thành phần tẩy rửa gia dụng",
+        auditNote: "Đối chiếu tiêu chí an toàn cho sức khỏe gia đình và nguồn nước thải."
+      },
+      howVerified: "Chuyên gia EPA thẩm định toàn bộ thành phần hóa học và hiệu quả làm sạch thực tế."
+    },
+
+    usda_biobased: {
+      id: "usda_biobased",
+      greenTag: "plant-based",
+      type: "certification",
+      typeLabel: "Chứng nhận quốc tế",
+      status: "verified",
+      statusLabel: "Đã kiểm chứng",
+      theme: "botanical",
+      title: "USDA BioBased",
+      emblem: { code: "USDA", sub: "BIO", tone: "botanical" },
+      summary: "Xác nhận hàm lượng nguyên liệu sinh học thực vật tái tạo thay thế hóa dầu theo chuẩn USDA (Mỹ).",
+      scheme: {
+        org: "Bộ Nông nghiệp Hoa Kỳ (USDA)",
+        standardCode: "USDA Certified Biobased",
+        name: "Chứng nhận sản phẩm gốc sinh học USDA BioBased",
+        definition: "Đo lường chính xác tỷ lệ carbon sinh học có nguồn gốc từ thực vật nông nghiệp thay vì dầu mỏ thông qua phương pháp thử nghiệm ASTM D6866.",
+        criteria: [
+          "Đạt tỷ lệ tối thiểu hàm lượng sinh học theo quy định của từng nhóm sản phẩm.",
+          "Giảm phát thải carbon hóa thạch nhờ nguồn nguyên liệu thực vật tái tạo.",
+          "Kiểm nghiệm độc lập tỷ lệ carbon sinh học."
+        ],
+        validUntil: "12/2027"
+      },
+      evidence: {
+        classification: "Chứng nhận hàm lượng sinh học USDA BioBased",
+        docTitle: "Hồ sơ tỷ lệ nguyên liệu gốc thực vật USDA BioBased",
+        auditNote: "Xác nhận tỷ lệ cao chiết xuất thực vật trong công thức tẩy rửa gia dụng."
+      },
+      howVerified: "Phòng thí nghiệm độc lập đo tỷ lệ carbon sinh học theo chuẩn ASTM D6866 cho USDA."
+    },
+
+    eu_ecolabel: {
+      id: "eu_ecolabel",
+      greenTag: "water-safe",
+      type: "certification",
+      typeLabel: "Chứng nhận quốc tế",
+      status: "verified",
+      statusLabel: "Đã kiểm chứng",
+      theme: "water",
+      title: "EU Ecolabel",
+      emblem: { code: "EU", sub: "ECO", tone: "water" },
+      summary: "Nhãn sinh thái chính thức của Ủy ban Châu Âu cho chất tẩy rửa và sản phẩm tiêu dùng xanh.",
+      scheme: {
+        org: "Ủy ban Châu Âu (European Commission)",
+        standardCode: "EU Ecolabel",
+        name: "Nhãn sinh thái châu Âu EU Ecolabel",
+        definition: "Đánh giá toàn bộ vòng đời sản phẩm từ nguồn nguyên liệu, năng lượng sản xuất, khả năng phân hủy sinh học cho đến bao bì thải bỏ.",
+        criteria: [
+          "Hạn chế tối đa hóa chất gây hại hệ thủy sinh và nguồn nước thải.",
+          "Khả năng phân hủy sinh học cao của hoạt chất tẩy rửa.",
+          "Giảm thiểu chất thải bao bì và tối ưu định lượng sử dụng."
+        ],
+        validUntil: "12/2027"
+      },
+      evidence: {
+        classification: "Nhãn sinh thái châu Âu EU Ecolabel",
+        docTitle: "Hồ sơ tiêu chuẩn sinh thái vòng đời sản phẩm EU",
+        auditNote: "Đáp ứng tiêu chuẩn giảm tải hóa chất và bảo vệ hệ sinh thái nước."
+      },
+      howVerified: "Cơ quan có thẩm quyền tại EU thẩm định hồ sơ vòng đời và kiểm nghiệm hiệu suất."
+    },
+
+    bpi_compostable: {
+      id: "bpi_compostable",
+      greenTag: "biodegradable",
+      type: "certification",
+      typeLabel: "Chứng nhận quốc tế",
+      status: "verified",
+      statusLabel: "Đã kiểm chứng",
+      theme: "compost",
+      title: "BPI Compostable",
+      emblem: { code: "BPI", sub: "ASTM", tone: "compost" },
+      summary: "Chứng nhận bao bì & nhựa sinh học phân hủy hoàn toàn chuẩn Mỹ (ASTM D6400 / D6868), không PFAS.",
+      scheme: {
+        org: "Biodegradable Products Institute (Mỹ)",
+        standardCode: "ASTM D6400 · BPI",
+        name: "Chứng nhận bao bì phân hủy sinh học BPI Compostable",
+        definition: "BPI kiểm nghiệm độc lập khả năng phân hủy sinh học hoàn toàn thành mùn hữu cơ an toàn và yêu cầu không bổ sung hóa chất chống thấm PFAS.",
+        criteria: [
+          "Phân hủy sinh học hoàn toàn không để lại mảnh vi nhựa.",
+          "Không chứa hóa chất flo PFAS và kim loại nặng vượt ngưỡng.",
+          "Đảm bảo an toàn cho đất trồng sau quá trình ủ compost."
+        ],
+        validUntil: "12/2027"
+      },
+      evidence: {
+        classification: "Chứng nhận BPI Compostable (Mỹ)",
+        docTitle: "Chứng nhận ASTM D6400 & kết quả kiểm nghiệm không PFAS",
+        auditNote: "Đã xác nhận vật liệu sinh học đạt chuẩn phân hủy hoàn toàn."
+      },
+      howVerified: "Phòng thử nghiệm được BPI công nhận kiểm nghiệm trực tiếp mẫu vật liệu."
+    },
+
+    tcvn_13114: {
+      id: "tcvn_13114",
+      greenTag: "biodegradable",
+      type: "certification",
+      typeLabel: "Chứng nhận quốc gia",
+      status: "verified",
+      statusLabel: "Đã kiểm chứng",
+      theme: "compost",
+      title: "TCVN 13114 · Tự hủy Việt Nam",
+      emblem: { code: "TCVN", sub: "13114", tone: "compost" },
+      summary: "Tiêu chuẩn Quốc gia Việt Nam về túi/nhựa phân hủy sinh học hoàn toàn, không để lại hạt vi nhựa.",
+      scheme: {
+        org: "Tổng cục Tiêu chuẩn Đo lường Chất lượng Việt Nam",
+        standardCode: "TCVN 13114:2020",
+        name: "Tiêu chuẩn Quốc gia về nhựa phân hủy sinh học hoàn toàn",
+        definition: "Quy định các chỉ tiêu kỹ thuật và phương pháp thử đối với nhựa và túi phân hủy sinh học hoàn toàn tại Việt Nam, tương thích chuẩn quốc tế EN 13432 / ASTM D6400.",
+        criteria: [
+          "Phân hủy sinh học hoàn toàn thành CO₂, nước và sinh khối hữu cơ.",
+          "Không chứa nhựa PE/PP thông thường gây tồn dư vi nhựa.",
+          "Kiểm soát nghiêm ngặt hàm lượng kim loại nặng và độc tính sinh thái."
+        ],
+        validUntil: "12/2027"
+      },
+      evidence: {
+        classification: "Chứng nhận hợp chuẩn TCVN 13114",
+        docTitle: "Giấy chứng nhận hợp chuẩn TCVN 13114 & phiếu thử nghiệm",
+        auditNote: "Đã đối chiếu mã chứng nhận phân hủy sinh học hoàn toàn trên SKU."
+      },
+      howVerified: "Tổ chức chứng nhận hợp chuẩn tại Việt Nam kiểm nghiệm và cấp chứng chỉ theo lô."
+    },
+
+    haccp_iso_quality: {
+      id: "haccp_iso_quality",
+      greenTag: "water-safe",
+      type: "certification",
+      typeLabel: "Chứng nhận quốc tế",
+      status: "verified",
+      statusLabel: "Đã kiểm chứng",
+      theme: "durability",
+      title: "HACCP CODEX 2020 & ISO 9001:2015",
+      emblem: { code: "ISO", sub: "HACCP", tone: "durability" },
+      summary: "Hệ thống quản lý chất lượng & kiểm soát an toàn sản xuất đạt chuẩn quốc tế HACCP CODEX 2020 và ISO 9001:2015.",
+      scheme: {
+        org: "Tổ chức kiểm định quốc tế (ISO / Codex Alimentarius)",
+        standardCode: "CXC 1-1969 · ISO 9001:2015",
+        name: "Chứng nhận hệ thống an toàn sản xuất & quản lý chất lượng",
+        definition: "Kiểm soát chặt chẽ các mối nguy trong quy trình lên men enzyme, chiết rót và đóng gói nhằm đảm bảo độ ổn định, tinh khiết và an toàn cho người tiêu dùng.",
+        criteria: [
+          "Kiểm soát điểm tới hạn (HACCP) trong toàn bộ quy trình lên men và đóng gói.",
+          "Truy xuất nguồn gốc lô sản xuất và nguyên liệu minh bạch.",
+          "Duy trì kiểm tra chất lượng đồng nhất theo ISO 9001:2015."
+        ],
+        validUntil: "12/2027"
+      },
+      evidence: {
+        classification: "Chứng chỉ HACCP CODEX 2020 & ISO 9001:2015",
+        docTitle: "Chứng nhận hệ thống quản lý an toàn sản xuất nhà máy",
+        auditNote: "Nhà máy sản xuất đã được đánh giá chứng nhận định kỳ bởi tổ chức kiểm định độc lập."
+      },
+      howVerified: "Tổ chức chứng nhận quốc tế đánh giá trực tiếp nhà xưởng và hồ sơ kiểm soát chất lượng."
+    },
+
+    iso_22716_gmp: {
+      id: "iso_22716_gmp",
+      greenTag: "water-safe",
+      type: "certification",
+      typeLabel: "Chứng nhận quốc tế",
+      status: "verified",
+      statusLabel: "Đã kiểm chứng",
+      theme: "durability",
+      title: "ISO 22716 (GMP Mỹ phẩm)",
+      emblem: { code: "GMP", sub: "22716", tone: "durability" },
+      summary: "Tiêu chuẩn Thực hành sản xuất tốt (GMP) quốc tế dành cho mỹ phẩm, nước rửa tay và chăm sóc cá nhân.",
+      scheme: {
+        org: "Tổ chức Tiêu chuẩn hóa Quốc tế (ISO)",
+        standardCode: "ISO 22716:2007",
+        name: "Thực hành sản xuất tốt (GMP) cho ngành mỹ phẩm",
+        definition: "Quy định nghiêm ngặt về vệ sinh nhà xưởng, kiểm nghiệm vi sinh, bảo quản nguyên liệu và kiểm soát chất lượng cho sản phẩm tiếp xúc trực tiếp với da.",
+        criteria: [
+          "Quy trình sản xuất vô trùng, kiểm soát chỉ tiêu vi sinh và kim loại nặng.",
+          "Truy xuất lô nguyên liệu và thành phẩm theo tiêu chuẩn mỹ phẩm.",
+          "Đảm bảo tính ổn định và an toàn cho da nhạy cảm."
+        ],
+        validUntil: "12/2027"
+      },
+      evidence: {
+        classification: "Tiêu chuẩn sản xuất mỹ phẩm ISO 22716",
+        docTitle: "Chứng nhận nhà máy đạt chuẩn GMP mỹ phẩm ISO 22716",
+        auditNote: "Áp dụng cho sản phẩm nước rửa tay hữu cơ và chăm sóc cá nhân."
+      },
+      howVerified: "Đơn vị kiểm định ISO đánh giá định kỳ cơ sở sản xuất và hồ sơ công bố sản phẩm."
+    },
+
+    fda_lfgb_food_contact: {
+      id: "fda_lfgb_food_contact",
+      greenTag: "plastic-free",
+      type: "certification",
+      typeLabel: "Chứng nhận quốc tế",
+      status: "verified",
+      statusLabel: "Đã kiểm chứng",
+      theme: "material",
+      title: "FDA Food Contact / LFGB (Đức)",
+      emblem: { code: "FDA", sub: "LFGB", tone: "material" },
+      summary: "Vật dụng tiếp xúc thực phẩm (inox 304/316, ống hút thực vật, vải sáp ong) đạt chuẩn an toàn FDA (Mỹ) & LFGB (Đức).",
+      scheme: {
+        org: "FDA (Hoa Kỳ) & LFGB (CHLB Đức)",
+        standardCode: "FDA 21 CFR · LFGB",
+        name: "Chứng nhận vật liệu an toàn tiếp xúc thực phẩm",
+        definition: "Kiểm định khắt khe khả năng thôi nhiễm hóa chất, mùi vị và kim loại nặng khi vật liệu tiếp xúc trực tiếp với đồ uống nóng/lạnh hoặc thực phẩm tươi sống.",
+        criteria: [
+          "100% không chứa BPA, Phthalate hay kim loại nặng vượt ngưỡng an toàn.",
+          "Không biến đổi mùi vị hay thôi nhiễm hóa chất khi gặp nhiệt độ nóng/lạnh.",
+          "An toàn tái sử dụng hoặc tiếp xúc trực tiếp với thực phẩm."
+        ],
+        validUntil: "12/2027"
+      },
+      evidence: {
+        classification: "Tiêu chuẩn tiếp xúc thực phẩm FDA & LFGB",
+        docTitle: "Kết quả thử nghiệm an toàn tiếp xúc thực phẩm",
+        auditNote: "Xác nhận vật liệu đạt chuẩn an toàn thực phẩm quốc tế."
+      },
+      howVerified: "Phòng thử nghiệm đạt chuẩn quốc tế thực hiện kiểm nghiệm thôi nhiễm vật liệu tiếp xúc thực phẩm."
+    },
+
+    grs_recycled: {
+      id: "grs_recycled",
+      greenTag: "durable",
+      type: "certification",
+      typeLabel: "Chứng nhận quốc tế",
+      status: "verified",
+      statusLabel: "Đã kiểm chứng",
+      theme: "durability",
+      title: "GRS (Global Recycled Standard)",
+      emblem: { code: "GRS", sub: "RECYCLE", tone: "durability" },
+      summary: "Tiêu chuẩn tái chế toàn cầu của Textile Exchange kiểm chứng hàm lượng vật liệu tái chế và quy trình xanh.",
+      scheme: {
+        org: "Textile Exchange (Quốc tế)",
+        standardCode: "GRS 4.0",
+        name: "Tiêu chuẩn Vật liệu Tái chế Toàn cầu",
+        definition: "Xác minh nguồn gốc vật liệu tái chế theo chuỗi hành trình, đồng thời kiểm soát hóa chất an toàn và tiêu chuẩn môi trường xã hội tại nhà máy.",
+        criteria: [
+          "Truy xuất minh bạch tỷ lệ sợi/vật liệu tái chế được kiểm chứng.",
+          "Hạn chế hóa chất độc hại trong quá trình dệt nhuộm và hoàn tất.",
+          "Giảm tiêu thụ tài nguyên nguyên sinh và phát thải sản xuất."
+        ],
+        validUntil: "12/2027"
+      },
+      evidence: {
+        classification: "Chứng nhận vật liệu tái chế GRS",
+        docTitle: "Chứng chỉ chuỗi hành trình vật liệu tái chế GRS",
+        auditNote: "Đáp ứng tiêu chuẩn vật liệu tái chế bền vững cho túi tái sử dụng."
+      },
+      howVerified: "Tổ chức chứng nhận độc lập kiểm toán chuỗi cung ứng vật liệu tái chế hằng năm."
+    },
+
+    sgs_reach_safe: {
+      id: "sgs_reach_safe",
+      greenTag: "biodegradable",
+      type: "certification",
+      typeLabel: "Chứng nhận quốc tế",
+      status: "verified",
+      statusLabel: "Đã kiểm chứng",
+      theme: "compost",
+      title: "SGS / REACH (Không vi nhựa)",
+      emblem: { code: "SGS", sub: "REACH", tone: "compost" },
+      summary: "Kiểm định SGS / REACH xác nhận sợi thực vật tự nhiên không hóa chất tẩy trắng, không vi nhựa và dễ phân hủy.",
+      scheme: {
+        org: "SGS · Quy chuẩn REACH (Châu Âu)",
+        standardCode: "SGS · EU REACH",
+        name: "Kiểm nghiệm an toàn vật liệu tự nhiên & phân hủy sinh học",
+        definition: "Đảm bảo vật liệu xơ mướp, cỏ tự nhiên không tồn dư chất tẩy trắng quang học, thuốc trừ sâu hay hóa chất hạn chế theo danh mục REACH.",
+        criteria: [
+          "100% xơ thực vật tự nhiên không pha sợi nhựa tổng hợp.",
+          "Không tồn dư chất tẩy trắng clo hay hóa chất độc hại.",
+          "Phân hủy sinh học hoàn toàn trong môi trường tự nhiên sau khi thải bỏ."
+        ],
+        validUntil: "12/2027"
+      },
+      evidence: {
+        classification: "Báo cáo thử nghiệm SGS / REACH",
+        docTitle: "Kết quả kiểm định không hóa chất độc hại & phân hủy sinh học",
+        auditNote: "Vật liệu tự nhiên an toàn tiếp xúc đồ dùng bếp và đồ uống."
+      },
+      howVerified: "Tổ chức kiểm định độc lập SGS thử nghiệm mẫu vật liệu theo bộ tiêu chí REACH."
+    },
+
+    ecocert_organic: {
+      id: "ecocert_organic",
+      greenTag: "plant-based",
+      type: "certification",
+      typeLabel: "Chứng nhận quốc tế",
+      status: "verified",
+      statusLabel: "Đã kiểm chứng",
+      theme: "botanical",
+      title: "Ecocert",
+      emblem: { code: "ECO", sub: "CERT", tone: "botanical" },
+      summary: "Chứng nhận nguyên liệu hữu cơ và quy trình sản xuất xanh do Ecocert (Pháp) thẩm định.",
+      scheme: {
+        org: "Ecocert (Pháp)",
+        standardCode: "ECOCERT Greenlife",
+        name: "Chứng nhận nguyên liệu tự nhiên & hữu cơ Ecocert",
+        definition: "Ecocert đánh giá nguồn gốc nguyên liệu thực vật, quy trình chiết xuất thân thiện môi trường và bao bì có khả năng tái chế.",
+        criteria: [
+          "Tỷ lệ cao thành phần có nguồn gốc tự nhiên và hữu cơ.",
+          "Không sử dụng paraben, silicone, hương liệu và chất màu tổng hợp bị cấm.",
+          "Quy trình sản xuất và đóng gói kiểm soát tác động môi trường."
+        ],
+        validUntil: "12/2027"
+      },
+      evidence: {
+        classification: "Chứng nhận quốc tế Ecocert (Pháp)",
+        docTitle: "Hồ sơ nguyên liệu hữu cơ & quy trình xanh Ecocert",
+        auditNote: "Đã đối chiếu bảng thành phần thảo mộc và tiêu chuẩn sản xuất sạch."
+      },
+      howVerified: "Tổ chức Ecocert kiểm toán định kỳ nguồn nguyên liệu và cơ sở sản xuất."
+    },
+
+    iso_9001: {
+      id: "iso_9001",
+      greenTag: "water-safe",
+      type: "certification",
+      typeLabel: "Chứng nhận quốc tế",
+      status: "verified",
+      statusLabel: "Đã kiểm chứng",
+      theme: "durability",
+      title: "ISO 9001:2015",
+      emblem: { code: "ISO", sub: "9001", tone: "durability" },
+      summary: "Hệ thống quản lý chất lượng đạt tiêu chuẩn quốc tế ISO 9001:2015 đảm bảo quy trình sản xuất ổn định và minh bạch.",
+      scheme: {
+        org: "Tổ chức Tiêu chuẩn hóa Quốc tế (ISO)",
+        standardCode: "ISO 9001:2015",
+        name: "Hệ thống quản lý chất lượng ISO 9001:2015",
+        definition: "Chuẩn quốc tế quy định yêu cầu kiểm soát chất lượng xuyên suốt từ đầu vào nguyên liệu đến đóng gói và truy xuất lô sản phẩm.",
+        criteria: [
+          "Kiểm soát chất lượng đồng nhất theo từng lô sản xuất.",
+          "Truy xuất rõ ràng nguồn nguyên liệu và hồ sơ thử nghiệm.",
+          "Đánh giá giám sát định kỳ hằng năm bởi tổ chức chứng nhận độc lập."
+        ],
+        validUntil: "12/2027"
+      },
+      evidence: {
+        classification: "Chứng chỉ hệ thống quản lý chất lượng ISO 9001:2015",
+        docTitle: "Chứng nhận ISO 9001:2015 của cơ sở sản xuất",
+        auditNote: "Quy trình sản xuất được đánh giá tuân thủ tiêu chuẩn chất lượng quốc tế."
+      },
+      howVerified: "Đơn vị chứng nhận độc lập kiểm toán định kỳ nhà máy và hệ thống quản lý chất lượng."
+    },
+
+    ocop_vn: {
+      id: "ocop_vn",
+      greenTag: "plant-based",
+      type: "certification",
+      typeLabel: "Chứng nhận quốc gia",
+      status: "verified",
+      statusLabel: "Đã kiểm chứng",
+      theme: "fairness",
+      title: "OCOP Việt Nam",
+      emblem: { code: "OCOP", sub: "VN", tone: "fairness" },
+      summary: "Sản phẩm bản địa đạt chuẩn chương trình OCOP Việt Nam, tận dụng nông sản địa phương an toàn và bền vững.",
+      scheme: {
+        org: "Chương trình Mỗi xã một sản phẩm (OCOP Việt Nam)",
+        standardCode: "OCOP · Nông sản xanh",
+        name: "Chứng nhận sản phẩm đặc trưng địa phương đạt chuẩn OCOP",
+        definition: "Đánh giá chất lượng, truy xuất nguồn gốc nông sản bản địa, vệ sinh an toàn sản xuất và giá trị đóng góp cho kinh tế xanh địa phương.",
+        criteria: [
+          "Nguồn nguyên liệu nông sản bản địa rõ xuất xứ (vỏ dứa, sả chanh, quế...).",
+          "Đạt kiểm định an toàn, quy chuẩn nhãn mác và quy trình sản xuất sạch.",
+          "Được hội đồng OCOP đánh giá và công nhận theo chu kỳ."
+        ],
+        validUntil: "12/2027"
+      },
+      evidence: {
+        classification: "Quyết định công nhận sản phẩm OCOP",
+        docTitle: "Hồ sơ chứng nhận OCOP & nguồn nguyên liệu bản địa",
+        auditNote: "Đã đối chiếu hồ sơ chất lượng sản phẩm và nguồn nguyên liệu thực vật trong nước."
+      },
+      howVerified: "Hội đồng đánh giá OCOP thẩm định trực tiếp hồ sơ chất lượng, mẫu sản phẩm và cơ sở sản xuất."
+    },
+
+    din_certco: {
+      id: "din_certco",
+      greenTag: "biodegradable",
+      type: "certification",
+      typeLabel: "Chứng nhận quốc tế",
+      status: "verified",
+      statusLabel: "Đã kiểm chứng",
+      theme: "compost",
+      title: "DIN CERTCO / EN 13432",
+      emblem: { code: "DIN", sub: "13432", tone: "compost" },
+      summary: "Bao bì và vật dụng phân hủy sinh học đạt chuẩn châu Âu EN 13432 do DIN CERTCO (Đức) cấp chứng nhận.",
+      scheme: {
+        org: "DIN CERTCO (Đức / EU)",
+        standardCode: "DIN EN 13432",
+        name: "Chứng nhận bao bì phân hủy sinh học chuẩn Châu Âu",
+        definition: "DIN CERTCO cấp dấu chứng nhận Seedling cho sản phẩm đáp ứng đầy đủ yêu cầu phân hủy sinh học, phân rã và an toàn sinh thái theo EN 13432.",
+        criteria: [
+          "Phân hủy sinh học tối thiểu 90% trong vòng 6 tháng ở điều kiện ủ chuẩn.",
+          "Không để lại mảnh vi nhựa hay kim loại nặng vượt ngưỡng cho phép.",
+          "Đảm bảo an toàn cho đất và cây trồng sau khi ủ phân hữu cơ."
+        ],
+        validUntil: "12/2027"
+      },
+      evidence: {
+        classification: "Chứng nhận DIN CERTCO EN 13432",
+        docTitle: "Hồ sơ thử nghiệm phân hủy sinh học chuẩn Đức / EU",
+        auditNote: "Đã đối chiếu tiêu chuẩn bao bì sinh học không chứa nhựa PE/PP truyền thống."
+      },
+      howVerified: "Phòng thử nghiệm được DIN CERTCO công nhận kiểm nghiệm vật liệu và đánh giá định kỳ."
+    },
+
+    fda_food_contact: {
+      id: "fda_food_contact",
+      greenTag: "plastic-free",
+      type: "certification",
+      typeLabel: "Chứng nhận quốc tế",
+      status: "verified",
+      statusLabel: "Đã kiểm chứng",
+      theme: "material",
+      title: "FDA Food Contact",
+      emblem: { code: "FDA", sub: "FOOD", tone: "material" },
+      summary: "Vật dụng tiếp xúc trực tiếp thực phẩm & đồ uống đạt chuẩn an toàn FDA (Hoa Kỳ), không thôi nhiễm chất độc hại.",
+      scheme: {
+        org: "Cục Quản lý Thực phẩm và Dược phẩm Hoa Kỳ (FDA)",
+        standardCode: "FDA 21 CFR",
+        name: "Tiêu chuẩn an toàn vật liệu tiếp xúc thực phẩm FDA",
+        definition: "Kiểm soát độ an toàn của vật liệu tiếp xúc thực phẩm và đồ uống (ống hút thực vật, vải sáp ong, inox), đảm bảo không thôi nhiễm hóa chất độc hại.",
+        criteria: [
+          "Không chứa BPA, Phthalate hay kim loại nặng vượt ngưỡng an toàn.",
+          "An toàn khi tiếp xúc đồ uống nóng/lạnh và thực phẩm tươi sống.",
+          "Không làm biến đổi mùi vị thực phẩm trong quá trình sử dụng."
+        ],
+        validUntil: "12/2027"
+      },
+      evidence: {
+        classification: "Tiêu chuẩn an toàn tiếp xúc thực phẩm FDA",
+        docTitle: "Kết quả thử nghiệm thôi nhiễm vật liệu tiếp xúc thực phẩm",
+        auditNote: "Đáp ứng ngưỡng an toàn vật liệu tiếp xúc trực tiếp với đồ ăn và thức uống."
+      },
+      howVerified: "Phòng thử nghiệm độc lập thực hiện kiểm nghiệm vật liệu theo quy định FDA 21 CFR."
     }
   };
 

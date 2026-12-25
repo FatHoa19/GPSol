@@ -1,5 +1,5 @@
-// GIỎ HÀNG DÙNG CHUNG (index.html + cart.html)
-// Lưu trong localStorage dạng [{ id, qty }], tra cứu sản phẩm từ SAMPLE_DATA
+// GIỎ HÀNG DÙNG CHUNG (index.html + product.html + cart.html)
+// Lưu trong localStorage dạng [{ id, variant, qty }], tra cứu sản phẩm từ SAMPLE_DATA
 const CartStore = (function () {
   const CART_KEY = "gpsol_cart_v1";
   const TRACKER_KEY = "greenhub_tracker_v1";
@@ -8,13 +8,21 @@ const CartStore = (function () {
     window.dispatchEvent(new CustomEvent("cart:change"));
   }
 
+  function makeLineKey(id, variant) {
+    return variant ? `${id}::${variant}` : String(id);
+  }
+
   function readLines() {
     try {
       const raw = localStorage.getItem(CART_KEY);
       const parsed = raw ? JSON.parse(raw) : [];
       if (!Array.isArray(parsed)) return [];
       return parsed
-        .map((line) => ({ id: String(line.id), qty: Math.max(1, Number(line.qty) || 1) }))
+        .map((line) => ({
+          id: String(line.id || ""),
+          variant: line.variant ? String(line.variant) : "",
+          qty: Math.max(1, Number(line.qty) || 1)
+        }))
         .filter((line) => line.id);
     } catch (e) {
       return [];
@@ -40,21 +48,48 @@ const CartStore = (function () {
     return SAMPLE_DATA.stores.find((s) => s.id === id) || null;
   }
 
-  // Mỗi dòng đã tính sẵn tiền, chênh lệch và gram nhựa
+  function resolveVariant(product, variantLabel) {
+    if (!product) return null;
+    const list = Array.isArray(product.variants) ? product.variants : [];
+    if (!list.length) return null;
+    if (variantLabel) {
+      const found = list.find((v) => v.label === variantLabel);
+      if (found) return found;
+    }
+    return list.find((v) => v.isDefault) || list[0];
+  }
+
+  // Mỗi dòng đã tính sẵn tiền, chênh lệch và gram nhựa theo đúng phân loại (variant)
   function rows() {
     return readLines()
       .map((line) => {
         const product = productById(line.id);
         if (!product) return null;
+        const variantObj = resolveVariant(product, line.variant);
+        const unitPrice = variantObj ? variantObj.price : product.price;
+        const unitConventional = variantObj && typeof variantObj.conventionalPrice === "number"
+          ? variantObj.conventionalPrice
+          : product.conventionalPrice;
+        const unitGrams = variantObj && typeof variantObj.plasticSavedGrams === "number"
+          ? variantObj.plasticSavedGrams
+          : product.plasticSavedGrams;
+        const variantLabel = line.variant || (variantObj ? variantObj.label : "");
+
         return {
+          key: makeLineKey(product.id, line.variant),
           id: product.id,
+          variant: line.variant,
+          variantLabel,
           qty: line.qty,
           product,
           store: storeById(product.storeId),
-          lineTotal: product.price * line.qty,
-          lineConventional: product.conventionalPrice * line.qty,
-          lineDelta: (product.price - product.conventionalPrice) * line.qty,
-          lineGrams: product.plasticSavedGrams * line.qty
+          unitPrice,
+          unitConventional,
+          unitGrams,
+          lineTotal: unitPrice * line.qty,
+          lineConventional: unitConventional * line.qty,
+          lineDelta: (unitPrice - unitConventional) * line.qty,
+          lineGrams: unitGrams * line.qty
         };
       })
       .filter(Boolean);
@@ -101,43 +136,52 @@ const CartStore = (function () {
   }
 
   function count() {
-    return readLines().reduce((sum, line) => sum + line.qty, 0);
+    return rows().reduce((sum, r) => sum + r.qty, 0);
   }
 
-  function qtyOf(id) {
-    const line = readLines().find((l) => l.id === id);
-    return line ? line.qty : 0;
+  function matchesKey(line, keyOrId) {
+    const lineKey = makeLineKey(line.id, line.variant);
+    return lineKey === keyOrId || (!String(keyOrId).includes("::") && line.id === keyOrId);
   }
 
-  function add(id, qty) {
+  function qtyOf(keyOrId) {
+    return readLines()
+      .filter((l) => matchesKey(l, keyOrId))
+      .reduce((sum, l) => sum + l.qty, 0);
+  }
+
+  function add(id, qty, variantLabel) {
+    const product = productById(id);
+    if (!product) return;
     const amount = Math.max(1, Number(qty) || 1);
+    const chosenVariant = variantLabel || (resolveVariant(product, "")?.label || "");
     const lines = readLines();
-    const line = lines.find((l) => l.id === id);
+    const line = lines.find((l) => l.id === id && l.variant === chosenVariant);
     if (line) {
       line.qty += amount;
     } else {
-      lines.push({ id, qty: amount });
+      lines.push({ id, variant: chosenVariant, qty: amount });
     }
     writeLines(lines);
   }
 
   // qty <= 0 thì xóa dòng khỏi giỏ
-  function setQty(id, qty) {
+  function setQty(keyOrId, qty) {
     const next = Number(qty);
     if (!next || next <= 0) {
-      remove(id);
+      remove(keyOrId);
       return;
     }
     const lines = readLines();
-    const line = lines.find((l) => l.id === id);
+    const line = lines.find((l) => matchesKey(l, keyOrId));
     if (line) {
       line.qty = next;
       writeLines(lines);
     }
   }
 
-  function remove(id) {
-    writeLines(readLines().filter((l) => l.id !== id));
+  function remove(keyOrId) {
+    writeLines(readLines().filter((l) => !matchesKey(l, keyOrId)));
   }
 
   function removeStore(storeId) {
@@ -205,6 +249,7 @@ const CartStore = (function () {
     addToTracker,
     productById,
     storeById,
+    resolveVariant,
     money,
     signedMoney,
     percent

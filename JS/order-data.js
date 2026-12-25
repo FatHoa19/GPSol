@@ -160,8 +160,15 @@ const MATERIALS = {
 // Nhóm sản phẩm → vật liệu quyết định câu hỏi và đáp án đúng
 const CATEGORY_MATERIAL = {
   "trash-bag": "PLA",
+  "kitchen-gloves": "PLA",
   toothbrush: "BAMBOO",
   "dish-soap": "SOAP",
+  dishwasher: "SOAP",
+  "food-wash": "SOAP",
+  "kitchen-spray": "SOAP",
+  "floor-cleaner": "SOAP",
+  "hand-soap": "SOAP",
+  "toilet-cleaner": "SOAP",
   straw: "STAINLESS",
   "food-box": "BAGASSE",
   "shopping-bag": "CANVAS",
@@ -173,8 +180,15 @@ const CATEGORY_MATERIAL = {
   "solid-cosmetic": "SOLID_BAR",
   "micellar-water": "GREEN_SKINCARE",
   "face-wash": "GREEN_SKINCARE",
-  "sunscreen": "GREEN_SKINCARE",
-  "face-mask": "GREEN_SKINCARE"
+  exfoliator: "GREEN_SKINCARE",
+  toner: "GREEN_SKINCARE",
+  serum: "GREEN_SKINCARE",
+  moisturizer: "GREEN_SKINCARE",
+  sunscreen: "GREEN_SKINCARE",
+  "face-mask": "GREEN_SKINCARE",
+  "hair-care": "GREEN_SKINCARE",
+  "body-care": "GREEN_SKINCARE",
+  "lip-care": "GREEN_SKINCARE"
 };
 
 function materialOf(product) {
@@ -189,9 +203,14 @@ function orderSummary(order) {
     (acc, line) => {
       const product = CartStore.productById(line.id);
       if (!product) return acc;
+      const v = typeof CartStore.resolveVariant === "function"
+        ? CartStore.resolveVariant(product, line.variant || "")
+        : null;
+      const unitPrice = v ? v.price : product.price;
+      const unitGrams = v && typeof v.plasticSavedGrams === "number" ? v.plasticSavedGrams : product.plasticSavedGrams;
       acc.units += line.qty;
-      acc.price += product.price * line.qty;
-      acc.grams += product.plasticSavedGrams * line.qty;
+      acc.price += unitPrice * line.qty;
+      acc.grams += unitGrams * line.qty;
       return acc;
     },
     { units: 0, price: 0, grams: 0 }
@@ -209,7 +228,11 @@ function scoreOrder(order) {
 
       const answer = (order.answers || {})[line.id] || null;
       const isCorrect = answer === material.correct;
-      const full = product.plasticSavedGrams * line.qty;
+      const v = typeof CartStore.resolveVariant === "function"
+        ? CartStore.resolveVariant(product, line.variant || "")
+        : null;
+      const unitGrams = v && typeof v.plasticSavedGrams === "number" ? v.plasticSavedGrams : product.plasticSavedGrams;
+      const full = unitGrams * line.qty;
 
       return {
         line,
@@ -386,7 +409,7 @@ const OrdersStore = (function () {
       createdAt: timestamp,
       verifiedAt: timestamp,
       status: "answer",
-      lines: group.rows.map((row) => ({ id: row.id, qty: row.qty })),
+      lines: group.rows.map((row) => ({ id: row.id, variant: row.variant || "", qty: row.qty })),
       answers: {}
     };
     db.pending.unshift(order);

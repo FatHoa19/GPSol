@@ -524,7 +524,9 @@ function getFilteredProducts() {
   }
   if (state.sortBy === "newest") {
     return list.slice().sort((a, b) => {
-      const dateCmp = String(b.createdAt || "").localeCompare(String(a.createdAt || ""));
+      const da = String(a.publishedDate || a.pulishedDate || "");
+      const db = String(b.publishedDate || b.pulishedDate || "");
+      const dateCmp = db.localeCompare(da);
       if (dateCmp !== 0) return dateCmp;
       const na = parseInt(String(a.id).replace(/\D/g, ""), 10) || 0;
       const nb = parseInt(String(b.id).replace(/\D/g, ""), 10) || 0;
@@ -652,13 +654,20 @@ function renderProducts() {
     const compareText = diff <= 0
       ? "Bằng giá thường"
       : `+${formatVND(diff)}`;
-    const qtyInCart = CartStore.qtyOf(p.id);
     const primaryTags = p.filters.slice(0, 2);
     const extraTagCount = Math.max(0, p.filters.length - 2);
     const shortStore = p.storeName.replace(/\s*Demo$/i, "");
+    const variantCount = Array.isArray(p.variants) ? p.variants.length : 1;
+    const ratingHtml = typeof p.rating === "number"
+      ? `<span class="card-rating" aria-label="Đánh giá ${p.rating.toFixed(1)} trên 5 sao"><span class="card-star" aria-hidden="true">★</span>${p.rating.toFixed(1)}</span>`
+      : "";
+    const variantHintHtml = variantCount > 1
+      ? `<span class="card-variant-hint">${variantCount} phân loại</span>`
+      : "";
 
-    const card = document.createElement("article");
-    card.className = qtyInCart > 0 ? "product-card in-cart" : "product-card";
+    const card = document.createElement("a");
+    card.className = "product-card product-card--link";
+    card.href = `product.html?id=${encodeURIComponent(p.id)}`;
     card.dataset.productId = p.id;
     card.dataset.category = getPrimaryCategory(p);
     card.innerHTML = `
@@ -676,30 +685,11 @@ function renderProducts() {
           ${primaryTags.map((f) => `<span class="eco-badge">${FILTER_LABELS[f] || f}</span>`).join("")}
           ${extraTagCount > 0 ? `<span class="eco-badge eco-badge--more">+${extraTagCount}</span>` : ""}
         </div>
+        ${(ratingHtml || variantHintHtml) ? `<div class="card-meta-sub">${ratingHtml}${variantHintHtml}</div>` : ""}
         <div class="price-row">
           <span class="price-main">${formatVND(p.price)}</span>
           <span class="price-compare" title="So với sản phẩm thường">${compareText}</span>
         </div>
-      </div>
-      <div class="card-footer-clean">
-        ${qtyInCart > 0
-          ? `<div class="card-incart">
-          <span class="incart-label"><svg class="ico" aria-hidden="true"><use href="#i-check"></use></svg>Trong giỏ</span>
-          <div class="qty-stepper">
-            <button type="button" data-act="dec" aria-label="Giảm số lượng ${p.name}"${qtyInCart <= 1 ? " disabled" : ""}><svg class="ico" aria-hidden="true"><use href="#i-minus"></use></svg></button>
-            <span class="qty-value">${qtyInCart}</span>
-            <button type="button" data-act="inc" aria-label="Tăng số lượng ${p.name}"><svg class="ico" aria-hidden="true"><use href="#i-plus"></use></svg></button>
-          </div>
-        </div>`
-          : `<button type="button" class="btn btn-primary btn-block" data-act="add">
-          <svg class="ico" aria-hidden="true"><use href="#i-cart"></use></svg>
-          Thêm vào giỏ
-        </button>`}
-        <button type="button" class="btn-verify-link" data-act="verify">
-          <svg class="ico" aria-hidden="true"><use href="#i-shield"></use></svg>
-          <span>Xem kiểm chứng xanh</span>
-          <svg class="ico chev" aria-hidden="true"><use href="#i-chev-right"></use></svg>
-        </button>
       </div>
     `;
 
@@ -1476,6 +1466,23 @@ document.getElementById("modal-green-id").addEventListener("click", (e) => {
 // Gian hàng đang mở rộng trong mini cart (gian hàng vừa thêm sản phẩm)
 let expandedCartStore = null;
 
+// Đọc từ khóa tìm kiếm trên URL (?q=...) nếu điều hướng từ trang chi tiết sản phẩm
+(function hydrateQueryFromUrl() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const q = params.get("q");
+    if (q) {
+      state.searchQuery = q;
+      const input = document.getElementById("search-input");
+      if (input) input.value = q;
+    }
+    const cat = params.get("cat");
+    if (cat && CATEGORY_GROUP_LABELS[cat]) {
+      state.selectedCategoryGroup = cat;
+    }
+  } catch (e) {}
+})();
+
 // Khởi tạo giao diện ban đầu
 renderTracker();
 renderCategoryGroupPills();
@@ -1512,12 +1519,14 @@ function renderCartBadge() {
 
 function miniCartRowHtml(row) {
   const p = row.product;
+  const variantLine = row.variantLabel ? `<div class="mini-variant">${row.variantLabel}</div>` : "";
   return `
-    <div class="mini-row" data-id="${p.id}">
+    <div class="mini-row" data-id="${row.key}">
       <span class="mini-icon" aria-hidden="true">${p.icon}</span>
       <div>
         <div class="mini-name">${p.name}</div>
-        <div class="mini-note">${formatVND(p.price)} · ${p.plasticSavedGrams} g</div>
+        ${variantLine}
+        <div class="mini-note">${formatVND(row.unitPrice)} · ${row.unitGrams} g</div>
       </div>
       <div class="mini-right">
         <div class="qty-stepper">
