@@ -34,6 +34,14 @@ function formatVND(num) {
   return num.toLocaleString("vi-VN") + " đ";
 }
 
+function formatSoldCount(count) {
+  const n = Number(count) || 0;
+  if (n >= 1000) {
+    return (n / 1000).toFixed(1).replace(/\.0$/, "").replace(".", ",") + "k";
+  }
+  return String(n);
+}
+
 function showToast(title, message) {
   const stack = document.getElementById("toast-stack");
   const toast = document.createElement("div");
@@ -76,6 +84,66 @@ function renderTracker() {
   const historyLink = document.getElementById("link-tracker-history");
   if (resetBtn) resetBtn.hidden = mode !== "guest";
   if (historyLink) historyLink.hidden = mode !== "account";
+
+  const btnGrams = document.getElementById("tracker-btn-grams");
+  const toggleBtn = document.getElementById("btn-toggle-tracker");
+  if (btnGrams) btnGrams.textContent = isLoading ? "…" : `${grams}g`;
+  if (toggleBtn) {
+    toggleBtn.classList.toggle("has-progress", !isLoading && grams > 0);
+  }
+}
+
+function isTrackerPopupOpen() {
+  const popup = document.getElementById("tracker-popup");
+  return !!(popup && popup.classList.contains("open"));
+}
+
+function openTrackerPopup() {
+  const popup = document.getElementById("tracker-popup");
+  const scrim = document.getElementById("tracker-popup-scrim");
+  const toggleBtn = document.getElementById("btn-toggle-tracker");
+  if (!popup) return;
+
+  renderTracker();
+  popup.classList.add("open");
+  popup.setAttribute("aria-hidden", "false");
+  if (scrim) {
+    scrim.classList.add("open");
+    scrim.setAttribute("aria-hidden", "false");
+  }
+  if (toggleBtn) {
+    toggleBtn.classList.add("is-open");
+    toggleBtn.setAttribute("aria-expanded", "true");
+    toggleBtn.setAttribute("aria-label", "Thu gọn Green Tracker");
+  }
+}
+
+function closeTrackerPopup(restoreFocus = false) {
+  const popup = document.getElementById("tracker-popup");
+  const scrim = document.getElementById("tracker-popup-scrim");
+  const toggleBtn = document.getElementById("btn-toggle-tracker");
+  if (!popup) return;
+
+  popup.classList.remove("open");
+  popup.setAttribute("aria-hidden", "true");
+  if (scrim) {
+    scrim.classList.remove("open");
+    scrim.setAttribute("aria-hidden", "true");
+  }
+  if (toggleBtn) {
+    toggleBtn.classList.remove("is-open");
+    toggleBtn.setAttribute("aria-expanded", "false");
+    toggleBtn.setAttribute("aria-label", "Mở Green Tracker");
+    if (restoreFocus) toggleBtn.focus();
+  }
+}
+
+function toggleTrackerPopup() {
+  if (isTrackerPopupOpen()) {
+    closeTrackerPopup(false);
+  } else {
+    openTrackerPopup();
+  }
 }
 
 function updateActiveStoreTab() {
@@ -119,17 +187,11 @@ function renderStoreTabs() {
 }
 
 function getCategoryGroupCount(groupId) {
-  return SAMPLE_DATA.products.filter((p) => {
-    if (!TrustScore.isListed(p)) return false;
-    return matchesCategorySelection(p, groupId);
-  }).length;
+  return SAMPLE_DATA.products.filter((p) => matchesCategorySelection(p, groupId)).length;
 }
 
 function getAvailableSubCategories(groupId) {
-  const listedProducts = SAMPLE_DATA.products.filter((p) => {
-    if (!TrustScore.isListed(p)) return false;
-    return matchesCategorySelection(p, groupId);
-  });
+  const listedProducts = SAMPLE_DATA.products.filter((p) => matchesCategorySelection(p, groupId));
 
   const counts = new Map();
   listedProducts.forEach((p) => {
@@ -424,14 +486,13 @@ function resetAllFilters() {
 function getSimilarProducts(product) {
   const primaryCat = getPrimaryCategory(product);
   return SAMPLE_DATA.products.filter(
-    (p) => getPrimaryCategory(p) === primaryCat && p.id !== product.id && TrustScore.isListed(p)
+    (p) => getPrimaryCategory(p) === primaryCat && p.id !== product.id
   );
 }
 
 function getFilteredProducts() {
   const q = state.searchQuery.trim().toLowerCase();
   const list = SAMPLE_DATA.products.filter((p) => {
-    if (!TrustScore.isListed(p)) return false;
     const matchStore = state.selectedStore === "all" || p.storeId === state.selectedStore;
     const matchFilter =
       state.selectedFilters.size === 0 ||
@@ -461,15 +522,20 @@ function getFilteredProducts() {
   if (state.sortBy === "price-desc") {
     return list.slice().sort((a, b) => b.price - a.price);
   }
-  if (state.sortBy === "plastic-desc") {
-    return list.slice().sort((a, b) => b.plasticSavedGrams - a.plasticSavedGrams);
-  }
-  if (state.sortBy === "trust-desc") {
+  if (state.sortBy === "newest") {
     return list.slice().sort((a, b) => {
-      const ta = TrustScore.getTier(a)?.min || 0;
-      const tb = TrustScore.getTier(b)?.min || 0;
-      if (tb !== ta) return tb - ta;
-      return (b.filters?.length || 0) - (a.filters?.length || 0);
+      const dateCmp = String(b.createdAt || "").localeCompare(String(a.createdAt || ""));
+      if (dateCmp !== 0) return dateCmp;
+      const na = parseInt(String(a.id).replace(/\D/g, ""), 10) || 0;
+      const nb = parseInt(String(b.id).replace(/\D/g, ""), 10) || 0;
+      return nb - na;
+    });
+  }
+  if (state.sortBy === "bestseller") {
+    return list.slice().sort((a, b) => {
+      const diff = (b.soldCount || 0) - (a.soldCount || 0);
+      if (diff !== 0) return diff;
+      return a.price - b.price;
     });
   }
   return list;
@@ -597,12 +663,14 @@ function renderProducts() {
     card.dataset.category = getPrimaryCategory(p);
     card.innerHTML = `
       <div class="card-media">
-        <span class="media-trust">${TrustScore.chipHtml(p, true)}</span>
         <span class="product-icon" aria-hidden="true">${p.icon}</span>
         <span class="media-grams">−${p.plasticSavedGrams}g nhựa</span>
       </div>
       <div class="card-body-clean">
-        <span class="card-store-line">${shortStore}</span>
+        <div class="card-store-row">
+          <span class="card-store-line">${shortStore}</span>
+          <span class="card-sold">Đã bán ${formatSoldCount(p.soldCount)}</span>
+        </div>
         <h3 class="product-name">${p.name}</h3>
         <div class="badge-row badge-row--clean">
           ${primaryTags.map((f) => `<span class="eco-badge">${FILTER_LABELS[f] || f}</span>`).join("")}
@@ -695,7 +763,6 @@ function openCompareModal(product, initialTab = "verify") {
   document.getElementById("modal-green-id").innerHTML = `
     <div class="verify-summary-top">
       <div class="green-id-title">Thẻ căn cước xanh · ${claimsCount} minh chứng · Giảm ${product.plasticSavedGrams}g nhựa</div>
-      ${TrustScore.chipHtml(product)}
     </div>
     <div class="badge-row" style="margin: 8px 0 10px;">
       ${product.filters.map((f) => `<span class="eco-badge">${FILTER_LABELS[f] || f}</span>`).join("")}
@@ -731,7 +798,7 @@ function openCompareModal(product, initialTab = "verify") {
     row.innerHTML = `
       <div>
         <div style="font-weight:700; font-size:14.5px;">
-          ${item.storeName} ${TrustScore.chipHtml(item, true)} ${isBest ? '<span class="eco-badge">Giá tốt nhất</span>' : ""}
+          ${item.storeName} ${isBest ? '<span class="eco-badge">Giá tốt nhất</span>' : ""}
         </div>
         <div style="font-size:12.5px; color:var(--muted);">${item.name}${viewingText} · ${item.note}</div>
       </div>
@@ -1299,6 +1366,7 @@ if (inlineResetBtn) inlineResetBtn.addEventListener("click", resetAllFilters);
 
 // Mobile Filter Drawer
 function openFilterDrawer() {
+  closeTrackerPopup(false);
   const sidebar = document.getElementById("filter-sidebar");
   const scrim = document.getElementById("filter-scrim");
   const btn = document.getElementById("btn-open-filter");
@@ -1328,6 +1396,13 @@ const filterScrim = document.getElementById("filter-scrim");
 if (filterScrim) filterScrim.addEventListener("click", closeFilterDrawer);
 const applyFilterBtn = document.getElementById("btn-apply-filter");
 if (applyFilterBtn) applyFilterBtn.addEventListener("click", closeFilterDrawer);
+
+const toggleTrackerBtn = document.getElementById("btn-toggle-tracker");
+if (toggleTrackerBtn) toggleTrackerBtn.addEventListener("click", toggleTrackerPopup);
+const closeTrackerBtn = document.getElementById("btn-close-tracker");
+if (closeTrackerBtn) closeTrackerBtn.addEventListener("click", () => closeTrackerPopup(true));
+const trackerPopupScrim = document.getElementById("tracker-popup-scrim");
+if (trackerPopupScrim) trackerPopupScrim.addEventListener("click", () => closeTrackerPopup(false));
 
 document.getElementById("btn-reset-tracker").addEventListener("click", () => {
   if (typeof PointsStore !== "undefined") {
@@ -1518,6 +1593,7 @@ function renderMiniCart() {
 }
 
 function openCartDrawer() {
+  closeTrackerPopup(false);
   const drawer = document.getElementById("cart-drawer");
   const scrim = document.getElementById("cart-scrim");
   const openBtn = document.getElementById("btn-open-cart");
@@ -1637,6 +1713,10 @@ function initCartUi() {
     const drawer = document.getElementById("cart-drawer");
     if (drawer && drawer.classList.contains("open")) {
       closeCartDrawer();
+      return;
+    }
+    if (isTrackerPopupOpen()) {
+      closeTrackerPopup(true);
       return;
     }
     const openModals = document.querySelectorAll(".modal-backdrop.open");

@@ -4509,39 +4509,6 @@ body.cart-drawer-open .toast-stack {
   box-shadow: 0 4px 12px rgba(20, 32, 22, 0.4);
 }
 
-/* MỨC UY TÍN */
-.trust-row {
-  display: inline-flex;
-  flex-shrink: 0;
-}
-
-.trust-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: var(--text-xs);
-  font-weight: 600;
-  padding: 2px 9px;
-  border-radius: 999px;
-  white-space: nowrap;
-}
-
-.trust-excellent {
-  background: #f6eac8;
-  color: #7d5410;
-}
-
-.trust-good {
-  background: var(--primary-light);
-  color: var(--primary-dark);
-}
-
-.trust-fair {
-  background: var(--surface-soft);
-  color: var(--muted);
-  border: 1px solid var(--border);
-}
-
 /* Ô SẢN PHẨM THEO NHÓM MÀU */
 .product-card[data-category="trash-bag"] .card-media,
 .cart-row[data-category="trash-bag"] .cart-product-icon {
@@ -6102,22 +6069,6 @@ html[data-theme="mint"] .partner-link-row.is-linked {
   border-color: #a9d9cf;
 }
 
-html[data-theme="mint"] .trust-excellent {
-  background: #eef6db;
-  color: #46661c;
-}
-
-html[data-theme="mint"] .trust-good {
-  background: #ceeced;
-  color: #245c50;
-}
-
-html[data-theme="mint"] .trust-fair {
-  background: #e9e9e9;
-  color: #4b5250;
-  border-color: #d7dada;
-}
-
 html[data-theme="mint"] .cart-pending {
   background: linear-gradient(135deg, #383a39, #2f544f);
   color: #ffffff;
@@ -6216,77 +6167,133 @@ html[data-theme="mint"] .claim-issuer-avatar {
   border: 0;
 }
 
-/* 1. GREEN TRACKER — DẢI NGANG GỌN TRÊN CÙNG */
-.tracker-banner-section {
-  padding: 20px 0 0;
-}
-
-.tracker-banner-section .tracker-card.tracker-card--bar {
-  flex-direction: row;
+/* 1. GREEN TRACKER — NÚT BẬT / TẮT POPUP GỌN TRÊN HEADER */
+.btn-tracker-toggle {
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  flex-wrap: nowrap;
-  gap: 24px;
-  padding: 46px 24px 16px;
+  gap: 7px;
+  min-height: 40px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  background: var(--primary-tint);
+  border: 1px solid rgba(47, 107, 59, 0.22);
+  color: var(--primary-dark);
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
 }
 
-.tracker-banner-section .tracker-vine-top {
-  height: 58px;
-  background-repeat: repeat-x;
-  background-size: 320px auto;
-  background-position: center -28px;
+.btn-tracker-toggle:hover {
+  background: var(--primary-light);
+  border-color: var(--primary-mid);
 }
 
-.tracker-banner-section .tracker-vine--left {
+.btn-tracker-toggle.is-open {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(47, 107, 59, 0.22);
+}
+
+.tracker-toggle-grams {
+  background: var(--surface);
+  color: var(--primary-dark);
+  border: 1px solid rgba(47, 107, 59, 0.16);
+  font-size: 11.5px;
+  font-weight: 700;
+  border-radius: 999px;
+  padding: 2px 8px;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+
+.btn-tracker-toggle.has-progress .tracker-toggle-grams {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+
+.btn-tracker-toggle.is-open .tracker-toggle-grams {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 255, 255, 0.35);
+  color: #ffffff;
+}
+
+.tracker-popup-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 54;
+  background: rgba(20, 32, 22, 0.14);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.tracker-popup-scrim.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.tracker-popup {
+  position: fixed;
+  top: 84px;
+  right: max(20px, calc((100vw - 1500px) / 2 + 20px));
+  width: min(404px, calc(100vw - 32px));
+  z-index: 55;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(-10px) scale(0.97);
+  transform-origin: top right;
+  transition: opacity 0.22s ease, transform 0.24s cubic-bezier(0.2, 0.75, 0.3, 1), visibility 0.22s ease;
+}
+
+.tracker-popup.open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+}
+
+.tracker-wrap--popup {
+  width: 100%;
+}
+
+.tracker-card--popup {
+  padding: 58px 20px 18px;
+  box-shadow: 0 20px 46px rgba(24, 38, 28, 0.18), 0 4px 12px rgba(24, 38, 28, 0.08);
+}
+
+.tracker-card--popup .tracker-vine-top {
+  height: 68px;
+  background-position: center -26px;
+}
+
+.tracker-wrap--popup .tracker-vine--left {
   left: -24px;
-  top: 8px;
-  height: calc(100% - 14px);
-  max-height: 116px;
+  top: 22px;
+  max-height: 180px;
 }
 
-.tracker-banner-section .tracker-vine--right {
+.tracker-wrap--popup .tracker-vine--right {
   right: -22px;
-  top: 8px;
-  height: calc(100% - 14px);
-  max-height: 114px;
+  top: 20px;
+  max-height: 176px;
 }
 
-.tracker-bar-left {
-  display: flex;
+.tracker-card--popup .tracker-head {
   align-items: center;
-  gap: 14px;
-  min-width: 0;
-  flex: 0 1 auto;
 }
 
-.tracker-ring.tracker-ring--compact {
-  width: 58px;
-  height: 58px;
-}
-
-.tracker-ring.tracker-ring--compact::after {
-  inset: 6px;
-}
-
-.tracker-ring.tracker-ring--compact .tracker-ring-value {
-  font-size: 14px;
-}
-
-.tracker-bar-summary {
+.tracker-head-left {
   display: flex;
-  flex-direction: column;
-  gap: 3px;
-  min-width: 0;
-}
-
-.tracker-bar-summary .tracker-head {
-  justify-content: flex-start;
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
+  min-width: 0;
 }
 
-.tracker-bar-summary .tracker-note {
+.tracker-head-left .tracker-note {
   background: var(--surface-soft);
   border: 1px solid var(--border);
   border-radius: 999px;
@@ -6295,36 +6302,35 @@ html[data-theme="mint"] .claim-issuer-avatar {
   font-weight: 500;
 }
 
-.tracker-inline-stats {
+.tracker-popup-close {
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  color: var(--text-soft);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.tracker-popup-close:hover {
+  background: var(--surface-muted);
+  color: var(--text);
+}
+
+.tracker-popup-actions {
   display: flex;
-  align-items: baseline;
-  gap: 8px;
-  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 2px;
 }
 
-.tracker-inline-stats .tracker-value {
-  font-size: var(--text-xl);
-  line-height: 1;
-  letter-spacing: -0.025em;
-}
-
-.tracker-inline-stats .tracker-caption {
-  margin-top: 0;
-  font-size: var(--text-sm);
-}
-
-.tracker-bar-progress {
-  flex: 1 1 240px;
-  max-width: 380px;
-  margin-top: 0;
-  min-width: 180px;
-}
-
-.tracker-bar-actions {
+.tracker-popup-links {
   display: flex;
   align-items: center;
   gap: 12px;
-  flex-shrink: 0;
 }
 
 .btn-compact {
@@ -6336,7 +6342,7 @@ html[data-theme="mint"] .claim-issuer-avatar {
 
 /* 2. DẢI CHỌN THƯƠNG HIỆU / GIAN HÀNG */
 .partner-strip {
-  margin-top: 14px;
+  margin-top: 20px;
   background: rgba(255, 255, 255, 0.94);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
@@ -6900,22 +6906,6 @@ html[data-theme="mint"] .claim-issuer-avatar {
   font-size: 56px;
 }
 
-.media-trust {
-  position: absolute;
-  top: 9px;
-  left: 9px;
-  z-index: 2;
-}
-
-.media-trust .trust-chip {
-  background: rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(4px);
-  box-shadow: 0 1px 4px rgba(27, 42, 28, 0.08);
-  font-size: var(--text-xs);
-  font-weight: 600;
-  padding: 3px 9px;
-}
-
 .shop-main .media-grams {
   left: auto;
   right: 9px;
@@ -6933,6 +6923,14 @@ html[data-theme="mint"] .claim-issuer-avatar {
   min-width: 0;
 }
 
+.card-store-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
 .card-store-line {
   font-size: var(--text-xs);
   font-weight: 400;
@@ -6940,6 +6938,15 @@ html[data-theme="mint"] .claim-issuer-avatar {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.card-sold {
+  font-size: var(--text-xs);
+  color: var(--muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
 }
 
 .shop-main .product-name {
@@ -7153,6 +7160,40 @@ html[data-theme="mint"] .filter-badge {
   background: #286e5c;
 }
 
+html[data-theme="mint"] .btn-tracker-toggle {
+  background: #e8f6f6;
+  border-color: #b7dfdf;
+  color: #245c50;
+}
+
+html[data-theme="mint"] .btn-tracker-toggle:hover {
+  background: #d7efef;
+  border-color: #68c0bc;
+}
+
+html[data-theme="mint"] .btn-tracker-toggle.is-open {
+  background: #286e5c;
+  border-color: #286e5c;
+  color: #ffffff;
+}
+
+html[data-theme="mint"] .tracker-toggle-grams {
+  color: #245c50;
+  border-color: #c2e3e3;
+}
+
+html[data-theme="mint"] .btn-tracker-toggle.has-progress .tracker-toggle-grams {
+  background: #286e5c;
+  border-color: #286e5c;
+  color: #ffffff;
+}
+
+html[data-theme="mint"] .btn-tracker-toggle.is-open .tracker-toggle-grams {
+  background: rgba(255, 255, 255, 0.22);
+  border-color: rgba(255, 255, 255, 0.35);
+  color: #ffffff;
+}
+
 /* RESPONSIVE CHO BỐ CỤC MỚI */
 @media (max-width: 1120px) {
   .shop-layout {
@@ -7162,15 +7203,6 @@ html[data-theme="mint"] .filter-badge {
 
   .shop-main .product-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .tracker-banner-section .tracker-card.tracker-card--bar {
-    flex-wrap: wrap;
-    gap: 14px 20px;
-  }
-
-  .tracker-bar-progress {
-    max-width: none;
   }
 }
 
@@ -7267,30 +7299,36 @@ html[data-theme="mint"] .filter-badge {
 }
 
 @media (max-width: 760px) {
-  .tracker-banner-section .tracker-card.tracker-card--bar {
-    padding: 44px 16px 14px;
-    gap: 12px;
+  .btn-tracker-toggle .tracker-toggle-label {
+    display: none;
   }
 
-  .tracker-banner-section .tracker-vine-top {
-    height: 54px;
-    background-size: 280px auto;
-    background-position: center -26px;
+  .btn-tracker-toggle {
+    padding: 7px 10px;
+    gap: 5px;
   }
 
-  .tracker-banner-section .tracker-vine--left {
+  .tracker-popup {
+    top: 72px;
+    left: 16px;
+    right: 16px;
+    width: auto;
+    transform-origin: top center;
+  }
+
+  .tracker-popup-scrim.open {
+    background: rgba(20, 32, 22, 0.32);
+    backdrop-filter: blur(2px);
+  }
+
+  .tracker-wrap--popup .tracker-vine--left {
     left: -11px;
-    max-height: 110px;
+    max-height: 130px;
   }
 
-  .tracker-banner-section .tracker-vine--right {
+  .tracker-wrap--popup .tracker-vine--right {
     right: -11px;
-    max-height: 110px;
-  }
-
-  .tracker-bar-actions {
-    width: 100%;
-    justify-content: space-between;
+    max-height: 130px;
   }
 
   .partner-strip {

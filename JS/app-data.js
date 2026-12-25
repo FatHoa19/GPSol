@@ -1104,3 +1104,52 @@ const SAMPLE_DATA = {
     }
   ]
 };
+
+// Dữ liệu bổ sung cho sắp xếp "Mới nhất" và "Bán chạy"
+(function hydrateProductSortMeta() {
+  const curatedSold = {
+    p1: 1280,
+    p2: 1140,
+    p51: 980,
+    p27: 920,
+    p3: 860,
+    p6: 810,
+    p31: 760,
+    p57: 720,
+    p39: 685,
+    p16: 640,
+    p4: 590,
+    p47: 550,
+    p62: 515,
+    p18: 480,
+    p28: 465,
+    p54: 440,
+    p35: 420,
+    p41: 395,
+    p24: 380,
+    p14: 365
+  };
+
+  // Danh sách các sản phẩm mới lên kệ gần đây (xếp từ mới nhất)
+  const newestOrder = [
+    "p62", "p58", "p50", "p44", "p38", "p30", "p21", "p19", "p15",
+    "p61", "p55", "p49", "p42", "p36", "p29", "p25", "p17", "p13",
+    "p60", "p56", "p48", "p45", "p34", "p26", "p22", "p11", "p7"
+  ];
+  const newestRank = new Map(newestOrder.map((id, idx) => [id, idx]));
+  const baseDateMs = Date.parse("2026-12-25T12:00:00Z");
+  const dayMs = 24 * 60 * 60 * 1000;
+
+  SAMPLE_DATA.products.forEach((p, idx) => {
+    const numId = parseInt(String(p.id).replace(/\D/g, ""), 10) || (idx + 1);
+    if (typeof p.soldCount !== "number") {
+      p.soldCount = curatedSold[p.id] || (85 + ((numId * 53 + idx * 19) % 275));
+    }
+    if (!p.createdAt) {
+      const daysAgo = newestRank.has(p.id)
+        ? newestRank.get(p.id) * 2
+        : 60 + ((63 - numId) * 3);
+      p.createdAt = new Date(baseDateMs - daysAgo * dayMs).toISOString().slice(0, 10);
+    }
+  });
+})();

@@ -70,6 +70,19 @@
       </div>
 
       <div class="header-actions">
+        <button
+          type="button"
+          id="btn-toggle-tracker"
+          class="btn-tracker-toggle"
+          aria-controls="tracker-popup"
+          aria-expanded="false"
+          aria-label="Mở Green Tracker"
+          title="Bật / tắt Green Tracker"
+        >
+          <svg class="ico" aria-hidden="true"><use href="#i-leaf"></use></svg>
+          <span class="tracker-toggle-label">Green Tracker</span>
+          <span class="tracker-toggle-grams" id="tracker-btn-grams">0g</span>
+        </button>
         <a href="orders.html" class="btn-icon" title="Đơn của tôi" aria-label="Đơn của tôi">
           <svg class="ico" aria-hidden="true"><use href="#i-bag"></use></svg>
         </a>
@@ -101,52 +114,7 @@
   </header>
 
   <main id="top" class="container">
-    <!-- 1. GREEN TRACKER — Dải ngang gọn trên cùng -->
-    <section class="tracker-banner-section" aria-label="Green Tracker theo dõi tác động xanh">
-      <div class="tracker-wrap">
-        <img src="assets/tracker-vine-left.png" alt="" class="tracker-vine tracker-vine--left" aria-hidden="true" decoding="async" />
-        <img src="assets/tracker-vine-right.png" alt="" class="tracker-vine tracker-vine--right" aria-hidden="true" decoding="async" />
-        <div class="tracker-card tracker-card--bar">
-          <div class="tracker-vine-top" aria-hidden="true"></div>
-          <div class="tracker-bar-left">
-            <div class="tracker-ring tracker-ring--compact" id="tracker-ring" aria-hidden="true">
-              <span class="tracker-ring-value" id="tracker-ring-value">0%</span>
-            </div>
-            <div class="tracker-bar-summary">
-              <div class="tracker-head">
-                <span class="tracker-main">Green Tracker</span>
-                <span class="tracker-note" id="tracker-note">Lưu trên máy này</span>
-              </div>
-              <div class="tracker-inline-stats">
-                <span class="tracker-value" id="tracker-grams">0g</span>
-                <span class="tracker-caption">nhựa đã giảm · <strong id="tracker-count">0</strong> lần chọn đồ xanh</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="progress-wrap tracker-bar-progress">
-            <div class="progress-label">
-              <span>Mục tiêu tuần · 500 g</span>
-              <span id="tracker-percent">0% (0 / 500g)</span>
-            </div>
-            <div class="progress-track">
-              <div class="progress-fill" id="tracker-bar"></div>
-            </div>
-          </div>
-
-          <div class="tracker-bar-actions">
-            <button type="button" id="btn-notify" class="btn btn-soft btn-compact">
-              <svg class="ico" aria-hidden="true"><use href="#i-bell"></use></svg>
-              <span>Nhắc xanh</span>
-            </button>
-            <button type="button" id="btn-reset-tracker" class="link-btn">Đặt lại 0g</button>
-            <a href="account.html" id="link-tracker-history" class="link-btn" hidden>Xem thêm</a>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 2. DẢI CHỌN THƯƠNG HIỆU / GIAN HÀNG -->
+    <!-- 1. DẢI CHỌN THƯƠNG HIỆU / GIAN HÀNG -->
     <section class="partner-strip" aria-label="Các thương hiệu">
       <div class="partner-strip-left">
         <h2 class="partner-pane-title">Các thương hiệu</h2>
@@ -242,8 +210,8 @@
             <span class="sort-label">Sắp xếp theo</span>
             <div class="sort-options" id="sort-options" role="group" aria-label="Tiêu chí sắp xếp">
               <button type="button" class="sort-btn active" data-sort="popular">Phổ biến</button>
-              <button type="button" class="sort-btn" data-sort="plastic-desc">Giảm nhựa</button>
-              <button type="button" class="sort-btn" data-sort="trust-desc">Uy tín cao</button>
+              <button type="button" class="sort-btn" data-sort="newest">Mới nhất</button>
+              <button type="button" class="sort-btn" data-sort="bestseller">Bán chạy</button>
               <select id="sort-price-select" class="sort-select" aria-label="Sắp xếp theo giá">
                 <option value="">Giá</option>
                 <option value="price-asc">Giá: Thấp đến Cao</option>
@@ -263,6 +231,72 @@
       </div>
     </section>
   </main>
+
+  <!-- Popup Green Tracker (bật/tắt gọn từ nút trên thanh điều hướng) -->
+  <div class="tracker-popup-scrim" id="tracker-popup-scrim" aria-hidden="true"></div>
+  <aside
+    class="tracker-popup"
+    id="tracker-popup"
+    role="dialog"
+    aria-modal="false"
+    aria-labelledby="tracker-popup-title"
+    aria-hidden="true"
+  >
+    <div class="tracker-wrap tracker-wrap--popup">
+      <img src="assets/tracker-vine-left.png" alt="" class="tracker-vine tracker-vine--left" aria-hidden="true" decoding="async" />
+      <img src="assets/tracker-vine-right.png" alt="" class="tracker-vine tracker-vine--right" aria-hidden="true" decoding="async" />
+      <div class="tracker-card tracker-card--popup">
+        <div class="tracker-vine-top" aria-hidden="true"></div>
+
+        <div class="tracker-head">
+          <div class="tracker-head-left">
+            <span class="tracker-main" id="tracker-popup-title">Green Tracker</span>
+            <span class="tracker-note" id="tracker-note">Lưu trên máy này</span>
+          </div>
+          <button
+            type="button"
+            id="btn-close-tracker"
+            class="tracker-popup-close"
+            aria-label="Thu gọn Green Tracker"
+            title="Thu gọn"
+          >
+            <svg class="ico" aria-hidden="true"><use href="#i-x"></use></svg>
+          </button>
+        </div>
+
+        <div class="tracker-stats">
+          <div class="tracker-ring" id="tracker-ring" aria-hidden="true">
+            <span class="tracker-ring-value" id="tracker-ring-value">0%</span>
+          </div>
+          <div class="tracker-figures">
+            <span class="tracker-value" id="tracker-grams">0g</span>
+            <span class="tracker-caption">nhựa đã giảm · <strong id="tracker-count">0</strong> lần chọn đồ xanh</span>
+          </div>
+        </div>
+
+        <div class="progress-wrap">
+          <div class="progress-label">
+            <span>Mục tiêu tuần · 500 g</span>
+            <span id="tracker-percent">0% (0 / 500g)</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="tracker-bar"></div>
+          </div>
+        </div>
+
+        <div class="tracker-popup-actions">
+          <button type="button" id="btn-notify" class="btn btn-soft btn-compact">
+            <svg class="ico" aria-hidden="true"><use href="#i-bell"></use></svg>
+            <span>Nhắc xanh</span>
+          </button>
+          <div class="tracker-popup-links">
+            <button type="button" id="btn-reset-tracker" class="link-btn">Đặt lại 0g</button>
+            <a href="account.html" id="link-tracker-history" class="link-btn" hidden>Xem thêm</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </aside>
 
   <!-- Chi tiết kiểm chứng xanh, lợi ích môi trường & so sánh giá -->
   <div class="modal-backdrop" id="compare-modal" role="dialog" aria-modal="true" aria-labelledby="modal-product-title">
@@ -362,7 +396,6 @@
   <script src="JS/Account/supabase-client.js"></script>
   <script src="JS/app-data.js"></script>
   <script src="JS/green-claims.js"></script>
-  <script src="JS/trust-score.js"></script>
   <script src="JS/Account/auth-store.js"></script>
   <script src="JS/Account/points-store.js"></script>
   <script src="JS/Account/link-store.js"></script>
