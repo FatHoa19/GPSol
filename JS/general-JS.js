@@ -14,6 +14,9 @@ const state = {
   selectedStore: "all",
   selectedFilters: new Set(),
   selectedCategoryGroup: "all",
+  expandedCategorySections: new Set(
+    typeof CATEGORY_SECTIONS !== "undefined" ? CATEGORY_SECTIONS.map((s) => s.id) : []
+  ),
   selectedSubCategories: new Set(),
   sortBy: "popular",
   showAllSubcats: false,
@@ -118,14 +121,14 @@ function renderStoreTabs() {
 function getCategoryGroupCount(groupId) {
   return SAMPLE_DATA.products.filter((p) => {
     if (!TrustScore.isListed(p)) return false;
-    return groupId === "all" || getCategoryGroup(p) === groupId;
+    return matchesCategorySelection(p, groupId);
   }).length;
 }
 
 function getAvailableSubCategories(groupId) {
   const listedProducts = SAMPLE_DATA.products.filter((p) => {
     if (!TrustScore.isListed(p)) return false;
-    return groupId === "all" || getCategoryGroup(p) === groupId;
+    return matchesCategorySelection(p, groupId);
   });
 
   const counts = new Map();
@@ -152,43 +155,129 @@ function getAvailableSubCategories(groupId) {
     }));
 }
 
+function selectCategoryGroup(groupId) {
+  if (state.selectedCategoryGroup === groupId) return;
+  state.selectedCategoryGroup = groupId;
+  state.showAllSubcats = false;
+
+  // Nếu chọn một ngành lớn hoặc mục con, đảm bảo ngành lớn đó đang mở
+  if (typeof CATEGORY_SECTIONS !== "undefined") {
+    const parentSection = CATEGORY_SECTIONS.find(
+      (s) => s.id === groupId || s.children.some((c) => c.id === groupId)
+    );
+    if (parentSection) state.expandedCategorySections.add(parentSection.id);
+  }
+
+  const validSubIds = new Set(getAvailableSubCategories(groupId).map((s) => s.id));
+  state.selectedSubCategories.forEach((tag) => {
+    if (!validSubIds.has(tag)) state.selectedSubCategories.delete(tag);
+  });
+
+  renderCategoryGroupPills();
+  renderSubCategoryPills();
+  renderProducts();
+}
+
 function renderCategoryGroupPills() {
   const container = document.getElementById("category-group-pills");
   if (!container) return;
 
   container.innerHTML = "";
 
-  CATEGORY_GROUPS.forEach((group) => {
-    const isActive = state.selectedCategoryGroup === group.id;
-    const count = getCategoryGroupCount(group.id);
+  // 1. Nút "Tất cả" trên cùng
+  const isAllActive = state.selectedCategoryGroup === "all";
+  const allBtn = document.createElement("button");
+  allBtn.type = "button";
+  allBtn.className = `cat-list-item cat-all-item${isAllActive ? " active" : ""}`;
+  allBtn.setAttribute("role", "radio");
+  allBtn.setAttribute("aria-checked", String(isAllActive));
+  allBtn.dataset.group = "all";
+  allBtn.innerHTML = `
+    <span class="cat-list-label">Tất cả</span>
+    <span class="cat-list-count">${getCategoryGroupCount("all")}</span>
+  `;
+  allBtn.addEventListener("click", () => selectCategoryGroup("all"));
+  container.appendChild(allBtn);
 
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = `cat-list-item${isActive ? " active" : ""}`;
-    btn.setAttribute("role", "radio");
-    btn.setAttribute("aria-checked", String(isActive));
-    btn.dataset.group = group.id;
-    btn.innerHTML = `
-      <span class="cat-list-label">${group.label}</span>
-      <span class="cat-list-count">${count}</span>
+  // 2. Cây 2 cấp: Ngành lớn có thể thu gọn/mở rộng -> Nhóm con đồng đều
+  CATEGORY_SECTIONS.forEach((section) => {
+    const isSectionActive = state.selectedCategoryGroup === section.id;
+    const hasActiveChild = section.children.some((c) => c.id === state.selectedCategoryGroup);
+    const isExpanded = state.expandedCategorySections.has(section.id);
+
+    const sectionEl = document.createElement("div");
+    sectionEl.className = `cat-section${isExpanded ? " is-expanded" : ""}${isSectionActive || hasActiveChild ? " has-active" : ""}`;
+    sectionEl.dataset.section = section.id;
+
+    const parentRow = document.createElement("div");
+    parentRow.className = `cat-parent-row${isSectionActive ? " active" : ""}`;
+
+    const parentBtn = document.createElement("button");
+    parentBtn.type = "button";
+    parentBtn.className = `cat-parent-btn${isSectionActive ? " active" : ""}`;
+    parentBtn.setAttribute("role", "radio");
+    parentBtn.setAttribute("aria-checked", String(isSectionActive));
+    parentBtn.dataset.group = section.id;
+    parentBtn.innerHTML = `
+      <span class="cat-list-label">${section.label}</span>
+      <span class="cat-list-count">${getCategoryGroupCount(section.id)}</span>
     `;
-
-    btn.addEventListener("click", () => {
-      if (state.selectedCategoryGroup === group.id) return;
-      state.selectedCategoryGroup = group.id;
-      state.showAllSubcats = false;
-
-      const validSubIds = new Set(getAvailableSubCategories(group.id).map((s) => s.id));
-      state.selectedSubCategories.forEach((tag) => {
-        if (!validSubIds.has(tag)) state.selectedSubCategories.delete(tag);
-      });
-
-      renderCategoryGroupPills();
-      renderSubCategoryPills();
-      renderProducts();
+    parentBtn.addEventListener("click", () => {
+      if (state.selectedCategoryGroup === section.id) {
+        // Nhấn lại vào ngành đang chọn sẽ bật/tắt xổ xuống tiện tay
+        if (state.expandedCategorySections.has(section.id)) {
+          state.expandedCategorySections.delete(section.id);
+        } else {
+          state.expandedCategorySections.add(section.id);
+        }
+        renderCategoryGroupPills();
+        return;
+      }
+      selectCategoryGroup(section.id);
     });
 
-    container.appendChild(btn);
+    const toggleBtn = document.createElement("button");
+    toggleBtn.type = "button";
+    toggleBtn.className = "cat-toggle-btn";
+    toggleBtn.setAttribute("aria-expanded", String(isExpanded));
+    toggleBtn.setAttribute("aria-label", `${isExpanded ? "Thu gọn" : "Mở rộng"} ${section.label}`);
+    toggleBtn.innerHTML = `<svg class="ico" aria-hidden="true"><use href="#i-chev-down"></use></svg>`;
+    toggleBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (state.expandedCategorySections.has(section.id)) {
+        state.expandedCategorySections.delete(section.id);
+      } else {
+        state.expandedCategorySections.add(section.id);
+      }
+      renderCategoryGroupPills();
+    });
+
+    parentRow.appendChild(parentBtn);
+    parentRow.appendChild(toggleBtn);
+    sectionEl.appendChild(parentRow);
+
+    const childrenWrap = document.createElement("div");
+    childrenWrap.className = "cat-children";
+    childrenWrap.hidden = !isExpanded;
+
+    section.children.forEach((child) => {
+      const isChildActive = state.selectedCategoryGroup === child.id;
+      const childBtn = document.createElement("button");
+      childBtn.type = "button";
+      childBtn.className = `cat-list-item cat-child-item${isChildActive ? " active" : ""}`;
+      childBtn.setAttribute("role", "radio");
+      childBtn.setAttribute("aria-checked", String(isChildActive));
+      childBtn.dataset.group = child.id;
+      childBtn.innerHTML = `
+        <span class="cat-list-label">${child.label}</span>
+        <span class="cat-list-count">${getCategoryGroupCount(child.id)}</span>
+      `;
+      childBtn.addEventListener("click", () => selectCategoryGroup(child.id));
+      childrenWrap.appendChild(childBtn);
+    });
+
+    sectionEl.appendChild(childrenWrap);
+    container.appendChild(sectionEl);
   });
 }
 
@@ -347,19 +436,20 @@ function getFilteredProducts() {
     const matchFilter =
       state.selectedFilters.size === 0 ||
       Array.from(state.selectedFilters).every((f) => p.filters.includes(f));
-    const matchCategoryGroup =
-      state.selectedCategoryGroup === "all" || getCategoryGroup(p) === state.selectedCategoryGroup;
+    const matchCategoryGroup = matchesCategorySelection(p, state.selectedCategoryGroup);
     const subCats = getSubCategories(p);
     const matchSubCategories =
       state.selectedSubCategories.size === 0 ||
       subCats.some((tag) => state.selectedSubCategories.has(tag));
 
     const groupLabel = (CATEGORY_GROUP_LABELS[getCategoryGroup(p)] || "").toLowerCase();
+    const sectionLabel = (CATEGORY_GROUP_LABELS[getCategorySection(p)] || "").toLowerCase();
     const matchQuery = !q ||
       p.name.toLowerCase().includes(q) ||
       p.ecoReason.toLowerCase().includes(q) ||
       p.storeName.toLowerCase().includes(q) ||
       groupLabel.includes(q) ||
+      sectionLabel.includes(q) ||
       subCats.some((tag) => (SUBCATEGORY_LABELS[tag] || tag).toLowerCase().includes(q)) ||
       p.filters.some((f) => (FILTER_LABELS[f] || f).toLowerCase().includes(q));
     return matchStore && matchFilter && matchCategoryGroup && matchSubCategories && matchQuery;

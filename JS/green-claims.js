@@ -631,13 +631,29 @@ const GreenClaims = (function () {
         return "plastic_free_packaging_claim";
 
       case "plant-based":
-        if (primaryCat === "dish-soap" || primaryCat === "laundry-sheet" || primaryCat === "solid-cosmetic") {
+        if (
+          primaryCat === "dish-soap" ||
+          primaryCat === "laundry-sheet" ||
+          primaryCat === "solid-cosmetic" ||
+          primaryCat === "micellar-water" ||
+          primaryCat === "face-wash" ||
+          primaryCat === "sunscreen" ||
+          primaryCat === "face-mask"
+        ) {
           return "cosmos_plant_based";
         }
         return "biobased_material_claim";
 
       case "water-safe":
-        if (primaryCat === "dish-soap" || primaryCat === "laundry-sheet" || primaryCat === "solid-cosmetic") {
+        if (
+          primaryCat === "dish-soap" ||
+          primaryCat === "laundry-sheet" ||
+          primaryCat === "solid-cosmetic" ||
+          primaryCat === "micellar-water" ||
+          primaryCat === "face-wash" ||
+          primaryCat === "sunscreen" ||
+          primaryCat === "face-mask"
+        ) {
           return "aquatic_safe_cert";
         }
         return "microplastic_free_water_claim";

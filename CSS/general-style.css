@@ -4615,6 +4615,30 @@ body.cart-drawer-open .toast-stack {
   background-image: radial-gradient(120% 90% at 28% 0%, rgba(255, 255, 255, 0.75), transparent 62%);
 }
 
+.product-card[data-category="micellar-water"] .card-media,
+.cart-row[data-category="micellar-water"] .cart-product-icon {
+  background-color: #e2eff2;
+  background-image: radial-gradient(120% 90% at 28% 0%, rgba(255, 255, 255, 0.78), transparent 62%);
+}
+
+.product-card[data-category="face-wash"] .card-media,
+.cart-row[data-category="face-wash"] .cart-product-icon {
+  background-color: #e3f0ea;
+  background-image: radial-gradient(120% 90% at 28% 0%, rgba(255, 255, 255, 0.78), transparent 62%);
+}
+
+.product-card[data-category="sunscreen"] .card-media,
+.cart-row[data-category="sunscreen"] .cart-product-icon {
+  background-color: #f7eed6;
+  background-image: radial-gradient(120% 90% at 28% 0%, rgba(255, 255, 255, 0.75), transparent 62%);
+}
+
+.product-card[data-category="face-mask"] .card-media,
+.cart-row[data-category="face-mask"] .cart-product-icon {
+  background-color: #e6f0e2;
+  background-image: radial-gradient(120% 90% at 28% 0%, rgba(255, 255, 255, 0.75), transparent 62%);
+}
+
 /* RESPONSIVE */
 @media (max-width: 1080px) {
   .cart-layout {
@@ -6507,6 +6531,110 @@ html[data-theme="mint"] .claim-issuer-avatar {
   font-weight: 600;
 }
 
+/* Cây danh mục 2 cấp (Ngành lớn xổ xuống -> Nhóm con) */
+.cat-section {
+  display: flex;
+  flex-direction: column;
+  margin-top: 4px;
+}
+
+.cat-parent-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  transition: background 0.16s ease, border-color 0.16s ease;
+}
+
+.cat-parent-row:hover {
+  background: var(--surface-soft);
+}
+
+.cat-parent-row.active {
+  background: var(--primary-tint);
+  border-color: rgba(47, 107, 59, 0.16);
+}
+
+.cat-parent-btn {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: left;
+  padding: 8px 6px 8px 10px;
+  background: transparent;
+  color: var(--text);
+  font-size: var(--text-base);
+  font-weight: 600;
+  line-height: 1.3;
+  border-radius: 10px 0 0 10px;
+}
+
+.cat-parent-btn .cat-list-label {
+  min-width: 0;
+}
+
+.cat-parent-btn.active,
+.cat-section.has-active .cat-parent-btn {
+  color: var(--primary-dark);
+}
+
+.cat-parent-btn.active .cat-list-count {
+  color: var(--primary-dark);
+  font-weight: 600;
+}
+
+.cat-toggle-btn {
+  width: 28px;
+  height: 28px;
+  margin-right: 4px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  display: grid;
+  place-items: center;
+}
+
+.cat-toggle-btn:hover {
+  background: rgba(47, 107, 59, 0.08);
+  color: var(--primary-dark);
+}
+
+.cat-toggle-btn .ico {
+  width: 14px;
+  height: 14px;
+  transition: transform 0.18s ease;
+  transform: rotate(-90deg);
+}
+
+.cat-section.is-expanded .cat-toggle-btn .ico {
+  transform: rotate(0deg);
+}
+
+.cat-children {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 3px 0 4px 12px;
+  padding-left: 9px;
+  border-left: 1.5px solid var(--border);
+}
+
+.cat-section.has-active .cat-children {
+  border-left-color: rgba(47, 107, 59, 0.28);
+}
+
+.cat-child-item {
+  padding: 6px 9px;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  border-radius: 9px;
+}
+
 .sidebar-subwrap {
   margin-top: 4px;
   padding-top: 10px;
@@ -6753,7 +6881,7 @@ html[data-theme="mint"] .claim-issuer-avatar {
 
 /* THẺ SẢN PHẨM TỐI GIẢN (5 TẦNG THÔNG TIN SẠCH + NÚT XEM KIỂM CHỨNG XANH) */
 .shop-main .product-grid {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 16px;
 }
 
@@ -6957,10 +7085,21 @@ html[data-theme="mint"] .claim-issuer-avatar {
 }
 
 /* HÒA HỢP THEME XANH MINT CHO BỐ CỤC MỚI */
-html[data-theme="mint"] .cat-list-item.active {
+html[data-theme="mint"] .cat-list-item.active,
+html[data-theme="mint"] .cat-parent-row.active {
   background: #e8f6f6;
   color: #245c50;
   border-color: #b7dfdf;
+}
+
+html[data-theme="mint"] .cat-parent-btn.active,
+html[data-theme="mint"] .cat-section.has-active .cat-parent-btn,
+html[data-theme="mint"] .cat-parent-btn.active .cat-list-count {
+  color: #245c50;
+}
+
+html[data-theme="mint"] .cat-section.has-active .cat-children {
+  border-left-color: #9ed1d1;
 }
 
 html[data-theme="mint"] .sidebar-scroll {

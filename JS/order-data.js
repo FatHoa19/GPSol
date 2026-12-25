@@ -143,6 +143,17 @@ const MATERIALS = {
       { id: "recycle", label: "Phân loại vào thùng tái chế giấy khô sạch" },
       { id: "refill", label: "Mang hộp giấy tới trạm chiết rót chất lỏng" }
     ]
+  },
+  GREEN_SKINCARE: {
+    label: "Bao bì mỹ phẩm xanh (thủy tinh / nhôm / tự hủy)",
+    question: "Chai thủy tinh, tuýp nhôm hoặc hũ mỹ phẩm xanh sau khi dùng hết nên xử lý thế nào?",
+    correct: "recycle",
+    evidence: "Súc sạch và phân loại vỏ thủy tinh/nhôm giúp tái chế vòng kín hoặc tái sử dụng nạp đầy (refill).",
+    routes: [
+      { id: "general_waste", label: "Vứt nguyên chai còn thừa sản phẩm vào rác sinh hoạt" },
+      { id: "recycle", label: "Súc sạch rồi đưa vào nhóm tái chế thủy tinh/kim loại hoặc trạm refill" },
+      { id: "compost_home", label: "Chôn vỏ thủy tinh xuống đất để tự hủy" }
+    ]
   }
 };
 
@@ -159,7 +170,11 @@ const CATEGORY_MATERIAL = {
   "beeswax-wrap": "BEESWAX",
   "laundry-sheet": "LAUNDRY",
   "wooden-cutlery": "WOOD_CUTLERY",
-  "solid-cosmetic": "SOLID_BAR"
+  "solid-cosmetic": "SOLID_BAR",
+  "micellar-water": "GREEN_SKINCARE",
+  "face-wash": "GREEN_SKINCARE",
+  "sunscreen": "GREEN_SKINCARE",
+  "face-mask": "GREEN_SKINCARE"
 };
 
 function materialOf(product) {

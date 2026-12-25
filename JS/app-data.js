@@ -10,25 +10,60 @@ const FILTER_LABELS = {
   "durable": "Dùng 5+ năm"
 };
 
-// Nhóm sản phẩm chung theo nơi sử dụng (phần tử đầu tiên category[0])
-const CATEGORY_GROUPS = [
-  { id: "all", label: "Tất cả" },
-  { id: "hygiene", label: "Vệ sinh cá nhân" },
-  { id: "kitchen", label: "Nhà bếp" },
-  { id: "on-the-go", label: "Mang đi & Ăn uống" },
-  { id: "home", label: "Nhà cửa & Giặt giũ" }
+// Cây danh mục 2 cấp chuẩn TMĐT: 2 ngành lớn -> 6 nhóm con đồng đều
+const CATEGORY_SECTIONS = [
+  {
+    id: "eco-home",
+    label: "Gia dụng xanh",
+    children: [
+      { id: "kitchen", label: "Nhà bếp" },
+      { id: "home", label: "Nhà cửa & Giặt giũ" },
+      { id: "on-the-go", label: "Mang đi & Ăn uống" }
+    ]
+  },
+  {
+    id: "eco-beauty",
+    label: "Mỹ phẩm & Chăm sóc cá nhân",
+    children: [
+      { id: "skincare", label: "Chăm sóc da mặt" },
+      { id: "bath-body", label: "Tắm & gội" },
+      { id: "oral-care", label: "Chăm sóc răng miệng" }
+    ]
+  }
 ];
 
-const CATEGORY_GROUP_LABELS = CATEGORY_GROUPS.reduce((acc, g) => {
-  acc[g.id] = g.label;
+const CATEGORY_GROUPS = [
+  { id: "all", label: "Tất cả" },
+  ...CATEGORY_SECTIONS.flatMap((section) => section.children)
+];
+
+const CATEGORY_GROUP_TO_SECTION = CATEGORY_SECTIONS.reduce((acc, section) => {
+  section.children.forEach((child) => {
+    acc[child.id] = section.id;
+  });
   return acc;
 }, {});
+
+const CATEGORY_GROUP_LABELS = (() => {
+  const map = { all: "Tất cả" };
+  CATEGORY_SECTIONS.forEach((section) => {
+    map[section.id] = section.label;
+    section.children.forEach((child) => {
+      map[child.id] = child.label;
+    });
+  });
+  return map;
+})();
 
 // Nhãn hiển thị cho các phân loại & công dụng cụ thể (phần tử category[1...])
 const SUBCATEGORY_LABELS = {
   // Loại sản phẩm chính (category[1])
+  "micellar-water": "Nước tẩy trang",
+  "face-wash": "Sữa rửa mặt",
+  "sunscreen": "Kem chống nắng",
+  "face-mask": "Mặt nạ",
   "toothbrush": "Bàn chải",
-  "solid-cosmetic": "Mỹ phẩm",
+  "solid-cosmetic": "Mỹ phẩm dạng bánh",
   "dish-soap": "Nước rửa chén",
   "loofah": "Xơ mướp & cọ rửa",
   "beeswax-wrap": "Bảo quản thực phẩm",
@@ -41,8 +76,7 @@ const SUBCATEGORY_LABELS = {
   "laundry-sheet": "Giặt giũ sinh học",
 
   // Công dụng & đối tượng cụ thể (category[2...])
-  "oral-care": "Chăm sóc răng miệng",
-  "bath-hair": "Tắm & gội",
+  "sensitive-skin": "Da nhạy cảm",
   "unisex": "Unisex",
   "kids": "Cho bé / Trẻ em",
   "family": "Gia đình",
@@ -62,6 +96,17 @@ function getProductCategories(product) {
 function getCategoryGroup(product) {
   const cats = getProductCategories(product);
   return cats[0] || "";
+}
+
+function getCategorySection(product) {
+  const groupId = getCategoryGroup(product);
+  return CATEGORY_GROUP_TO_SECTION[groupId] || "";
+}
+
+function matchesCategorySelection(product, selectionId) {
+  if (!selectionId || selectionId === "all") return true;
+  if (getCategoryGroup(product) === selectionId) return true;
+  return getCategorySection(product) === selectionId;
 }
 
 function getPrimaryCategory(product) {
@@ -234,7 +279,7 @@ const SAMPLE_DATA = {
     {
       id: "p2",
       name: "Bàn chải đánh răng thân tre",
-      category: ["hygiene", "toothbrush", "oral-care", "unisex"],
+      category: ["oral-care", "toothbrush", "unisex"],
       icon: "🎋",
       storeId: "san_eco",
       storeName: "Sàn Eco Demo",
@@ -248,7 +293,7 @@ const SAMPLE_DATA = {
     {
       id: "p8",
       name: "Bàn chải tre than hoạt tính",
-      category: ["hygiene", "toothbrush", "oral-care", "unisex"],
+      category: ["oral-care", "toothbrush", "unisex"],
       icon: "🎋",
       storeId: "san_thuan_tu_nhien",
       storeName: "Sàn Thuần Tự Nhiên Demo",
@@ -262,7 +307,7 @@ const SAMPLE_DATA = {
     {
       id: "p16",
       name: "Combo 4 bàn chải tre gia đình kèm hộp đựng",
-      category: ["hygiene", "toothbrush", "oral-care", "family", "unisex"],
+      category: ["oral-care", "toothbrush", "family", "unisex"],
       icon: "🎋",
       storeId: "san_xanh_mall",
       storeName: "Sàn Xanh Mall Demo",
@@ -276,7 +321,7 @@ const SAMPLE_DATA = {
     {
       id: "p17",
       name: "Bàn chải tre trẻ em lông siêu mềm",
-      category: ["hygiene", "toothbrush", "oral-care", "kids"],
+      category: ["oral-care", "toothbrush", "kids"],
       icon: "🎋",
       storeId: "san_eco",
       storeName: "Sàn Eco Demo",
@@ -638,7 +683,7 @@ const SAMPLE_DATA = {
     {
       id: "p34",
       name: "Bông tắm xơ mướp hữu cơ tẩy tế bào chết",
-      category: ["hygiene", "loofah", "bath-hair", "unisex"],
+      category: ["bath-body", "loofah", "unisex"],
       icon: "🧽",
       storeId: "san_thuan_tu_nhien",
       storeName: "Sàn Thuần Tự Nhiên Demo",
@@ -824,11 +869,11 @@ const SAMPLE_DATA = {
       note: "Phù hợp tiệc & picnic"
     },
 
-    // 12. Mỹ phẩm dạng bánh không chai nhựa (solid-cosmetic - LOẠI MỚI)
+    // 12. Mỹ phẩm dạng bánh không chai nhựa (solid-cosmetic)
     {
       id: "p47",
       name: "Bánh dầu gội bồ kết vỏ bưởi 80g (thay 2 chai nhựa)",
-      category: ["hygiene", "solid-cosmetic", "bath-hair", "travel", "unisex"],
+      category: ["bath-body", "solid-cosmetic", "travel", "unisex"],
       icon: "🧼",
       storeId: "san_thuan_tu_nhien",
       storeName: "Sàn Thuần Tự Nhiên Demo",
@@ -842,7 +887,7 @@ const SAMPLE_DATA = {
     {
       id: "p48",
       name: "Xà phòng tắm thiên nhiên tràm trà & nghệ hộp giấy",
-      category: ["hygiene", "solid-cosmetic", "bath-hair", "travel", "unisex"],
+      category: ["bath-body", "solid-cosmetic", "travel", "unisex"],
       icon: "🧼",
       storeId: "san_eco",
       storeName: "Sàn Eco Demo",
@@ -856,7 +901,7 @@ const SAMPLE_DATA = {
     {
       id: "p49",
       name: "Bánh dầu xả bơ hạt mỡ & tinh dầu sả chanh 70g",
-      category: ["hygiene", "solid-cosmetic", "bath-hair", "travel", "unisex"],
+      category: ["bath-body", "solid-cosmetic", "travel", "unisex"],
       icon: "🧼",
       storeId: "san_xanh_mall",
       storeName: "Sàn Xanh Mall Demo",
@@ -870,7 +915,7 @@ const SAMPLE_DATA = {
     {
       id: "p50",
       name: "Viên đánh răng thảo mộc lọ thủy tinh tái nạp (60 viên)",
-      category: ["hygiene", "solid-cosmetic", "oral-care", "refill", "travel", "unisex"],
+      category: ["oral-care", "solid-cosmetic", "refill", "travel", "unisex"],
       icon: "🧼",
       storeId: "san_thuan_tu_nhien",
       storeName: "Sàn Thuần Tự Nhiên Demo",
@@ -880,6 +925,182 @@ const SAMPLE_DATA = {
       price: 75000,
       conventionalPrice: 55000,
       note: "Kèm gói refill giấy"
+    },
+
+    // 13. Nước tẩy trang thuần chay (micellar-water)
+    {
+      id: "p51",
+      name: "Nước tẩy trang bí đao thuần chay chai thủy tinh 300ml",
+      category: ["skincare", "micellar-water", "sensitive-skin", "unisex"],
+      icon: "💧",
+      storeId: "san_thuan_tu_nhien",
+      storeName: "Sàn Thuần Tự Nhiên Demo",
+      filters: ["plastic-free", "plant-based", "water-safe", "fair-price"],
+      ecoReason: "Chiết xuất bí đao & rau má hữu cơ không cồn, đóng chai thủy tinh tái sử dụng thay chai nhựa PET.",
+      plasticSavedGrams: 95,
+      price: 145000,
+      conventionalPrice: 140000,
+      note: "Thuần chay · Không cồn"
+    },
+    {
+      id: "p52",
+      name: "Nước tẩy trang hoa cúc dịu nhẹ túi refill 400ml",
+      category: ["skincare", "micellar-water", "sensitive-skin", "refill"],
+      icon: "💧",
+      storeId: "san_eco",
+      storeName: "Sàn Eco Demo",
+      filters: ["plant-based", "water-safe", "fair-price"],
+      ecoReason: "Công thức sinh học dễ phân hủy trong nguồn nước, túi chiết rót giảm 78% nhựa vỏ chai mới.",
+      plasticSavedGrams: 110,
+      price: 129000,
+      conventionalPrice: 135000,
+      note: "Tiết kiệm 78% nhựa bao bì"
+    },
+    {
+      id: "p53",
+      name: "Nước tẩy trang trà xanh & lô hội không hương liệu 250ml",
+      category: ["skincare", "micellar-water", "sensitive-skin", "travel", "unisex"],
+      icon: "💧",
+      storeId: "san_xanh_mall",
+      storeName: "Sàn Xanh Mall Demo",
+      filters: ["plastic-free", "plant-based", "water-safe"],
+      ecoReason: "Không paraben, không dầu khoáng và chai nhôm tái chế vòng kín giúp bảo quản tinh chất tự nhiên.",
+      plasticSavedGrams: 85,
+      price: 158000,
+      conventionalPrice: 145000,
+      note: "Chai nhôm tái chế 100%"
+    },
+
+    // 14. Sữa rửa mặt thuần chay / dạng bánh (face-wash)
+    {
+      id: "p54",
+      name: "Gel rửa mặt tràm trà & nghệ dịu nhẹ chai thủy tinh 200ml",
+      category: ["skincare", "face-wash", "sensitive-skin", "unisex"],
+      icon: "🫧",
+      storeId: "san_thuan_tu_nhien",
+      storeName: "Sàn Thuần Tự Nhiên Demo",
+      filters: ["plastic-free", "plant-based", "water-safe", "fair-price"],
+      ecoReason: "Chất làm sạch gốc dừa không sulfate, không hạt vi nhựa và đựng trong chai thủy tinh tái nạp.",
+      plasticSavedGrams: 90,
+      price: 135000,
+      conventionalPrice: 130000,
+      note: "pH 5.5 dịu nhẹ"
+    },
+    {
+      id: "p55",
+      name: "Bánh rửa mặt đất sét xanh & yến mạch không nhựa 75g",
+      category: ["skincare", "face-wash", "sensitive-skin", "travel", "unisex"],
+      icon: "🫧",
+      storeId: "san_eco",
+      storeName: "Sàn Eco Demo",
+      filters: ["plastic-free", "biodegradable", "plant-based", "water-safe"],
+      ecoReason: "Cô đặc không nước bọc giấy kraft, thay thế 2 tuýp sữa rửa mặt nhựa và cực gọn khi đi du lịch.",
+      plasticSavedGrams: 120,
+      price: 118000,
+      conventionalPrice: 115000,
+      note: "Dùng được 2–3 tháng"
+    },
+    {
+      id: "p56",
+      name: "Sữa rửa mặt rau má & diếp cá túi refill 300ml",
+      category: ["skincare", "face-wash", "refill", "unisex"],
+      icon: "🫧",
+      storeId: "san_xanh_mall",
+      storeName: "Sàn Xanh Mall Demo",
+      filters: ["plant-based", "water-safe", "fair-price"],
+      ecoReason: "Chiết xuất thảo mộc canh tác hữu cơ, không vi nhựa gây hại sinh vật thủy sinh.",
+      plasticSavedGrams: 105,
+      price: 125000,
+      conventionalPrice: 128000,
+      note: "Giao nhanh 2h"
+    },
+
+    // 15. Kem chống nắng thân thiện rạn san hô (sunscreen)
+    {
+      id: "p57",
+      name: "Kem chống nắng vật lý SPF50+ thân thiện rạn san hô 50ml",
+      category: ["skincare", "sunscreen", "sensitive-skin", "travel", "unisex"],
+      icon: "☀️",
+      storeId: "san_xanh_mall",
+      storeName: "Sàn Xanh Mall Demo",
+      filters: ["plastic-free", "plant-based", "water-safe"],
+      ecoReason: "Không chứa Oxybenzone & Octinoxate gây tẩy trắng san hô, đựng trong tuýp nhôm tái chế.",
+      plasticSavedGrams: 75,
+      price: 245000,
+      conventionalPrice: 230000,
+      note: "Reef-safe · Không nano"
+    },
+    {
+      id: "p58",
+      name: "Sáp chống nắng khoáng chất dạng thỏi ống giấy SPF45",
+      category: ["skincare", "sunscreen", "travel", "unisex"],
+      icon: "☀️",
+      storeId: "san_thuan_tu_nhien",
+      storeName: "Sàn Thuần Tự Nhiên Demo",
+      filters: ["plastic-free", "biodegradable", "plant-based", "water-safe"],
+      ecoReason: "Ống giấy kraft đẩy tay phân hủy sinh học, thành phần kẽm oxit khoáng an toàn cho biển và da bé.",
+      plasticSavedGrams: 95,
+      price: 215000,
+      conventionalPrice: 205000,
+      note: "Không nhựa 100%"
+    },
+    {
+      id: "p59",
+      name: "Kem chống nắng phổ rộng bí đao & trà xanh tuýp nhôm 60ml",
+      category: ["skincare", "sunscreen", "sensitive-skin", "unisex"],
+      icon: "☀️",
+      storeId: "san_eco",
+      storeName: "Sàn Eco Demo",
+      filters: ["plastic-free", "plant-based", "water-safe", "fair-price"],
+      ecoReason: "Bộ lọc khoáng thân thiện hệ sinh thái nước, tuýp nhôm tái chế thay thế tuýp nhựa đa lớp.",
+      plasticSavedGrams: 80,
+      price: 198000,
+      conventionalPrice: 195000,
+      note: "Kiềm dầu · Không nâng tông ảo"
+    },
+
+    // 16. Mặt nạ thiên nhiên phân hủy sinh học (face-mask)
+    {
+      id: "p60",
+      name: "Mặt nạ đất sét trắng & trà xanh hũ thủy tinh 100g",
+      category: ["skincare", "face-mask", "sensitive-skin", "unisex"],
+      icon: "🍃",
+      storeId: "san_thuan_tu_nhien",
+      storeName: "Sàn Thuần Tự Nhiên Demo",
+      filters: ["plastic-free", "plant-based", "water-safe", "fair-price"],
+      ecoReason: "Thay thế hàng chục gói mặt nạ giấy bọc nhôm-nhựa dùng 1 lần, hũ thủy tinh nắp tre tái dùng lâu dài.",
+      plasticSavedGrams: 140,
+      price: 165000,
+      conventionalPrice: 160000,
+      note: "Dùng được 20–25 lần đắp"
+    },
+    {
+      id: "p61",
+      name: "Bộ 5 mặt nạ sợi sinh học Tencel cấp ẩm rau má",
+      category: ["skincare", "face-mask", "sensitive-skin", "travel"],
+      icon: "🍃",
+      storeId: "san_eco",
+      storeName: "Sàn Eco Demo",
+      filters: ["biodegradable", "plant-based", "water-safe"],
+      ecoReason: "Phôi mặt nạ từ sợi cellulose gỗ bạch đàn tự phân hủy trong đất sau 4 tuần, không sợi polyester.",
+      plasticSavedGrams: 60,
+      price: 115000,
+      conventionalPrice: 105000,
+      note: "Phôi mặt nạ 100% tự hủy"
+    },
+    {
+      id: "p62",
+      name: "Mặt nạ nghệ Hưng Yên & mật ong hoa nhãn hũ thủy tinh 100g",
+      category: ["skincare", "face-mask", "unisex"],
+      icon: "🍃",
+      storeId: "san_xanh_mall",
+      storeName: "Sàn Xanh Mall Demo",
+      filters: ["plastic-free", "plant-based", "water-safe", "fair-price"],
+      ecoReason: "Nguyên liệu nông sản Việt sạch, không hạt scrub vi nhựa và hoàn toàn không bao bì nilon đơn lẻ.",
+      plasticSavedGrams: 135,
+      price: 155000,
+      conventionalPrice: 150000,
+      note: "Kèm cọ quét cán tre"
     }
   ]
 };
