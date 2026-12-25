@@ -10,6 +10,7 @@ const pdpState = {
   product: null,
   selectedVariantIdx: 0,
   qty: 1,
+  activeDetailTab: "verify",
   expandedCartStore: null
 };
 
@@ -786,21 +787,35 @@ function renderProductPage() {
       </div>
     </section>
 
-    <!-- PHẦN 2: TOÀN BỘ THÔNG TIN KIỂM CHỨNG XANH & LỢI ÍCH MÔI TRƯỜNG -->
-    <section class="pdp-details-wrap">
-      <div class="pdp-section-nav" role="navigation" aria-label="Mục thông tin sản phẩm">
-        <a href="#section-verify" class="pdp-section-pill is-active">
+    <!-- PHẦN 2: TOÀN BỘ THÔNG TIN KIỂM CHỨNG XANH & LỢI ÍCH MÔI TRƯỜNG (CHUYỂN TAB TẠI CHỖ) -->
+    <section class="pdp-details-wrap" id="pdp-details-wrap">
+      <div class="pdp-section-nav" id="pdp-detail-tabs" role="tablist" aria-label="Mục thông tin sản phẩm">
+        <button
+          type="button"
+          class="pdp-section-pill${pdpState.activeDetailTab === "verify" ? " is-active" : ""}"
+          role="tab"
+          aria-selected="${pdpState.activeDetailTab === "verify"}"
+          aria-controls="section-verify"
+          data-detail-tab="verify"
+        >
           <svg class="ico" aria-hidden="true"><use href="#i-shield"></use></svg>
           <span>Kiểm chứng xanh</span>
-        </a>
-        <a href="#section-impact" class="pdp-section-pill">
+        </button>
+        <button
+          type="button"
+          class="pdp-section-pill${pdpState.activeDetailTab === "impact" ? " is-active" : ""}"
+          role="tab"
+          aria-selected="${pdpState.activeDetailTab === "impact"}"
+          aria-controls="section-impact"
+          data-detail-tab="impact"
+        >
           <svg class="ico" aria-hidden="true"><use href="#i-leaf"></use></svg>
           <span>Lợi ích môi trường</span>
-        </a>
+        </button>
       </div>
 
       <!-- 2A. KIỂM CHỨNG XANH & THẺ CĂN CƯỚC XANH -->
-      <article class="pdp-detail-card" id="section-verify">
+      <article class="pdp-detail-card" id="section-verify" role="tabpanel"${pdpState.activeDetailTab !== "verify" ? " hidden" : ""}>
         <div class="pdp-detail-head">
           <h2>Kiểm chứng xanh &amp; Thông tin sản phẩm</h2>
           <span class="pdp-detail-badge">Thẻ căn cước xanh · ${claimsCount} minh chứng</span>
@@ -823,7 +838,7 @@ function renderProductPage() {
       </article>
 
       <!-- 2B. LỢI ÍCH MÔI TRƯỜNG -->
-      <article class="pdp-detail-card" id="section-impact">
+      <article class="pdp-detail-card" id="section-impact" role="tabpanel"${pdpState.activeDetailTab !== "impact" ? " hidden" : ""}>
         <div class="pdp-detail-head">
           <h2>Lợi ích môi trường</h2>
           <span class="pdp-detail-badge">Định lượng: ${variant.label} · −${unitGrams}g nhựa</span>
@@ -887,9 +902,37 @@ function renderProductPage() {
   bindProductEvents();
 }
 
+function switchDetailTab(tabKey) {
+  pdpState.activeDetailTab = tabKey;
+  document.querySelectorAll("#pdp-detail-tabs [data-detail-tab]").forEach((btn) => {
+    const active = btn.dataset.detailTab === tabKey;
+    btn.classList.toggle("is-active", active);
+    btn.setAttribute("aria-selected", String(active));
+  });
+  const verifyPanel = document.getElementById("section-verify");
+  const impactPanel = document.getElementById("section-impact");
+  if (verifyPanel) verifyPanel.hidden = tabKey !== "verify";
+  if (impactPanel) impactPanel.hidden = tabKey !== "impact";
+}
+
 function bindProductEvents() {
   const product = pdpState.product;
   if (!product) return;
+
+  // Chuyển tab tại chỗ giữa Kiểm chứng xanh & Lợi ích môi trường (không cuộn trang)
+  document.querySelectorAll("#pdp-detail-tabs [data-detail-tab]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      switchDetailTab(btn.dataset.detailTab);
+    });
+  });
+
+  // Liên kết "Xem hồ sơ kiểm chứng xanh" ở khối đầu trang -> mở đúng tab Kiểm chứng xanh
+  const jumpVerifyLink = document.querySelector(".pdp-jump-link");
+  if (jumpVerifyLink) {
+    jumpVerifyLink.addEventListener("click", () => {
+      switchDetailTab("verify");
+    });
+  }
 
   // Chọn kích cỡ / phiên bản
   document.querySelectorAll("#pdp-variants .pdp-variant-btn").forEach((btn) => {
