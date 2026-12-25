@@ -657,12 +657,8 @@ function renderProducts() {
     const primaryTags = p.filters.slice(0, 2);
     const extraTagCount = Math.max(0, p.filters.length - 2);
     const shortStore = p.storeName.replace(/\s*Demo$/i, "");
-    const variantCount = Array.isArray(p.variants) ? p.variants.length : 1;
     const ratingHtml = typeof p.rating === "number"
       ? `<span class="card-rating" aria-label="Đánh giá ${p.rating.toFixed(1)} trên 5 sao"><span class="card-star" aria-hidden="true">★</span>${p.rating.toFixed(1)}</span>`
-      : "";
-    const variantHintHtml = variantCount > 1
-      ? `<span class="card-variant-hint">${variantCount} phân loại</span>`
       : "";
 
     const card = document.createElement("a");
@@ -685,7 +681,7 @@ function renderProducts() {
           ${primaryTags.map((f) => `<span class="eco-badge">${FILTER_LABELS[f] || f}</span>`).join("")}
           ${extraTagCount > 0 ? `<span class="eco-badge eco-badge--more">+${extraTagCount}</span>` : ""}
         </div>
-        ${(ratingHtml || variantHintHtml) ? `<div class="card-meta-sub">${ratingHtml}${variantHintHtml}</div>` : ""}
+        ${ratingHtml ? `<div class="card-meta-sub">${ratingHtml}</div>` : ""}
         <div class="price-row">
           <span class="price-main">${formatVND(p.price)}</span>
           <span class="price-compare" title="So với sản phẩm thường">${compareText}</span>

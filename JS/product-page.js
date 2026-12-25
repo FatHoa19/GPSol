@@ -868,9 +868,6 @@ function renderProductPage() {
             const rRating = typeof p.rating === "number"
               ? `<span class="card-rating"><span class="card-star" aria-hidden="true">★</span>${p.rating.toFixed(1)}</span>`
               : "";
-            const rVarCount = Array.isArray(p.variants) && p.variants.length > 1
-              ? `<span class="card-variant-hint">${p.variants.length} phân loại</span>`
-              : "";
             return `
               <a href="product.html?id=${encodeURIComponent(p.id)}" class="product-card product-card--link" data-category="${getPrimaryCategory(p)}">
                 <div class="card-media">
@@ -886,7 +883,7 @@ function renderProductPage() {
                   <div class="badge-row badge-row--clean">
                     ${rTags.map((f) => `<span class="eco-badge">${FILTER_LABELS[f] || f}</span>`).join("")}
                   </div>
-                  ${(rRating || rVarCount) ? `<div class="card-meta-sub">${rRating}${rVarCount}</div>` : ""}
+                  ${rRating ? `<div class="card-meta-sub">${rRating}</div>` : ""}
                   <div class="price-row">
                     <span class="price-main">${formatVND(p.price)}</span>
                   </div>
