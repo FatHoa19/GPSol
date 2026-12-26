@@ -584,15 +584,20 @@ function getCurrentVariant() {
   return variants[pdpState.selectedVariantIdx] || variants[0];
 }
 
+function getLeafRatingImage(rating) {
+  const clamped = Math.max(0, Math.min(5, Math.round(rating * 10) / 10));
+  const slug = clamped.toFixed(1).replace(".", "-");
+  return `assets/Leaf-ratings/${slug}.png`;
+}
+
 function renderStarsHtml(rating) {
   if (typeof rating !== "number") {
-    return `<span class="pdp-rating-empty">Chưa có đánh giá sao</span>`;
+    return `<span class="pdp-rating-empty">Chưa có đánh giá</span>`;
   }
-  const full = Math.round(rating);
-  const stars = "★".repeat(Math.min(5, full)) + "☆".repeat(Math.max(0, 5 - full));
+  const score = rating.toFixed(1);
   return `
-    <span class="pdp-rating-score">${rating.toFixed(1)}</span>
-    <span class="pdp-rating-stars" aria-hidden="true">${stars}</span>
+    <span class="pdp-rating-score">${score}</span>
+    <img src="${getLeafRatingImage(rating)}" alt="Đánh giá ${score} trên 5 lá" class="pdp-rating-leaves" />
   `;
 }
 
@@ -866,7 +871,7 @@ function renderProductPage() {
             const rShortStore = p.storeName.replace(/\s*Demo$/i, "");
             const rTags = p.filters.slice(0, 2);
             const rRating = typeof p.rating === "number"
-              ? `<span class="card-rating"><span class="card-star" aria-hidden="true">★</span>${p.rating.toFixed(1)}</span>`
+              ? `<span class="card-rating" aria-label="Đánh giá ${p.rating.toFixed(1)} trên 5 lá"><img src="assets/Leaf-ratings/leaf.png" alt="" class="card-leaf-icon" aria-hidden="true" />${p.rating.toFixed(1)}</span>`
               : "";
             return `
               <a href="product.html?id=${encodeURIComponent(p.id)}" class="product-card product-card--link" data-category="${getPrimaryCategory(p)}">

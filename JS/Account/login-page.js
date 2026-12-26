@@ -38,11 +38,16 @@
     });
     signinForm.hidden = mode !== "signin";
     signupForm.hidden = mode !== "signup";
+    document.title = mode === "signup" ? "Đăng ký · GPSol" : "Đăng nhập · GPSol";
     clearFeedback();
   }
 
   tabs.forEach((btn) => {
     btn.addEventListener("click", () => switchTab(btn.dataset.authTab));
+  });
+
+  document.querySelectorAll("[data-auth-switch]").forEach((btn) => {
+    btn.addEventListener("click", () => switchTab(btn.dataset.authSwitch));
   });
 
   // Cảnh báo nếu chưa cấu hình Supabase hoặc đang mở trực tiếp bằng file://

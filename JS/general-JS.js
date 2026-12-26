@@ -658,7 +658,7 @@ function renderProducts() {
     const extraTagCount = Math.max(0, p.filters.length - 2);
     const shortStore = p.storeName.replace(/\s*Demo$/i, "");
     const ratingHtml = typeof p.rating === "number"
-      ? `<span class="card-rating" aria-label="Đánh giá ${p.rating.toFixed(1)} trên 5 sao"><span class="card-star" aria-hidden="true">★</span>${p.rating.toFixed(1)}</span>`
+      ? `<span class="card-rating" aria-label="Đánh giá ${p.rating.toFixed(1)} trên 5 lá"><img src="assets/Leaf-ratings/leaf.png" alt="" class="card-leaf-icon" aria-hidden="true" />${p.rating.toFixed(1)}</span>`
       : "";
 
     const card = document.createElement("a");

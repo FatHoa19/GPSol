@@ -29,16 +29,6 @@
           <svg class="ico" aria-hidden="true"><use href="#i-arrow-left"></use></svg>
           Về trang chủ
         </a>
-        <button
-          type="button"
-          id="btn-theme-toggle"
-          class="btn-icon btn-theme-toggle"
-          aria-label="Chuyển sang giao diện xanh mint"
-          aria-pressed="false"
-          title="Chuyển sang giao diện xanh mint"
-        >
-          <span class="theme-swatch" aria-hidden="true"></span>
-        </button>
       </div>
     </div>
   </header>
@@ -90,6 +80,10 @@
           <input type="password" id="signin-password" name="password" placeholder="Nhập mật khẩu" autocomplete="current-password" required />
         </div>
         <button type="submit" class="btn btn-primary btn-block" id="btn-signin-submit">Đăng nhập</button>
+        <p class="auth-switch-hint">
+          Bạn mới biết đến GPSol?
+          <button type="button" class="auth-switch-btn" data-auth-switch="signup">Đăng ký</button>
+        </p>
       </form>
 
       <!-- Form Tạo tài khoản -->
@@ -111,6 +105,14 @@
           <input type="password" id="signup-password2" name="password2" placeholder="Nhập lại mật khẩu" autocomplete="new-password" minlength="6" required />
         </div>
         <button type="submit" class="btn btn-primary btn-block" id="btn-signup-submit">Tạo tài khoản GPSol</button>
+        <p class="auth-legal">
+          Bằng việc đăng ký, bạn đã đồng ý với GPSol về<br />
+          <a href="privacy-policy.html" target="_blank" rel="noopener noreferrer" class="auth-legal-link">Chính sách bảo mật</a>
+        </p>
+        <p class="auth-switch-hint">
+          Bạn đã có tài khoản?
+          <button type="button" class="auth-switch-btn" data-auth-switch="signin">Đăng nhập</button>
+        </p>
       </form>
 
       <div id="auth-guest-hint" class="auth-guest-hint" hidden></div>
