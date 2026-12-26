@@ -784,8 +784,9 @@ function openCompareModal(product, initialTab = "verify") {
       ${renderImpactPlastic(product)}
       ${renderImpactCarbon(product)}
       <p class="impact-foot">
-        Số liệu ước tính phục vụ minh họa. Lượng nhựa một người thải ra mỗi tuần quy đổi từ khoảng 38,7 kg/người/năm
-        (Việt Nam, 2023); hệ số khí thải lấy mức giữa trong khoảng 1,5–3,6 kg CO₂e cho mỗi kg nhựa.
+        Số liệu ước tính phục vụ minh họa. Lượng nhựa thải mỗi tuần quy đổi từ ~38,7 kg/người/năm (Việt Nam, 2023 · World Bank &amp; Earth Action).
+        Phát thải CO₂e áp dụng hệ số bảo thủ <strong>2 kg CO₂e / 1 kg nhựa</strong> — mức thận trọng trong dải 1,5–3,6 kg CO₂e/kg nhựa nguyên sinh
+        (PP, HDPE, PET) theo bộ dữ liệu vòng đời <em>PlasticsEurope Eco-profiles</em> và <em>UK DEFRA/DESNZ</em> để tránh thổi phồng tác động.
       </p>
     `;
   }
@@ -915,8 +916,9 @@ function openImpactModal(p) {
     ${renderImpactPlastic(p)}
     ${renderImpactCarbon(p)}
     <p class="impact-foot">
-      Số liệu ước tính phục vụ minh họa. Lượng nhựa một người thải ra mỗi tuần quy đổi từ khoảng 38,7 kg/người/năm
-      (Việt Nam, 2023); hệ số khí thải lấy mức giữa trong khoảng 1,5–3,6 kg CO₂e cho mỗi kg nhựa.
+      Số liệu ước tính phục vụ minh họa. Lượng nhựa thải mỗi tuần quy đổi từ ~38,7 kg/người/năm (Việt Nam, 2023 · World Bank &amp; Earth Action).
+      Phát thải CO₂e áp dụng hệ số bảo thủ <strong>2 kg CO₂e / 1 kg nhựa</strong> — mức thận trọng trong dải 1,5–3,6 kg CO₂e/kg nhựa nguyên sinh
+      (PP, HDPE, PET) theo bộ dữ liệu vòng đời <em>PlasticsEurope Eco-profiles</em> và <em>UK DEFRA/DESNZ</em> để tránh thổi phồng tác động.
     </p>
   `;
   document.getElementById("impact-modal").classList.add("open");
