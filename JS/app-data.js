@@ -269,7 +269,7 @@ const SAMPLE_DATA = {
       soldCount: 1240,
       publishedDate: "2026-12-20",
       claims: ["haccp_iso_quality", "ocop_vn"],
-      variantTitle: "Dung tích / Quy cách",
+      variantTitle: "Dung tích",
       variants: [
         { label: "100ml", price: 17000, conventionalPrice: 15000, plasticSavedGrams: 25, note: "Bộ dùng thử 26.000₫" },
         { label: "500ml", price: 68000, conventionalPrice: 52000, plasticSavedGrams: 95, priceRange: "68.000₫ – 83.000₫", isDefault: true },
@@ -294,7 +294,7 @@ const SAMPLE_DATA = {
       soldCount: 890,
       publishedDate: "2026-12-18",
       claims: ["ecocert_ecodetergent"],
-      variantTitle: "Dung tích / Quy cách",
+      variantTitle: "Dung tích & Combo",
       variants: [
         { label: "465ml", price: 130000, conventionalPrice: 115000, plasticSavedGrams: 85, isDefault: true },
         { label: "500ml (Combo 2 chai)", price: 189000, conventionalPrice: 175000, plasticSavedGrams: 165 },
@@ -318,7 +318,7 @@ const SAMPLE_DATA = {
       soldCount: 520,
       publishedDate: "2026-12-14",
       claims: ["haccp_iso_quality"],
-      variantTitle: "Dung tích / Quy cách",
+      variantTitle: "Dung tích",
       variants: [
         { label: "100ml", price: 30000, conventionalPrice: 28000, plasticSavedGrams: 25, priceRange: "30.000₫ – 35.000₫" },
         { label: "500ml", price: 165000, conventionalPrice: 155000, plasticSavedGrams: 90, isDefault: true },
@@ -364,7 +364,7 @@ const SAMPLE_DATA = {
       soldCount: 410,
       publishedDate: "2026-12-04",
       claims: ["iso_9001", "eu_ecolabel"],
-      variantTitle: "Quy cách",
+      variantTitle: "Khối lượng",
       variants: [
         { label: "Túi 2kg", price: 155000, conventionalPrice: 150000, plasticSavedGrams: 110, priceRange: "155.000₫ – 199.000₫", isDefault: true }
       ]
@@ -386,7 +386,7 @@ const SAMPLE_DATA = {
       soldCount: 675,
       publishedDate: "2026-12-11",
       claims: ["usda_biobased", "ecocert_ecodetergent", "epa_safer_choice"],
-      variantTitle: "Dung tích / Quy cách",
+      variantTitle: "Dung tích / Khối lượng",
       variants: [
         { label: "300ml", price: 12500, conventionalPrice: 14000, plasticSavedGrams: 40 },
         { label: "750ml", price: 62000, conventionalPrice: 58000, plasticSavedGrams: 105, priceRange: "62.000₫ – 65.000₫", isDefault: true },
@@ -441,7 +441,7 @@ const SAMPLE_DATA = {
       soldCount: 310,
       publishedDate: "2026-11-30",
       claims: ["ecocert_ecodetergent", "usda_biobased"],
-      variantTitle: "Mùi hương & Quy cách",
+      variantTitle: "Mùi hương (Can 2L)",
       variants: [
         { label: "Can 2L · Hương nhài", price: 245000, conventionalPrice: 195000, plasticSavedGrams: 180, note: "Giá niêm yết 299.000₫", isDefault: true },
         { label: "Can 2L · Hương bưởi", price: 245000, conventionalPrice: 195000, plasticSavedGrams: 180, note: "Giá niêm yết 299.000₫" }
@@ -464,7 +464,7 @@ const SAMPLE_DATA = {
       soldCount: 780,
       publishedDate: "2026-12-15",
       claims: ["ocop_vn", "haccp_iso_quality"],
-      variantTitle: "Dung tích / Quy cách",
+      variantTitle: "Dung tích",
       variants: [
         { label: "100ml", price: 17000, conventionalPrice: 16000, plasticSavedGrams: 25 },
         { label: "300ml", price: 10000, conventionalPrice: 15000, plasticSavedGrams: 45 },
@@ -608,7 +608,7 @@ const SAMPLE_DATA = {
       soldCount: 1120,
       publishedDate: "2026-12-22",
       claims: ["tcvn_13114", "ok_compost_home", "ok_compost_industrial", "bpi_compostable", "din_certco"],
-      variantTitle: "Kích cỡ / Quy cách",
+      variantTitle: "Kích cỡ & Số lượng",
       variants: [
         { label: "Hộp 50 túi (6L)", price: 89250, conventionalPrice: 68000, plasticSavedGrams: 180, isDefault: true },
         { label: "Hộp 30 túi (30L)", price: 127500, conventionalPrice: 95000, plasticSavedGrams: 260 },
@@ -632,7 +632,7 @@ const SAMPLE_DATA = {
       soldCount: 340,
       publishedDate: "2026-12-01",
       claims: ["tcvn_13114", "ok_compost_home", "bpi_compostable", "din_certco"],
-      variantTitle: "Quy cách",
+      variantTitle: "Đóng gói",
       variants: [
         { label: "Hộp 100 chiếc", price: 140250, conventionalPrice: 105000, plasticSavedGrams: 130, isDefault: true }
       ]
@@ -654,7 +654,7 @@ const SAMPLE_DATA = {
       soldCount: 410,
       publishedDate: "2026-12-06",
       claims: ["tcvn_13114", "ok_compost_home", "bpi_compostable", "din_certco"],
-      variantTitle: "Quy cách",
+      variantTitle: "Đóng gói",
       variants: [
         { label: "Hộp 25 túi", price: 97750, conventionalPrice: 75000, plasticSavedGrams: 115, isDefault: true }
       ]
@@ -676,7 +676,7 @@ const SAMPLE_DATA = {
       soldCount: 365,
       publishedDate: "2026-11-29",
       claims: ["tcvn_13114", "ok_compost_home", "bpi_compostable", "din_certco"],
-      variantTitle: "Quy cách",
+      variantTitle: "Đóng gói",
       variants: [
         { label: "Gói tiêu chuẩn", price: 129200, conventionalPrice: 95000, plasticSavedGrams: 160, isDefault: true }
       ]
@@ -698,7 +698,7 @@ const SAMPLE_DATA = {
       soldCount: 470,
       publishedDate: "2026-12-10",
       claims: ["bpi_compostable", "ok_compost_industrial", "din_certco"],
-      variantTitle: "Quy cách",
+      variantTitle: "Đóng gói",
       variants: [
         { label: "Gói 50 chiếc", price: 109650, conventionalPrice: 88000, plasticSavedGrams: 220, isDefault: true }
       ]
@@ -720,7 +720,7 @@ const SAMPLE_DATA = {
       soldCount: 735,
       publishedDate: "2026-12-16",
       claims: ["bpi_compostable", "ok_compost_home", "fda_food_contact"],
-      variantTitle: "Quy cách đóng gói",
+      variantTitle: "Đóng gói",
       variants: [
         { label: "Hộp 50 ống", price: 54180, conventionalPrice: 42000, plasticSavedGrams: 95, isDefault: true },
         { label: "Thùng 2.000 ống", price: 850000, conventionalPrice: 680000, plasticSavedGrams: 1850, note: "Đạt 5.0/5 sao" }
@@ -743,7 +743,7 @@ const SAMPLE_DATA = {
       soldCount: 620,
       publishedDate: "2026-12-19",
       claims: ["ok_compost_industrial", "bpi_compostable", "fda_food_contact"],
-      variantTitle: "Quy cách",
+      variantTitle: "Đóng gói",
       variants: [
         { label: "Hộp 50 ống", price: 54180, conventionalPrice: 42000, plasticSavedGrams: 95, isDefault: true }
       ]
@@ -765,7 +765,7 @@ const SAMPLE_DATA = {
       soldCount: 380,
       publishedDate: "2026-11-27",
       claims: ["fda_food_contact", "sgs_reach_safe"],
-      variantTitle: "Quy cách",
+      variantTitle: "Đóng gói",
       variants: [
         { label: "Hộp 50 ống", price: 59000, conventionalPrice: 45000, plasticSavedGrams: 90, isDefault: true }
       ]
@@ -787,7 +787,7 @@ const SAMPLE_DATA = {
       soldCount: 330,
       publishedDate: "2026-12-02",
       claims: ["ok_compost_industrial", "bpi_compostable", "din_certco"],
-      variantTitle: "Quy cách",
+      variantTitle: "Đóng gói",
       variants: [
         { label: "Hộp 30 chiếc", price: 75000, conventionalPrice: 55000, plasticSavedGrams: 110, isDefault: true }
       ]
@@ -804,12 +804,12 @@ const SAMPLE_DATA = {
       plasticSavedGrams: 85,
       price: 54000,
       conventionalPrice: 48000,
-      note: "Hộp 50–100 ống theo quy cách · Tự hủy 6–12 tháng",
+      note: "Hộp 50–100 ống tùy chọn · Tự hủy 6–12 tháng",
       rating: 4.4,
       soldCount: 415,
       publishedDate: "2026-11-25",
       claims: ["fsc_plastic_free", "bpi_compostable", "din_certco"],
-      variantTitle: "Chất liệu & Quy cách",
+      variantTitle: "Chất liệu & Số lượng",
       variants: [
         { label: "Hộp 50 ống (Giấy kraft)", price: 54000, conventionalPrice: 48000, plasticSavedGrams: 85, priceRange: "54.000₫ – 60.000₫", isDefault: true },
         { label: "Hộp 50 ống (Sinh học PLA)", price: 60000, conventionalPrice: 48000, plasticSavedGrams: 85 },
@@ -858,7 +858,7 @@ const SAMPLE_DATA = {
       soldCount: 910,
       publishedDate: "2026-12-17",
       claims: ["sgs_reach_safe"],
-      variantTitle: "Combo / Quy cách",
+      variantTitle: "Combo / Số lượng",
       variants: [
         { label: "Combo 3 miếng", price: 30000, conventionalPrice: 28000, plasticSavedGrams: 70, isDefault: true },
         { label: "Combo 5 miếng", price: 50000, conventionalPrice: 46000, plasticSavedGrams: 115, priceRange: "50.000₫ – 61.000₫" },
@@ -882,7 +882,7 @@ const SAMPLE_DATA = {
       soldCount: 840,
       publishedDate: "2026-12-12",
       claims: ["fsc_plastic_free", "iso_9001"],
-      variantTitle: "Quy cách",
+      variantTitle: "Số lượng",
       variants: [
         { label: "1 cây", price: 35000, conventionalPrice: 32000, plasticSavedGrams: 45, isDefault: true }
       ]
@@ -904,7 +904,7 @@ const SAMPLE_DATA = {
       soldCount: 790,
       publishedDate: "2026-12-14",
       claims: ["fsc_plastic_free", "iso_9001"],
-      variantTitle: "Quy cách",
+      variantTitle: "Số lượng / Bộ",
       variants: [
         { label: "1 cây", price: 40000, conventionalPrice: 36000, plasticSavedGrams: 50, isDefault: true },
         { label: "Bộ 4 cây", price: 28000, conventionalPrice: 30000, plasticSavedGrams: 180 },
@@ -928,7 +928,7 @@ const SAMPLE_DATA = {
       soldCount: 530,
       publishedDate: "2026-12-05",
       claims: ["fda_lfgb_food_contact"],
-      variantTitle: "Quy cách",
+      variantTitle: "Bộ sản phẩm",
       variants: [
         { label: "1 bộ (kèm cọ & túi đựng)", price: 59000, conventionalPrice: 55000, plasticSavedGrams: 180, isDefault: true }
       ]
@@ -950,7 +950,7 @@ const SAMPLE_DATA = {
       soldCount: 460,
       publishedDate: "2026-12-08",
       claims: ["gots_cotton_zero_plastic", "fda_food_contact"],
-      variantTitle: "Quy cách",
+      variantTitle: "Số lượng",
       variants: [
         { label: "1 tấm", price: 35000, conventionalPrice: 34000, plasticSavedGrams: 120, isDefault: true }
       ]
@@ -972,7 +972,7 @@ const SAMPLE_DATA = {
       soldCount: 690,
       publishedDate: "2026-11-24",
       claims: ["gots_cotton_zero_plastic", "grs_recycled"],
-      variantTitle: "Quy cách",
+      variantTitle: "Số lượng",
       variants: [
         { label: "1 túi", price: 19000, conventionalPrice: 19000, plasticSavedGrams: 240, isDefault: true }
       ]
@@ -1550,7 +1550,7 @@ const SAMPLE_DATA = {
       soldCount: 830,
       publishedDate: "2026-12-20",
       claims: ["peta_vegan"],
-      variantTitle: "Quy cách",
+      variantTitle: "Khối lượng",
       variants: [
         { label: "5g (Dạng thỏi)", price: 59000, conventionalPrice: 60000, plasticSavedGrams: 35, priceRange: "59.000₫ – 74.000₫", isDefault: true }
       ]
