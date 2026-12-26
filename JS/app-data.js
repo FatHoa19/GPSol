@@ -154,6 +154,16 @@ function getDefaultVariant(product) {
   return variants.find((v) => v.isDefault) || variants[0] || null;
 }
 
+function getCheapestVariant(product) {
+  const variants = getProductVariants(product);
+  if (!variants.length) return null;
+  return variants.reduce((best, v) => {
+    const bestPrice = Number(best?.price) || Infinity;
+    const vPrice = Number(v?.price) || Infinity;
+    return vPrice < bestPrice ? v : best;
+  }, variants[0]);
+}
+
 function getProductPriceRange(product) {
   const variants = getProductVariants(product);
   const prices = variants.map((v) => Number(v.price) || 0).filter((n) => n > 0);
@@ -296,6 +306,7 @@ const SAMPLE_DATA = {
       claims: ["ecocert_ecodetergent"],
       variantTitle: "Dung tích & Combo",
       variants: [
+        { label: "100ml (mẫu thử)", price: 29000, conventionalPrice: 26000, plasticSavedGrams: 20 },
         { label: "465ml", price: 130000, conventionalPrice: 115000, plasticSavedGrams: 85, isDefault: true },
         { label: "500ml (Combo 2 chai)", price: 189000, conventionalPrice: 175000, plasticSavedGrams: 165 },
         { label: "3,8L (Can lớn)", price: 640000, conventionalPrice: 540000, plasticSavedGrams: 410 }
@@ -344,6 +355,7 @@ const SAMPLE_DATA = {
       claims: ["ecocert_ecodetergent", "epa_safer_choice"],
       variantTitle: "Dung tích",
       variants: [
+        { label: "100ml (mẫu thử)", price: 25000, conventionalPrice: 24000, plasticSavedGrams: 20 },
         { label: "500ml", price: 125000, conventionalPrice: 120000, plasticSavedGrams: 75, isDefault: true }
       ]
     },
@@ -366,6 +378,7 @@ const SAMPLE_DATA = {
       claims: ["iso_9001", "eu_ecolabel"],
       variantTitle: "Khối lượng",
       variants: [
+        { label: "500g (dùng thử)", price: 39000, conventionalPrice: 38000, plasticSavedGrams: 30 },
         { label: "Túi 2kg", price: 155000, conventionalPrice: 150000, plasticSavedGrams: 110, priceRange: "155.000₫ – 199.000₫", isDefault: true }
       ]
     },
@@ -441,8 +454,9 @@ const SAMPLE_DATA = {
       soldCount: 310,
       publishedDate: "2026-11-30",
       claims: ["ecocert_ecodetergent", "usda_biobased"],
-      variantTitle: "Mùi hương (Can 2L)",
+      variantTitle: "Dung tích & Mùi hương",
       variants: [
+        { label: "200ml (mẫu thử)", price: 25000, conventionalPrice: 20000, plasticSavedGrams: 25 },
         { label: "Can 2L · Hương nhài", price: 245000, conventionalPrice: 195000, plasticSavedGrams: 180, note: "Giá niêm yết 299.000₫", isDefault: true },
         { label: "Can 2L · Hương bưởi", price: 245000, conventionalPrice: 195000, plasticSavedGrams: 180, note: "Giá niêm yết 299.000₫" }
       ]
@@ -514,8 +528,9 @@ const SAMPLE_DATA = {
       soldCount: 295,
       publishedDate: "2026-12-03",
       claims: ["haccp_iso_quality", "epa_safer_choice"],
-      variantTitle: "Mùi hương",
+      variantTitle: "Dung tích & Mùi hương",
       variants: [
+        { label: "100ml (mẫu thử)", price: 19000, conventionalPrice: 17000, plasticSavedGrams: 20 },
         { label: "500ml · Hương nhu", price: 95000, conventionalPrice: 82000, plasticSavedGrams: 80, priceRange: "95.000₫ – 112.000₫", isDefault: true },
         { label: "500ml · Bạc hà", price: 112000, conventionalPrice: 82000, plasticSavedGrams: 80 }
       ]
@@ -562,6 +577,7 @@ const SAMPLE_DATA = {
       claims: ["cosmos_organic", "ecocert_organic", "iso_22716_gmp"],
       variantTitle: "Dung tích",
       variants: [
+        { label: "100ml (mẫu thử)", price: 29000, conventionalPrice: 24000, plasticSavedGrams: 25 },
         { label: "300ml", price: 87000, conventionalPrice: 72000, plasticSavedGrams: 70, isDefault: true }
       ]
     },
@@ -610,6 +626,7 @@ const SAMPLE_DATA = {
       claims: ["tcvn_13114", "ok_compost_home", "ok_compost_industrial", "bpi_compostable", "din_certco"],
       variantTitle: "Kích cỡ & Số lượng",
       variants: [
+        { label: "10 túi lẻ (6L)", price: 18000, conventionalPrice: 14000, plasticSavedGrams: 36 },
         { label: "Hộp 50 túi (6L)", price: 89250, conventionalPrice: 68000, plasticSavedGrams: 180, isDefault: true },
         { label: "Hộp 30 túi (30L)", price: 127500, conventionalPrice: 95000, plasticSavedGrams: 260 },
         { label: "Cuộn 110 túi (9,8L)", price: 148750, conventionalPrice: 115000, plasticSavedGrams: 340 }
@@ -634,6 +651,7 @@ const SAMPLE_DATA = {
       claims: ["tcvn_13114", "ok_compost_home", "bpi_compostable", "din_certco"],
       variantTitle: "Đóng gói",
       variants: [
+        { label: "20 chiếc lẻ", price: 28000, conventionalPrice: 21000, plasticSavedGrams: 26 },
         { label: "Hộp 100 chiếc", price: 140250, conventionalPrice: 105000, plasticSavedGrams: 130, isDefault: true }
       ]
     },
@@ -656,6 +674,7 @@ const SAMPLE_DATA = {
       claims: ["tcvn_13114", "ok_compost_home", "bpi_compostable", "din_certco"],
       variantTitle: "Đóng gói",
       variants: [
+        { label: "5 túi lẻ", price: 20000, conventionalPrice: 15000, plasticSavedGrams: 23 },
         { label: "Hộp 25 túi", price: 97750, conventionalPrice: 75000, plasticSavedGrams: 115, isDefault: true }
       ]
     },
@@ -678,6 +697,7 @@ const SAMPLE_DATA = {
       claims: ["tcvn_13114", "ok_compost_home", "bpi_compostable", "din_certco"],
       variantTitle: "Đóng gói",
       variants: [
+        { label: "Gói mini (1/5)", price: 26000, conventionalPrice: 19000, plasticSavedGrams: 32 },
         { label: "Gói tiêu chuẩn", price: 129200, conventionalPrice: 95000, plasticSavedGrams: 160, isDefault: true }
       ]
     },
@@ -700,6 +720,7 @@ const SAMPLE_DATA = {
       claims: ["bpi_compostable", "ok_compost_industrial", "din_certco"],
       variantTitle: "Đóng gói",
       variants: [
+        { label: "10 chiếc lẻ", price: 22000, conventionalPrice: 18000, plasticSavedGrams: 44 },
         { label: "Gói 50 chiếc", price: 109650, conventionalPrice: 88000, plasticSavedGrams: 220, isDefault: true }
       ]
     },
@@ -722,6 +743,7 @@ const SAMPLE_DATA = {
       claims: ["bpi_compostable", "ok_compost_home", "fda_food_contact"],
       variantTitle: "Đóng gói",
       variants: [
+        { label: "10 ống lẻ", price: 11000, conventionalPrice: 8500, plasticSavedGrams: 19 },
         { label: "Hộp 50 ống", price: 54180, conventionalPrice: 42000, plasticSavedGrams: 95, isDefault: true },
         { label: "Thùng 2.000 ống", price: 850000, conventionalPrice: 680000, plasticSavedGrams: 1850, note: "Đạt 5.0/5 sao" }
       ]
@@ -745,6 +767,7 @@ const SAMPLE_DATA = {
       claims: ["ok_compost_industrial", "bpi_compostable", "fda_food_contact"],
       variantTitle: "Đóng gói",
       variants: [
+        { label: "10 ống lẻ", price: 11000, conventionalPrice: 8500, plasticSavedGrams: 19 },
         { label: "Hộp 50 ống", price: 54180, conventionalPrice: 42000, plasticSavedGrams: 95, isDefault: true }
       ]
     },
@@ -767,6 +790,7 @@ const SAMPLE_DATA = {
       claims: ["fda_food_contact", "sgs_reach_safe"],
       variantTitle: "Đóng gói",
       variants: [
+        { label: "10 ống lẻ", price: 12000, conventionalPrice: 9000, plasticSavedGrams: 18 },
         { label: "Hộp 50 ống", price: 59000, conventionalPrice: 45000, plasticSavedGrams: 90, isDefault: true }
       ]
     },
@@ -789,6 +813,7 @@ const SAMPLE_DATA = {
       claims: ["ok_compost_industrial", "bpi_compostable", "din_certco"],
       variantTitle: "Đóng gói",
       variants: [
+        { label: "Bộ 6 chiếc", price: 15000, conventionalPrice: 11000, plasticSavedGrams: 22 },
         { label: "Hộp 30 chiếc", price: 75000, conventionalPrice: 55000, plasticSavedGrams: 110, isDefault: true }
       ]
     },
@@ -811,6 +836,7 @@ const SAMPLE_DATA = {
       claims: ["fsc_plastic_free", "bpi_compostable", "din_certco"],
       variantTitle: "Chất liệu & Số lượng",
       variants: [
+        { label: "10 ống lẻ", price: 11000, conventionalPrice: 10000, plasticSavedGrams: 17 },
         { label: "Hộp 50 ống (Giấy kraft)", price: 54000, conventionalPrice: 48000, plasticSavedGrams: 85, priceRange: "54.000₫ – 60.000₫", isDefault: true },
         { label: "Hộp 50 ống (Sinh học PLA)", price: 60000, conventionalPrice: 48000, plasticSavedGrams: 85 },
         { label: "Hộp 100 ống", price: 108000, conventionalPrice: 92000, plasticSavedGrams: 170 }
@@ -835,8 +861,9 @@ const SAMPLE_DATA = {
       soldCount: 1050,
       publishedDate: "2026-12-23",
       claims: ["fda_lfgb_food_contact"],
-      variantTitle: "Màu sắc (500ml)",
+      variantTitle: "Dung tích & Màu sắc",
       variants: [
+        { label: "250ml (mini)", price: 149000, conventionalPrice: 130000, plasticSavedGrams: 200 },
         { label: "500ml · Màu Trắng", price: 216750, conventionalPrice: 190000, plasticSavedGrams: 350, note: "Đạt 4.9/5 sao", isDefault: true },
         { label: "500ml · Màu Đen", price: 216750, conventionalPrice: 190000, plasticSavedGrams: 350, note: "Đạt 5.0/5 sao" }
       ]
@@ -860,6 +887,7 @@ const SAMPLE_DATA = {
       claims: ["sgs_reach_safe"],
       variantTitle: "Combo / Số lượng",
       variants: [
+        { label: "1 miếng lẻ", price: 10000, conventionalPrice: 10000, plasticSavedGrams: 24 },
         { label: "Combo 3 miếng", price: 30000, conventionalPrice: 28000, plasticSavedGrams: 70, isDefault: true },
         { label: "Combo 5 miếng", price: 50000, conventionalPrice: 46000, plasticSavedGrams: 115, priceRange: "50.000₫ – 61.000₫" },
         { label: "Túi 10 khăn", price: 50000, conventionalPrice: 48000, plasticSavedGrams: 140 }
@@ -906,9 +934,10 @@ const SAMPLE_DATA = {
       claims: ["fsc_plastic_free", "iso_9001"],
       variantTitle: "Số lượng / Bộ",
       variants: [
-        { label: "1 cây", price: 40000, conventionalPrice: 36000, plasticSavedGrams: 50, isDefault: true },
+        { label: "1 cây (từ bộ 4)", price: 7000, conventionalPrice: 7500, plasticSavedGrams: 45 },
         { label: "Bộ 4 cây", price: 28000, conventionalPrice: 30000, plasticSavedGrams: 180 },
-        { label: "Bộ 6 cây", price: 36000, conventionalPrice: 45000, plasticSavedGrams: 270, priceRange: "36.000₫ – 90.000₫" }
+        { label: "Bộ 6 cây", price: 36000, conventionalPrice: 45000, plasticSavedGrams: 270, priceRange: "36.000₫ – 90.000₫" },
+        { label: "1 cây (lẻ cao cấp)", price: 40000, conventionalPrice: 36000, plasticSavedGrams: 50, isDefault: true }
       ]
     },
     {
@@ -930,6 +959,7 @@ const SAMPLE_DATA = {
       claims: ["fda_lfgb_food_contact"],
       variantTitle: "Bộ sản phẩm",
       variants: [
+        { label: "1 ống lẻ", price: 15000, conventionalPrice: 14000, plasticSavedGrams: 45 },
         { label: "1 bộ (kèm cọ & túi đựng)", price: 59000, conventionalPrice: 55000, plasticSavedGrams: 180, isDefault: true }
       ]
     },
@@ -1027,6 +1057,7 @@ const SAMPLE_DATA = {
       claims: ["peta_vegan"],
       variantTitle: "Dung tích",
       variants: [
+        { label: "50ml (mẫu thử)", price: 45000, conventionalPrice: 46000, plasticSavedGrams: 30 },
         { label: "140ml", price: 122000, conventionalPrice: 125000, plasticSavedGrams: 75, priceRange: "122.000₫ – 153.000₫", isDefault: true }
       ]
     },
@@ -1049,6 +1080,7 @@ const SAMPLE_DATA = {
       claims: ["leaping_bunny", "cosmos_natural", "ewg_verified"],
       variantTitle: "Phiên bản / Dung tích",
       variants: [
+        { label: "100ml (mẫu thử)", price: 28000, conventionalPrice: 29000, plasticSavedGrams: 30 },
         { label: "480ml (Túi Refill)", price: 133000, conventionalPrice: 135000, plasticSavedGrams: 135, isDefault: true },
         { label: "500ml (Chai)", price: 145000, conventionalPrice: 145000, plasticSavedGrams: 85, priceRange: "133.000₫ – 160.000₫" }
       ]
@@ -1072,6 +1104,7 @@ const SAMPLE_DATA = {
       claims: ["vegan_society", "cosmos_organic", "leaping_bunny"],
       variantTitle: "Khối lượng",
       variants: [
+        { label: "20g (mẫu thử)", price: 39000, conventionalPrice: 37000, plasticSavedGrams: 20 },
         { label: "110g", price: 216750, conventionalPrice: 205000, plasticSavedGrams: 95, isDefault: true }
       ]
     },
@@ -1094,6 +1127,7 @@ const SAMPLE_DATA = {
       claims: ["peta_vegan"],
       variantTitle: "Dung tích",
       variants: [
+        { label: "30ml (mẫu thử)", price: 33000, conventionalPrice: 31000, plasticSavedGrams: 20 },
         { label: "140ml", price: 154000, conventionalPrice: 145000, plasticSavedGrams: 85, priceRange: "154.000₫ – 192.000₫", isDefault: true },
         { label: "310ml", price: 299000, conventionalPrice: 275000, plasticSavedGrams: 155 }
       ]
@@ -1117,6 +1151,7 @@ const SAMPLE_DATA = {
       claims: ["peta_vegan"],
       variantTitle: "Dung tích",
       variants: [
+        { label: "30ml (mẫu thử)", price: 33000, conventionalPrice: 32000, plasticSavedGrams: 20 },
         { label: "140ml", price: 154000, conventionalPrice: 148000, plasticSavedGrams: 85, priceRange: "154.000₫ – 192.000₫", isDefault: true },
         { label: "310ml", price: 239000, conventionalPrice: 235000, plasticSavedGrams: 155, priceRange: "239.000₫ – 299.000₫" }
       ]
@@ -1140,6 +1175,7 @@ const SAMPLE_DATA = {
       claims: ["peta_vegan"],
       variantTitle: "Dung tích",
       variants: [
+        { label: "30ml (mẫu thử)", price: 21000, conventionalPrice: 21000, plasticSavedGrams: 20 },
         { label: "150ml", price: 105000, conventionalPrice: 105000, plasticSavedGrams: 90, priceRange: "105.000₫ – 153.000₫", isDefault: true }
       ]
     },
@@ -1164,6 +1200,7 @@ const SAMPLE_DATA = {
       claims: ["peta_vegan"],
       variantTitle: "Dung tích",
       variants: [
+        { label: "30ml (mẫu thử)", price: 33000, conventionalPrice: 31000, plasticSavedGrams: 20 },
         { label: "140ml", price: 154000, conventionalPrice: 145000, plasticSavedGrams: 80, priceRange: "154.000₫ – 195.000₫", isDefault: true },
         { label: "310ml", price: 239000, conventionalPrice: 230000, plasticSavedGrams: 150, priceRange: "239.000₫ – 299.000₫" }
       ]
@@ -1187,6 +1224,7 @@ const SAMPLE_DATA = {
       claims: ["peta_vegan"],
       variantTitle: "Dung tích",
       variants: [
+        { label: "30ml (mẫu thử)", price: 33000, conventionalPrice: 31000, plasticSavedGrams: 20 },
         { label: "140ml", price: 154000, conventionalPrice: 145000, plasticSavedGrams: 80, priceRange: "154.000₫ – 195.000₫", isDefault: true },
         { label: "310ml", price: 239000, conventionalPrice: 230000, plasticSavedGrams: 150, priceRange: "239.000₫ – 299.000₫" }
       ]
@@ -1210,6 +1248,7 @@ const SAMPLE_DATA = {
       claims: ["peta_vegan"],
       variantTitle: "Dung tích",
       variants: [
+        { label: "30ml (mẫu thử)", price: 42000, conventionalPrice: 40000, plasticSavedGrams: 20 },
         { label: "140ml", price: 195000, conventionalPrice: 185000, plasticSavedGrams: 75, isDefault: true }
       ]
     },
@@ -1299,8 +1338,9 @@ const SAMPLE_DATA = {
       soldCount: 915,
       publishedDate: "2026-12-24",
       claims: ["peta_vegan"],
-      variantTitle: "Phiên bản (70ml)",
+      variantTitle: "Dung tích & Phiên bản",
       variants: [
+        { label: "10ml (mẫu thử)", price: 34000, conventionalPrice: 33000, plasticSavedGrams: 15 },
         { label: "70ml · Bản tiêu chuẩn", price: 239000, conventionalPrice: 230000, plasticSavedGrams: 75, priceRange: "239.000₫ – 299.000₫", isDefault: true },
         { label: "70ml · Bản đậm đặc N15", price: 389000, conventionalPrice: 375000, plasticSavedGrams: 85, priceRange: "389.000₫ – 486.000₫" }
       ]
@@ -1322,8 +1362,9 @@ const SAMPLE_DATA = {
       soldCount: 785,
       publishedDate: "2026-12-22",
       claims: ["peta_vegan"],
-      variantTitle: "Phiên bản (30ml)",
+      variantTitle: "Dung tích & Phiên bản",
       variants: [
+        { label: "5ml (mẫu thử)", price: 43000, conventionalPrice: 42000, plasticSavedGrams: 15 },
         { label: "30ml · Bản tiêu chuẩn", price: 256000, conventionalPrice: 250000, plasticSavedGrams: 70, priceRange: "256.000₫ – 320.000₫", isDefault: true },
         { label: "30ml · Bản đậm đặc C22", price: 366000, conventionalPrice: 355000, plasticSavedGrams: 75, priceRange: "366.000₫ – 457.000₫" }
       ]
@@ -1345,8 +1386,9 @@ const SAMPLE_DATA = {
       soldCount: 680,
       publishedDate: "2026-12-12",
       claims: ["peta_vegan"],
-      variantTitle: "Phiên bản (30ml)",
+      variantTitle: "Dung tích & Phiên bản",
       variants: [
+        { label: "10ml (mẫu thử)", price: 51000, conventionalPrice: 52000, plasticSavedGrams: 28 },
         { label: "30ml · Nghệ", price: 154000, conventionalPrice: 155000, plasticSavedGrams: 80, priceRange: "154.000₫ – 192.000₫", isDefault: true },
         { label: "30ml · Bí đao", price: 192000, conventionalPrice: 185000, plasticSavedGrams: 80 }
       ]
@@ -1368,8 +1410,9 @@ const SAMPLE_DATA = {
       soldCount: 1090,
       publishedDate: "2026-12-25",
       claims: ["peta_vegan"],
-      variantTitle: "Kết cấu (50ml)",
+      variantTitle: "Dung tích & Kết cấu",
       variants: [
+        { label: "10ml (mẫu thử)", price: 69000, conventionalPrice: 66000, plasticSavedGrams: 18 },
         { label: "50ml · Dạng sữa", price: 346000, conventionalPrice: 330000, plasticSavedGrams: 75, priceRange: "346.000₫ – 432.000₫", isDefault: true },
         { label: "50ml · Dạng kem", price: 388000, conventionalPrice: 365000, plasticSavedGrams: 75, priceRange: "388.000₫ – 395.000₫" }
       ]
@@ -1395,6 +1438,7 @@ const SAMPLE_DATA = {
       claims: ["peta_vegan"],
       variantTitle: "Dung tích",
       variants: [
+        { label: "100ml (mẫu thử)", price: 59000, conventionalPrice: 55000, plasticSavedGrams: 32 },
         { label: "310ml", price: 184000, conventionalPrice: 170000, plasticSavedGrams: 95, priceRange: "184.000₫ – 265.000₫", isDefault: true },
         { label: "500ml (Quy đổi từ combo)", price: 280300, conventionalPrice: 260000, plasticSavedGrams: 145 }
       ]
@@ -1418,6 +1462,7 @@ const SAMPLE_DATA = {
       claims: ["peta_vegan"],
       variantTitle: "Dung tích",
       variants: [
+        { label: "100ml (mẫu thử)", price: 45000, conventionalPrice: 46000, plasticSavedGrams: 30 },
         { label: "310ml (Quy đổi từ combo)", price: 138700, conventionalPrice: 140000, plasticSavedGrams: 90, isDefault: true }
       ]
     },
@@ -1440,6 +1485,7 @@ const SAMPLE_DATA = {
       claims: ["peta_vegan"],
       variantTitle: "Dung tích",
       variants: [
+        { label: "50ml (mẫu thử)", price: 59000, conventionalPrice: 55000, plasticSavedGrams: 25 },
         { label: "140ml", price: 165000, conventionalPrice: 155000, plasticSavedGrams: 70, isDefault: true }
       ]
     },
@@ -1462,6 +1508,7 @@ const SAMPLE_DATA = {
       claims: ["cosmos_natural", "ecocert_organic"],
       variantTitle: "Dung tích",
       variants: [
+        { label: "30ml (mẫu thử)", price: 18000, conventionalPrice: 20000, plasticSavedGrams: 20 },
         { label: "100ml", price: 60000, conventionalPrice: 65000, plasticSavedGrams: 60, isDefault: true }
       ]
     },
@@ -1486,6 +1533,7 @@ const SAMPLE_DATA = {
       claims: ["vegan_society"],
       variantTitle: "Dung tích",
       variants: [
+        { label: "50ml (mẫu thử)", price: 60000, conventionalPrice: 53000, plasticSavedGrams: 22 },
         { label: "250ml", price: 299000, conventionalPrice: 265000, plasticSavedGrams: 95, isDefault: true }
       ]
     },
@@ -1508,6 +1556,7 @@ const SAMPLE_DATA = {
       claims: ["peta_vegan"],
       variantTitle: "Dung tích",
       variants: [
+        { label: "50ml (mẫu thử)", price: 31000, conventionalPrice: 31000, plasticSavedGrams: 30 },
         { label: "200ml", price: 125000, conventionalPrice: 125000, plasticSavedGrams: 115, priceRange: "125.000₫ – 175.000₫", isDefault: true }
       ]
     },
@@ -1530,6 +1579,7 @@ const SAMPLE_DATA = {
       claims: ["peta_vegan"],
       variantTitle: "Dung tích",
       variants: [
+        { label: "50ml (mẫu thử)", price: 33000, conventionalPrice: 33000, plasticSavedGrams: 28 },
         { label: "200ml", price: 130000, conventionalPrice: 130000, plasticSavedGrams: 110, priceRange: "130.000₫ – 165.000₫", isDefault: true }
       ]
     },

@@ -516,11 +516,16 @@ function getFilteredProducts() {
     return matchStore && matchFilter && matchCategoryGroup && matchSubCategories && matchQuery;
   });
 
+  const getDisplayPrice = (p) => {
+    const cheapest = typeof getCheapestVariant === "function" ? getCheapestVariant(p) : null;
+    return cheapest ? cheapest.price : p.price;
+  };
+
   if (state.sortBy === "price-asc") {
-    return list.slice().sort((a, b) => a.price - b.price);
+    return list.slice().sort((a, b) => getDisplayPrice(a) - getDisplayPrice(b));
   }
   if (state.sortBy === "price-desc") {
-    return list.slice().sort((a, b) => b.price - a.price);
+    return list.slice().sort((a, b) => getDisplayPrice(b) - getDisplayPrice(a));
   }
   if (state.sortBy === "newest") {
     return list.slice().sort((a, b) => {
@@ -537,7 +542,7 @@ function getFilteredProducts() {
     return list.slice().sort((a, b) => {
       const diff = (b.soldCount || 0) - (a.soldCount || 0);
       if (diff !== 0) return diff;
-      return a.price - b.price;
+      return getDisplayPrice(a) - getDisplayPrice(b);
     });
   }
   return list;
@@ -650,7 +655,12 @@ function renderProducts() {
   }
 
   items.forEach((p) => {
-    const diff = p.price - p.conventionalPrice;
+    const cheapest = typeof getCheapestVariant === "function" ? getCheapestVariant(p) : null;
+    const displayPrice = cheapest ? cheapest.price : p.price;
+    const displayConv = cheapest && typeof cheapest.conventionalPrice === "number"
+      ? cheapest.conventionalPrice
+      : p.conventionalPrice;
+    const diff = displayPrice - displayConv;
     const compareText = diff <= 0
       ? "Bằng giá thường"
       : `+${formatVND(diff)}`;
@@ -683,7 +693,7 @@ function renderProducts() {
         </div>
         ${ratingHtml ? `<div class="card-meta-sub">${ratingHtml}</div>` : ""}
         <div class="price-row">
-          <span class="price-main">${formatVND(p.price)}</span>
+          <span class="price-main">${formatVND(displayPrice)}</span>
           <span class="price-compare" title="So với sản phẩm thường">${compareText}</span>
         </div>
       </div>

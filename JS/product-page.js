@@ -870,6 +870,8 @@ function renderProductPage() {
           ${related.map((p) => {
             const rShortStore = p.storeName.replace(/\s*Demo$/i, "");
             const rTags = p.filters.slice(0, 2);
+            const rCheapest = typeof getCheapestVariant === "function" ? getCheapestVariant(p) : null;
+            const rDisplayPrice = rCheapest ? rCheapest.price : p.price;
             const rRating = typeof p.rating === "number"
               ? `<span class="card-rating" aria-label="Đánh giá ${p.rating.toFixed(1)} trên 5 lá"><img src="assets/Leaf-ratings/leaf.png" alt="" class="card-leaf-icon" aria-hidden="true" />${p.rating.toFixed(1)}</span>`
               : "";
@@ -890,7 +892,7 @@ function renderProductPage() {
                   </div>
                   ${rRating ? `<div class="card-meta-sub">${rRating}</div>` : ""}
                   <div class="price-row">
-                    <span class="price-main">${formatVND(p.price)}</span>
+                    <span class="price-main">${formatVND(rDisplayPrice)}</span>
                   </div>
                 </div>
               </a>
