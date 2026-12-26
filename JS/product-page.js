@@ -253,8 +253,7 @@ function renderMiniCart() {
 
   foot.innerHTML = `
     <div class="mini-foot-row mini-foot-total"><span>Tạm tính</span><b>${formatVND(totals.subtotal)}</b></div>
-    <div class="mini-foot-row"><span>Chênh lệch so với đồ thường</span><b>${CartStore.signedMoney(totals.delta)}</b></div>
-    <div class="mini-foot-row"><span>Phí giao / điểm lấy hàng</span><b>Chọn trong giỏ hàng</b></div>
+    <div class="mini-foot-row"><span>Vận chuyển &amp; phí ship</span><b>Theo sàn đối tác</b></div>
     <div class="mini-foot-grams"><span>Nhựa dự kiến giảm · ${totals.grams} g</span><em>Chưa ghi nhận</em></div>
     <a class="btn btn-primary btn-block" href="cart.html">Xem giỏ hàng</a>
   `;
@@ -650,16 +649,9 @@ function renderProductPage() {
 
   const variants = getProductVariants(product);
   const variant = getCurrentVariant();
-  const store = CartStore.storeById(product.storeId) || {};
-  const delivery = store.delivery || { fee: 22000, freeFrom: 250000, eta: "Giao 1–2 ngày" };
 
   const unitPrice = variant.price;
-  const unitConv = typeof variant.conventionalPrice === "number" ? variant.conventionalPrice : product.conventionalPrice;
   const unitGrams = typeof variant.plasticSavedGrams === "number" ? variant.plasticSavedGrams : product.plasticSavedGrams;
-  const diff = unitPrice - unitConv;
-  const compareText = diff <= 0
-    ? "Bằng giá đồ thường"
-    : `+${formatVND(diff)} so với đồ thường (~${formatVND(unitConv)})`;
 
   const liked = getLikedSet().has(product.id);
   const claims = getProductClaims(product);
@@ -713,7 +705,6 @@ function renderProductPage() {
             ${variant.priceRange ? `<span class="pdp-price-range">Khoảng giá thị trường: ${variant.priceRange}</span>` : ""}
           </div>
           <div class="pdp-price-sub-row">
-            <span class="pdp-price-compare">${compareText}</span>
             <span class="pdp-price-grams">🌿 Giảm ${unitGrams}g nhựa / sản phẩm</span>
           </div>
           ${variant.note ? `<div class="pdp-variant-note">Lưu ý phân loại: ${variant.note}</div>` : ""}
@@ -735,11 +726,7 @@ function renderProductPage() {
             <div class="pdp-spec-val pdp-ship-val">
               <div class="pdp-ship-line">
                 <svg class="ico" aria-hidden="true"><use href="#i-truck"></use></svg>
-                <span><strong>${delivery.eta}</strong> · Phí ship ${formatVND(delivery.fee)} (Miễn phí từ ${formatVND(delivery.freeFrom)})</span>
-              </div>
-              <div class="pdp-ship-line pdp-ship-sub">
-                <svg class="ico" aria-hidden="true"><use href="#i-pin"></use></svg>
-                <span>Hoặc tự nhận tại điểm lấy hàng GPSol · <strong>Phí 0 đ</strong> &amp; giảm phát thải giao hàng</span>
+                <span>Địa chỉ giao hàng &amp; phí vận chuyển do <strong>${shortStore}</strong> xử lý khi đặt mua</span>
               </div>
             </div>
           </div>

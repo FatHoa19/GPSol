@@ -9,7 +9,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="CSS/general-style.css">
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <script>try{var t=localStorage.getItem("gpsol_theme_v1");if(t==="mint"||t==="forest")document.documentElement.dataset.theme="mint";}catch(e){}</script>
 </head>
 
@@ -76,33 +75,6 @@
     </div>
   </main>
 
-  <!-- Chọn điểm lấy hàng -->
-  <div class="modal-backdrop" id="pickup-backdrop" role="dialog" aria-modal="true" aria-labelledby="pickup-title">
-    <div class="map-sheet">
-      <div class="map-sheet-head">
-        <div>
-          <div class="map-sheet-title" id="pickup-title">Chọn điểm lấy hàng</div>
-          <div class="map-sheet-sub" id="pickup-sub"></div>
-        </div>
-        <button type="button" class="modal-close" id="btn-close-pickup" aria-label="Đóng">×</button>
-      </div>
-
-      <div class="map-origin">
-        <span class="map-origin-dot" aria-hidden="true"></span>
-        <span class="map-origin-label">Tính quãng đường từ <b id="pickup-origin-label">…</b></span>
-        <button type="button" class="btn btn-outline map-origin-btn" id="btn-use-location">Dùng vị trí của tôi</button>
-      </div>
-
-      <div class="map-canvas" id="pickup-map"></div>
-      <div class="map-list" id="pickup-list"></div>
-
-      <div class="map-sheet-foot">
-        <span class="map-foot-hint" id="pickup-hint"></span>
-        <button type="button" class="btn btn-primary" id="btn-confirm-pickup" disabled>Lấy tại điểm này</button>
-      </div>
-    </div>
-  </div>
-
   <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -114,8 +86,6 @@
   <script src="JS/Account/link-store.js"></script>
   <script src="JS/Account/auth-ui.js"></script>
   <script src="JS/cart-store.js"></script>
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="JS/delivery.js"></script>
   <script src="JS/order-data.js"></script>
   <script src="JS/cart-page.js"></script>
   <script src="JS/leaf-click.js"></script>

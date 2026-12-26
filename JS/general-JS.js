@@ -659,13 +659,6 @@ function renderProducts() {
   items.forEach((p) => {
     const cheapest = typeof getCheapestVariant === "function" ? getCheapestVariant(p) : null;
     const displayPrice = cheapest ? cheapest.price : p.price;
-    const displayConv = cheapest && typeof cheapest.conventionalPrice === "number"
-      ? cheapest.conventionalPrice
-      : p.conventionalPrice;
-    const diff = displayPrice - displayConv;
-    const compareText = diff <= 0
-      ? "Bằng giá thường"
-      : `+${formatVND(diff)}`;
     const orderedFilters = p.filters.slice().sort((a, b) => {
       const aSel = state.selectedFilters.has(a) ? 0 : 1;
       const bSel = state.selectedFilters.has(b) ? 0 : 1;
@@ -709,7 +702,6 @@ function renderProducts() {
         ${ratingHtml ? `<div class="card-meta-sub">${ratingHtml}</div>` : ""}
         <div class="price-row">
           <span class="price-main">${formatVND(displayPrice)}</span>
-          <span class="price-compare" title="So với sản phẩm thường">${compareText}</span>
         </div>
       </div>
     `;
@@ -772,7 +764,7 @@ function switchVerifyModalTab(tabKey) {
 function openCompareModal(product, initialTab = "verify") {
   document.getElementById("modal-product-title").textContent = `${product.icon} ${product.name}`;
   document.getElementById("modal-product-sub").textContent =
-    `${product.storeName} · Giá bán ${formatVND(product.price)} (đồ thường ~${formatVND(product.conventionalPrice)})`;
+    `${product.storeName} · Giá bán ${formatVND(product.price)}`;
 
   const claimsCount = getProductClaims(product).length || product.filters.length;
   document.getElementById("modal-green-id").innerHTML = `
@@ -1635,8 +1627,7 @@ function renderMiniCart() {
 
   foot.innerHTML = `
     <div class="mini-foot-row mini-foot-total"><span>Tạm tính</span><b>${formatVND(totals.subtotal)}</b></div>
-    <div class="mini-foot-row"><span>Chênh lệch so với đồ thường</span><b>${CartStore.signedMoney(totals.delta)}</b></div>
-    <div class="mini-foot-row"><span>Phí giao / điểm lấy hàng</span><b>Chọn trong giỏ hàng</b></div>
+    <div class="mini-foot-row"><span>Vận chuyển &amp; phí ship</span><b>Theo sàn đối tác</b></div>
     <div class="mini-foot-grams"><span>Nhựa dự kiến giảm · ${totals.grams} g</span><em>Chưa ghi nhận</em></div>
     <a class="btn btn-primary btn-block" href="cart.html">Xem giỏ hàng</a>
   `;

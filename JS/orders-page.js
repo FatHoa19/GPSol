@@ -54,31 +54,6 @@ function renderCartBadge() {
 }
 
 // Danh sách đơn
-// Cách nhận hàng của đơn: giao tận nhà (có phí) hoặc điểm lấy hàng (0 đ)
-function orderFulfilHtml(order) {
-  const fulfil = order.fulfilment;
-  if (!fulfil) return "";
-
-  if (fulfil.mode === "pickup" && fulfil.point) {
-    const point = fulfil.point;
-    const walk = Number(point.walkKm);
-    const distance = walk
-      ? ` · cách ${walk.toLocaleString("vi-VN", { minimumFractionDigits: 1 })} km`
-      : "";
-    return `
-      <div class="ord-fulfil">
-        <svg class="ico" aria-hidden="true"><use href="#i-pin"></use></svg>
-        <span>Nhận tại ${point.name} · ${point.address}${distance}</span>
-      </div>`;
-  }
-
-  return `
-    <div class="ord-fulfil">
-      <svg class="ico" aria-hidden="true"><use href="#i-truck"></use></svg>
-      <span>Giao tận nhà · ${fulfil.fee ? "phí " + CartStore.money(fulfil.fee) : "miễn phí ship"}</span>
-    </div>`;
-}
-
 function orderCardHtml(order) {
   const summary = orderSummary(order);
   const chip = `<span class="ord-status-chip ready">Chờ trả lời</span>`;
@@ -113,7 +88,6 @@ function orderCardHtml(order) {
         ${linkHtml}
         <span class="ord-time">${order.createdAt}</span>
       </div>
-      ${orderFulfilHtml(order)}
       <div class="ord-lines">${lines}</div>
       <div class="ord-card-foot">
         <span class="ord-card-sum">

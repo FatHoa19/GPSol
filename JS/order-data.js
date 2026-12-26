@@ -290,18 +290,7 @@ const OrdersStore = (function () {
           storeId: "san_eco",
           storeName: "Sàn Eco Demo",
           channel: "online",
-          fulfilment: {
-            mode: "pickup",
-            fee: 0,
-            point: {
-              id: "pp_locker_q10",
-              name: "Tủ locker Q.10",
-              network: "Locker 24/7",
-              address: "285 Cách Mạng Tháng 8, P.12, Q.10",
-              walkKm: 0.3,
-              savedCo2: 199
-            }
-          },
+          fulfilment: null,
           createdAt: "15/12 · 20:14",
           verifiedAt: "15/12 · 20:16",
           status: "answer",
