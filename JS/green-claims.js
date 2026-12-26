@@ -161,7 +161,8 @@ const GreenClaims = (function () {
         docTitle: "Hồ sơ thử nghiệm phân hủy sinh học EN 13432",
         auditNote: "Mẫu vật liệu lô hàng đã được đối chiếu thành phần polymer sinh học (PLA/PBAT + tinh bột) và giấy chứng nhận còn hiệu lực từ nhà sản xuất."
       },
-      howVerified: "Tổ chức chứng nhận độc lập (TÜV AUSTRIA / phòng thử nghiệm đạt chuẩn ISO 17025) kiểm nghiệm trực tiếp vật liệu; GPSol đối chiếu mã chứng nhận theo từng lô sản phẩm."
+      howVerified: "Tổ chức chứng nhận độc lập (TÜV AUSTRIA / phòng thử nghiệm đạt chuẩn ISO 17025) kiểm nghiệm trực tiếp vật liệu; GPSol đối chiếu mã chứng nhận theo từng lô sản phẩm.",
+      officialLinks: [{ label: "TÜV Austria · OK Compost", url: "https://en.tuv.at/ok-compost-home-en/" }]
     },
 
     compostable_bagasse: {
@@ -192,7 +193,8 @@ const GreenClaims = (function () {
         docTitle: "Chứng nhận ASTM D6400 & Kết quả kiểm nghiệm không PFAS",
         auditNote: "Đã xác nhận không có lớp phủ màng nhựa PE và đạt ngưỡng an toàn thôi nhiễm nhiệt."
       },
-      howVerified: "Phòng thử nghiệm độc lập đánh giá cả khả năng phân hủy sinh học lẫn độ an toàn khi đựng thực phẩm nóng."
+      howVerified: "Phòng thử nghiệm độc lập đánh giá cả khả năng phân hủy sinh học lẫn độ an toàn khi đựng thực phẩm nóng.",
+      officialLinks: [{ label: "BPI Compostable", url: "https://bpiworld.org/certification" }]
     },
 
     oecd_301b_biodeg: {
@@ -254,7 +256,8 @@ const GreenClaims = (function () {
         docTitle: "Báo cáo thành phần vật liệu tự nhiên & thử nghiệm ủ tự nhiên",
         auditNote: "Đã kiểm tra quy trình xử lý nhiệt/phơi khô tự nhiên, xác nhận không tẩm hóa chất chống mốc độc hại."
       },
-      howVerified: "Tổ chức kiểm định vật liệu xác nhận thành phần 100% hữu cơ tự nhiên và không có lớp phủ polymer tổng hợp."
+      howVerified: "Tổ chức kiểm định vật liệu xác nhận thành phần 100% hữu cơ tự nhiên và không có lớp phủ polymer tổng hợp.",
+      officialLinks: [{ label: "TÜV Austria · OK Compost HOME", url: "https://en.tuv.at/ok-compost-home-en/" }]
     },
 
     // --- PLASTIC-FREE (Không nhựa) ---
@@ -286,7 +289,8 @@ const GreenClaims = (function () {
         docTitle: "Chứng chỉ FSC® & Hồ sơ kiểm tra bao bì không nhựa",
         auditNote: "Đã đối chiếu mã chuỗi hành trình FSC và xác minh quy cách đóng gói bằng hộp giấy kraft."
       },
-      howVerified: "Tổ chức đánh giá được FSC công nhận kiểm toán định kỳ hàng năm nguồn nguyên liệu và xưởng sản xuất."
+      howVerified: "Tổ chức đánh giá được FSC công nhận kiểm toán định kỳ hàng năm nguồn nguyên liệu và xưởng sản xuất.",
+      officialLinks: [{ label: "FSC Standards", url: "https://fsc.org/en/standards" }]
     },
 
     food_grade_inert: {
@@ -317,7 +321,8 @@ const GreenClaims = (function () {
         docTitle: "Báo cáo thử nghiệm vật liệu Inox 304 / Borosilicate QCVN 12",
         auditNote: "Đã xác nhận kết quả đo thành phần hợp kim/thủy tinh và kiểm nghiệm thôi nhiễm ở nhiệt độ cao."
       },
-      howVerified: "Trung tâm Kỹ thuật Tiêu chuẩn Đo lường Chất lượng (Quatest) kiểm nghiệm mẫu thực tế từ nhà sản xuất."
+      howVerified: "Trung tâm Kỹ thuật Tiêu chuẩn Đo lường Chất lượng (Quatest) kiểm nghiệm mẫu thực tế từ nhà sản xuất.",
+      officialLinks: [{ label: "SGS Food Contact Materials", url: "https://www.sgs.com/en-vn/service-groups/food-contact-materials" }]
     },
 
     gots_cotton_zero_plastic: {
@@ -348,7 +353,11 @@ const GreenClaims = (function () {
         docTitle: "Chứng chỉ vải Cotton hữu cơ & Kiểm định không sợi tổng hợp",
         auditNote: "Đã đối chiếu phiếu kiểm tra thành phần 100% cotton và quy cách đóng gói không túi nilon."
       },
-      howVerified: "Tổ chức chứng nhận dệt may độc lập kiểm toán nguồn sợi và quy trình dệt nhuộm theo tiêu chuẩn GOTS/OEKO-TEX."
+      howVerified: "Tổ chức chứng nhận dệt may độc lập kiểm toán nguồn sợi và quy trình dệt nhuộm theo tiêu chuẩn GOTS/OEKO-TEX.",
+      officialLinks: [
+        { label: "GOTS Standard", url: "https://global-standards.org/our-standards/gots" },
+        { label: "OEKO-TEX Standard 100", url: "https://www.oeko-tex.com/en/our-standards/oeko-tex-standard-100/" }
+      ]
     },
 
     plastic_free_packaging_claim: {
@@ -411,7 +420,8 @@ const GreenClaims = (function () {
         docTitle: "Hồ sơ công bố INCI & Chứng nhận tỷ lệ nguồn gốc tự nhiên ISO 16128",
         auditNote: "Đã rà soát toàn bộ danh mục thành phần, xác nhận chất làm sạch từ saponin bồ hòn, dầu dừa hoặc enzyme lên men tự nhiên."
       },
-      howVerified: "Đơn vị chứng nhận kiểm tra nguồn gốc từng nguyên liệu trong công thức và xác minh tỷ lệ tự nhiên theo chuẩn quốc tế."
+      howVerified: "Đơn vị chứng nhận kiểm tra nguồn gốc từng nguyên liệu trong công thức và xác minh tỷ lệ tự nhiên theo chuẩn quốc tế.",
+      officialLinks: [{ label: "Ecocert · COSMOS", url: "https://www.ecocert.com/en/certification-detail/natural-and-organic-cosmetics-cosmos" }]
     },
 
     biobased_material_claim: {
@@ -632,7 +642,8 @@ const GreenClaims = (function () {
         docTitle: "Hồ sơ công bố thuần chay & xác nhận không thử nghiệm động vật",
         auditNote: "Đã đối chiếu chứng nhận PETA và bảng thành phần thuần thực vật."
       },
-      howVerified: "PETA thẩm định cam kết của nhãn hàng và toàn bộ nhà cung cấp nguyên liệu trước khi cấp quyền sử dụng biểu trưng."
+      howVerified: "PETA thẩm định cam kết của nhãn hàng và toàn bộ nhà cung cấp nguyên liệu trước khi cấp quyền sử dụng biểu trưng.",
+      officialLinks: [{ label: "PETA Cruelty-Free & Vegan", url: "https://crueltyfree.peta.org/" }]
     },
 
     vegan_society: {
@@ -663,7 +674,8 @@ const GreenClaims = (function () {
         docTitle: "Chứng nhận Vegan Trademark & bảng thành phần INCI",
         auditNote: "Đã xác nhận công thức thuần chay hoàn toàn và tiêu chuẩn an toàn da."
       },
-      howVerified: "Đội ngũ thẩm định The Vegan Society kiểm tra chi tiết từng nguyên liệu đầu vào cho từng SKU đăng ký."
+      howVerified: "Đội ngũ thẩm định The Vegan Society kiểm tra chi tiết từng nguyên liệu đầu vào cho từng SKU đăng ký.",
+      officialLinks: [{ label: "The Vegan Society Trademark", url: "https://www.vegansociety.com/trademark" }]
     },
 
     leaping_bunny: {
@@ -694,7 +706,8 @@ const GreenClaims = (function () {
         docTitle: "Hồ sơ tuân thủ không thử nghiệm động vật Cruelty Free International",
         auditNote: "Áp dụng theo tiêu chuẩn ngành mỹ phẩm nhân đạo quốc tế."
       },
-      howVerified: "Cruelty Free International thẩm định và kiểm toán độc lập chuỗi cung ứng nguyên liệu."
+      howVerified: "Cruelty Free International thẩm định và kiểm toán độc lập chuỗi cung ứng nguyên liệu.",
+      officialLinks: [{ label: "Leaping Bunny Official", url: "https://www.leapingbunny.org/" }]
     },
 
     cosmos_organic: {
@@ -725,7 +738,8 @@ const GreenClaims = (function () {
         docTitle: "Hồ sơ thành phần hữu cơ & quy trình sản xuất xanh COSMOS",
         auditNote: "Đáp ứng tiêu chuẩn minh bạch thành phần hữu cơ và quy trình chế biến sạch."
       },
-      howVerified: "Tổ chức chứng nhận được COSMOS ủy quyền (như Ecocert) kiểm tra định kỳ hằng năm."
+      howVerified: "Tổ chức chứng nhận được COSMOS ủy quyền (như Ecocert) kiểm tra định kỳ hằng năm.",
+      officialLinks: [{ label: "Ecocert · COSMOS Organic", url: "https://www.ecocert.com/en/certification-detail/natural-and-organic-cosmetics-cosmos" }]
     },
 
     cosmos_natural: {
@@ -756,7 +770,8 @@ const GreenClaims = (function () {
         docTitle: "Hồ sơ tỷ lệ nguồn gốc tự nhiên & đánh giá bao bì COSMOS",
         auditNote: "Đối chiếu bảng thành phần nguồn gốc thực vật và tiêu chuẩn bao bì giảm nhựa."
       },
-      howVerified: "Đơn vị chứng nhận quốc tế kiểm tra công thức, quy trình sản xuất và bao bì."
+      howVerified: "Đơn vị chứng nhận quốc tế kiểm tra công thức, quy trình sản xuất và bao bì.",
+      officialLinks: [{ label: "Ecocert · COSMOS Natural", url: "https://www.ecocert.com/en/certification-detail/natural-and-organic-cosmetics-cosmos" }]
     },
 
     ewg_verified: {
@@ -787,7 +802,8 @@ const GreenClaims = (function () {
         docTitle: "Báo cáo rà soát bảng thành phần INCI theo thang EWG",
         auditNote: "Không chứa các chất gây kích ứng mạnh hay hóa chất bền vững trong nguồn nước."
       },
-      howVerified: "Đội ngũ nhà khoa học độc chất học EWG thẩm định đầy đủ bảng thành phần và quy trình sản xuất."
+      howVerified: "Đội ngũ nhà khoa học độc chất học EWG thẩm định đầy đủ bảng thành phần và quy trình sản xuất.",
+      officialLinks: [{ label: "EWG Verified", url: "https://www.ewg.org/ewgverified/" }]
     },
 
     reef_friendly_sunscreen: {
@@ -849,7 +865,8 @@ const GreenClaims = (function () {
         docTitle: "Hồ sơ chứng nhận thành phần tẩy rửa sinh học Ecocert",
         auditNote: "Đã đối chiếu công thức gốc thực vật không chứa hóa chất tẩy rửa gốc dầu mỏ mạnh."
       },
-      howVerified: "Tổ chức chứng nhận độc lập Ecocert kiểm toán nguồn nguyên liệu và nhà máy sản xuất định kỳ."
+      howVerified: "Tổ chức chứng nhận độc lập Ecocert kiểm toán nguồn nguyên liệu và nhà máy sản xuất định kỳ.",
+      officialLinks: [{ label: "Ecocert · Ecodetergent", url: "https://www.ecocert.com/en/certification-detail/ecological-household-products-natdet" }]
     },
 
     epa_safer_choice: {
@@ -880,7 +897,8 @@ const GreenClaims = (function () {
         docTitle: "Hồ sơ đánh giá an toàn thành phần tẩy rửa gia dụng",
         auditNote: "Đối chiếu tiêu chí an toàn cho sức khỏe gia đình và nguồn nước thải."
       },
-      howVerified: "Chuyên gia EPA thẩm định toàn bộ thành phần hóa học và hiệu quả làm sạch thực tế."
+      howVerified: "Chuyên gia EPA thẩm định toàn bộ thành phần hóa học và hiệu quả làm sạch thực tế.",
+      officialLinks: [{ label: "EPA Safer Choice", url: "https://www.epa.gov/saferchoice" }]
     },
 
     usda_biobased: {
@@ -911,7 +929,8 @@ const GreenClaims = (function () {
         docTitle: "Hồ sơ tỷ lệ nguyên liệu gốc thực vật USDA BioBased",
         auditNote: "Xác nhận tỷ lệ cao chiết xuất thực vật trong công thức tẩy rửa gia dụng."
       },
-      howVerified: "Phòng thí nghiệm độc lập đo tỷ lệ carbon sinh học theo chuẩn ASTM D6866 cho USDA."
+      howVerified: "Phòng thí nghiệm độc lập đo tỷ lệ carbon sinh học theo chuẩn ASTM D6866 cho USDA.",
+      officialLinks: [{ label: "USDA BioPreferred", url: "https://www.biopreferred.gov/BioPreferred/faces/pages/BiobasedProducts.xhtml" }]
     },
 
     eu_ecolabel: {
@@ -942,7 +961,8 @@ const GreenClaims = (function () {
         docTitle: "Hồ sơ tiêu chuẩn sinh thái vòng đời sản phẩm EU",
         auditNote: "Đáp ứng tiêu chuẩn giảm tải hóa chất và bảo vệ hệ sinh thái nước."
       },
-      howVerified: "Cơ quan có thẩm quyền tại EU thẩm định hồ sơ vòng đời và kiểm nghiệm hiệu suất."
+      howVerified: "Cơ quan có thẩm quyền tại EU thẩm định hồ sơ vòng đời và kiểm nghiệm hiệu suất.",
+      officialLinks: [{ label: "EU Ecolabel", url: "https://green-forum.ec.europa.eu/green-business/eu-ecolabel_en" }]
     },
 
     bpi_compostable: {
@@ -973,7 +993,8 @@ const GreenClaims = (function () {
         docTitle: "Chứng nhận ASTM D6400 & kết quả kiểm nghiệm không PFAS",
         auditNote: "Đã xác nhận vật liệu sinh học đạt chuẩn phân hủy hoàn toàn."
       },
-      howVerified: "Phòng thử nghiệm được BPI công nhận kiểm nghiệm trực tiếp mẫu vật liệu."
+      howVerified: "Phòng thử nghiệm được BPI công nhận kiểm nghiệm trực tiếp mẫu vật liệu.",
+      officialLinks: [{ label: "BPI Compostable", url: "https://bpiworld.org/certification" }]
     },
 
     tcvn_13114: {
@@ -1004,7 +1025,8 @@ const GreenClaims = (function () {
         docTitle: "Giấy chứng nhận hợp chuẩn TCVN 13114 & phiếu thử nghiệm",
         auditNote: "Đã đối chiếu mã chứng nhận phân hủy sinh học hoàn toàn trên SKU."
       },
-      howVerified: "Tổ chức chứng nhận hợp chuẩn tại Việt Nam kiểm nghiệm và cấp chứng chỉ theo lô."
+      howVerified: "Tổ chức chứng nhận hợp chuẩn tại Việt Nam kiểm nghiệm và cấp chứng chỉ theo lô.",
+      officialLinks: [{ label: "VSQI · Tiêu chuẩn TCVN", url: "https://vsqi.gov.vn" }]
     },
 
     haccp_iso_quality: {
@@ -1035,7 +1057,11 @@ const GreenClaims = (function () {
         docTitle: "Chứng nhận hệ thống quản lý an toàn sản xuất nhà máy",
         auditNote: "Nhà máy sản xuất đã được đánh giá chứng nhận định kỳ bởi tổ chức kiểm định độc lập."
       },
-      howVerified: "Tổ chức chứng nhận quốc tế đánh giá trực tiếp nhà xưởng và hồ sơ kiểm soát chất lượng."
+      howVerified: "Tổ chức chứng nhận quốc tế đánh giá trực tiếp nhà xưởng và hồ sơ kiểm soát chất lượng.",
+      officialLinks: [
+        { label: "FAO/WHO · HACCP CODEX", url: "https://www.fao.org/good-hygiene-practices-haccp-toolbox/en" },
+        { label: "ISO 9001:2015", url: "https://committee.iso.org/sites/tc176sc2/home/projects/published/iso-9001-2015.html" }
+      ]
     },
 
     iso_22716_gmp: {
@@ -1066,7 +1092,8 @@ const GreenClaims = (function () {
         docTitle: "Chứng nhận nhà máy đạt chuẩn GMP mỹ phẩm ISO 22716",
         auditNote: "Áp dụng cho sản phẩm nước rửa tay hữu cơ và chăm sóc cá nhân."
       },
-      howVerified: "Đơn vị kiểm định ISO đánh giá định kỳ cơ sở sản xuất và hồ sơ công bố sản phẩm."
+      howVerified: "Đơn vị kiểm định ISO đánh giá định kỳ cơ sở sản xuất và hồ sơ công bố sản phẩm.",
+      officialLinks: [{ label: "EU · ISO 22716 GMP", url: "https://single-market-economy.ec.europa.eu/single-market/goods/european-standards/harmonised-standards/cosmetic-products_en" }]
     },
 
     fda_lfgb_food_contact: {
@@ -1097,7 +1124,8 @@ const GreenClaims = (function () {
         docTitle: "Kết quả thử nghiệm an toàn tiếp xúc thực phẩm",
         auditNote: "Xác nhận vật liệu đạt chuẩn an toàn thực phẩm quốc tế."
       },
-      howVerified: "Phòng thử nghiệm đạt chuẩn quốc tế thực hiện kiểm nghiệm thôi nhiễm vật liệu tiếp xúc thực phẩm."
+      howVerified: "Phòng thử nghiệm đạt chuẩn quốc tế thực hiện kiểm nghiệm thôi nhiễm vật liệu tiếp xúc thực phẩm.",
+      officialLinks: [{ label: "SGS Food Contact Materials", url: "https://www.sgs.com/en-vn/service-groups/food-contact-materials" }]
     },
 
     grs_recycled: {
@@ -1128,7 +1156,8 @@ const GreenClaims = (function () {
         docTitle: "Chứng chỉ chuỗi hành trình vật liệu tái chế GRS",
         auditNote: "Đáp ứng tiêu chuẩn vật liệu tái chế bền vững cho túi tái sử dụng."
       },
-      howVerified: "Tổ chức chứng nhận độc lập kiểm toán chuỗi cung ứng vật liệu tái chế hằng năm."
+      howVerified: "Tổ chức chứng nhận độc lập kiểm toán chuỗi cung ứng vật liệu tái chế hằng năm.",
+      officialLinks: [{ label: "Textile Exchange · GRS", url: "https://hub.textileexchange.org/home/site-wide-content/standards-faqs" }]
     },
 
     sgs_reach_safe: {
@@ -1159,7 +1188,8 @@ const GreenClaims = (function () {
         docTitle: "Kết quả kiểm định không hóa chất độc hại & phân hủy sinh học",
         auditNote: "Vật liệu tự nhiên an toàn tiếp xúc đồ dùng bếp và đồ uống."
       },
-      howVerified: "Tổ chức kiểm định độc lập SGS thử nghiệm mẫu vật liệu theo bộ tiêu chí REACH."
+      howVerified: "Tổ chức kiểm định độc lập SGS thử nghiệm mẫu vật liệu theo bộ tiêu chí REACH.",
+      officialLinks: [{ label: "SGS Food Contact Materials", url: "https://www.sgs.com/en-vn/service-groups/food-contact-materials" }]
     },
 
     ecocert_organic: {
@@ -1190,7 +1220,8 @@ const GreenClaims = (function () {
         docTitle: "Hồ sơ nguyên liệu hữu cơ & quy trình xanh Ecocert",
         auditNote: "Đã đối chiếu bảng thành phần thảo mộc và tiêu chuẩn sản xuất sạch."
       },
-      howVerified: "Tổ chức Ecocert kiểm toán định kỳ nguồn nguyên liệu và cơ sở sản xuất."
+      howVerified: "Tổ chức Ecocert kiểm toán định kỳ nguồn nguyên liệu và cơ sở sản xuất.",
+      officialLinks: [{ label: "Ecocert · COSMOS", url: "https://www.ecocert.com/en/certification-detail/natural-and-organic-cosmetics-cosmos" }]
     },
 
     iso_9001: {
@@ -1221,7 +1252,8 @@ const GreenClaims = (function () {
         docTitle: "Chứng nhận ISO 9001:2015 của cơ sở sản xuất",
         auditNote: "Quy trình sản xuất được đánh giá tuân thủ tiêu chuẩn chất lượng quốc tế."
       },
-      howVerified: "Đơn vị chứng nhận độc lập kiểm toán định kỳ nhà máy và hệ thống quản lý chất lượng."
+      howVerified: "Đơn vị chứng nhận độc lập kiểm toán định kỳ nhà máy và hệ thống quản lý chất lượng.",
+      officialLinks: [{ label: "ISO 9001:2015", url: "https://committee.iso.org/sites/tc176sc2/home/projects/published/iso-9001-2015.html" }]
     },
 
     ocop_vn: {
@@ -1252,7 +1284,8 @@ const GreenClaims = (function () {
         docTitle: "Hồ sơ chứng nhận OCOP & nguồn nguyên liệu bản địa",
         auditNote: "Đã đối chiếu hồ sơ chất lượng sản phẩm và nguồn nguyên liệu thực vật trong nước."
       },
-      howVerified: "Hội đồng đánh giá OCOP thẩm định trực tiếp hồ sơ chất lượng, mẫu sản phẩm và cơ sở sản xuất."
+      howVerified: "Hội đồng đánh giá OCOP thẩm định trực tiếp hồ sơ chất lượng, mẫu sản phẩm và cơ sở sản xuất.",
+      officialLinks: [{ label: "Cổng thông tin OCOP Việt Nam", url: "http://ocop.gov.vn" }]
     },
 
     din_certco: {
@@ -1283,7 +1316,8 @@ const GreenClaims = (function () {
         docTitle: "Hồ sơ thử nghiệm phân hủy sinh học chuẩn Đức / EU",
         auditNote: "Đã đối chiếu tiêu chuẩn bao bì sinh học không chứa nhựa PE/PP truyền thống."
       },
-      howVerified: "Phòng thử nghiệm được DIN CERTCO công nhận kiểm nghiệm vật liệu và đánh giá định kỳ."
+      howVerified: "Phòng thử nghiệm được DIN CERTCO công nhận kiểm nghiệm vật liệu và đánh giá định kỳ.",
+      officialLinks: [{ label: "DIN CERTCO · EN 13432", url: "https://www.dincertco.de/din-certco/en/main-navigation/products-and-services/certification-of-products/environmental-field/industrial-compostable-products/" }]
     },
 
     fda_food_contact: {
@@ -1314,7 +1348,8 @@ const GreenClaims = (function () {
         docTitle: "Kết quả thử nghiệm thôi nhiễm vật liệu tiếp xúc thực phẩm",
         auditNote: "Đáp ứng ngưỡng an toàn vật liệu tiếp xúc trực tiếp với đồ ăn và thức uống."
       },
-      howVerified: "Phòng thử nghiệm độc lập thực hiện kiểm nghiệm vật liệu theo quy định FDA 21 CFR."
+      howVerified: "Phòng thử nghiệm độc lập thực hiện kiểm nghiệm vật liệu theo quy định FDA 21 CFR.",
+      officialLinks: [{ label: "SGS Food Contact Materials", url: "https://www.sgs.com/en-vn/service-groups/food-contact-materials" }]
     }
   };
 
@@ -1493,13 +1528,69 @@ const GreenClaims = (function () {
     return getForProduct(product).find((c) => c.id === claimId) || null;
   }
 
+  function formatLinkHost(url) {
+    try {
+      return new URL(url).hostname.replace(/^www\./i, "");
+    } catch {
+      return url;
+    }
+  }
+
+  function escapeLinkAttr(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function renderOfficialLinksHtml(claim) {
+    const links = Array.isArray(claim && claim.officialLinks)
+      ? claim.officialLinks.filter((item) => item && item.url)
+      : [];
+    if (!links.length) return "";
+
+    const itemsHtml = links.map((item) => {
+      const safeUrl = escapeLinkAttr(item.url);
+      const safeLabel = escapeLinkAttr(item.label || claim.title || "Xem chứng nhận");
+      const safeHost = escapeLinkAttr(formatLinkHost(item.url));
+      return `
+        <a
+          class="claim-official-link"
+          href="${safeUrl}"
+          target="_blank"
+          rel="noopener noreferrer"
+          title="Mở trang chính thức ${safeLabel} trong tab mới"
+        >
+          <span class="claim-official-link-main">
+            <span class="claim-official-link-text">${safeLabel}</span>
+            <span class="claim-official-link-host">${safeHost}</span>
+          </span>
+          <svg class="ico claim-official-link-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 4h6v6"/>
+            <path d="M20 4l-8.5 8.5"/>
+            <path d="M18 14.5V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4.5"/>
+          </svg>
+        </a>
+      `;
+    }).join("");
+
+    return `
+      <div class="claim-official-links">
+        <div class="claim-official-links-label">Trang chính thức của tổ chức chứng nhận</div>
+        <div class="claim-official-links-list">${itemsHtml}</div>
+      </div>
+    `;
+  }
+
   return {
     THEMES,
     CATALOG,
     getForProduct,
     getById,
     bannerSvg,
-    emblemHtml
+    emblemHtml,
+    renderOfficialLinksHtml
   };
 })();
 

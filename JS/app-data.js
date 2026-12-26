@@ -134,6 +134,81 @@ function getSubCategories(product) {
   return cats.length > 1 ? cats.slice(1) : cats;
 }
 
+function getProductShortTags(product) {
+  if (!product || !Array.isArray(product.shortTags)) return [];
+  return product.shortTags.map((s) => String(s || "").trim()).filter(Boolean);
+}
+
+function escapeCardHtml(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function fitSingleLineTagRows(root) {
+  const scope = root || document;
+  if (!scope || typeof scope.querySelectorAll !== "function") return;
+
+  scope.querySelectorAll(".badge-row--clean").forEach((row) => {
+    const items = Array.from(row.querySelectorAll("[data-tag-item]"));
+    const moreEl = row.querySelector("[data-tag-more]");
+    if (!items.length) return;
+
+    row.classList.remove("is-single-tag");
+    items.forEach((el) => { el.hidden = false; });
+    if (moreEl) {
+      moreEl.hidden = true;
+      moreEl.textContent = "";
+    }
+
+    const maxW = row.clientWidth;
+    if (!maxW) return;
+    if (row.scrollWidth <= maxW + 1) {
+      if (items.length === 1) row.classList.add("is-single-tag");
+      return;
+    }
+
+    if (moreEl) moreEl.hidden = false;
+    let hiddenCount = 0;
+    for (let i = items.length - 1; i >= 1; i--) {
+      items[i].hidden = true;
+      hiddenCount += 1;
+      if (moreEl) moreEl.textContent = `+${hiddenCount}`;
+      if (row.scrollWidth <= maxW + 1) break;
+    }
+    if (items.length - hiddenCount <= 1) {
+      row.classList.add("is-single-tag");
+    }
+  });
+
+  scope.querySelectorAll(".short-tags-row").forEach((row) => {
+    const items = Array.from(row.querySelectorAll("[data-short-tag]"));
+    if (!items.length) return;
+
+    row.classList.remove("is-single-tag");
+    items.forEach((el) => { el.hidden = false; });
+
+    const maxW = row.clientWidth;
+    if (!maxW) return;
+    if (row.scrollWidth <= maxW + 1) {
+      if (items.length === 1) row.classList.add("is-single-tag");
+      return;
+    }
+
+    let visibleCount = items.length;
+    for (let i = items.length - 1; i >= 1; i--) {
+      items[i].hidden = true;
+      visibleCount -= 1;
+      if (row.scrollWidth <= maxW + 1) break;
+    }
+    if (visibleCount <= 1) {
+      row.classList.add("is-single-tag");
+    }
+  });
+}
+
 function getProductVariants(product) {
   if (!product) return [];
   if (Array.isArray(product.variants) && product.variants.length) {
@@ -271,6 +346,7 @@ const SAMPLE_DATA = {
       storeName: "Sàn Xanh Mall Demo",
       filters: ["biodegradable", "plant-based", "water-safe"],
       ecoReason: "Không hóa chất công nghiệp, dịu nhẹ da tay, mùi dứa tự nhiên.",
+      shortTags: ["Không hóa chất","Dịu nhẹ da tay","Mùi dứa tự nhiên"],
       plasticSavedGrams: 95,
       price: 68000,
       conventionalPrice: 52000,
@@ -296,6 +372,7 @@ const SAMPLE_DATA = {
       storeName: "Sàn Eco Demo",
       filters: ["biodegradable", "plant-based", "water-safe"],
       ecoReason: "Chiết xuất bồ hòn và acid hữu cơ dứa, an toàn cho đồ ăn dặm.",
+      shortTags: ["An toàn cho bé","Chiết xuất bồ hòn","Chuẩn Ecocert"],
       plasticSavedGrams: 85,
       price: 130000,
       conventionalPrice: 115000,
@@ -321,6 +398,7 @@ const SAMPLE_DATA = {
       storeName: "Sàn Xanh Mall Demo",
       filters: ["biodegradable", "water-safe"],
       ecoReason: "Khử mùi hôi, hạn chế đóng cặn, không dùng để rửa tay.",
+      shortTags: ["Dùng cho máy","Hạn chế đóng cặn","Khử mùi hôi"],
       plasticSavedGrams: 90,
       price: 165000,
       conventionalPrice: 155000,
@@ -345,6 +423,7 @@ const SAMPLE_DATA = {
       storeName: "Sàn Eco Demo",
       filters: ["biodegradable", "water-safe", "fair-price"],
       ecoReason: "Hỗ trợ làm khô nhanh và tăng độ bóng chén đĩa thủy tinh/sứ.",
+      shortTags: ["Khô nhanh","Sáng bóng ly sứ","Chuẩn Ecocert"],
       plasticSavedGrams: 75,
       price: 125000,
       conventionalPrice: 120000,
@@ -368,6 +447,7 @@ const SAMPLE_DATA = {
       storeName: "Sàn Xanh Mall Demo",
       filters: ["water-safe", "fair-price"],
       ecoReason: "Giảm độ cứng nước, ngăn cặn vôi bám trong máy rửa chén.",
+      shortTags: ["Ngăn cặn vôi","Làm mềm nước","Bảo vệ máy"],
       plasticSavedGrams: 110,
       price: 155000,
       conventionalPrice: 150000,
@@ -391,6 +471,7 @@ const SAMPLE_DATA = {
       storeName: "Sàn Thuần Tự Nhiên Demo",
       filters: ["biodegradable", "plant-based", "water-safe", "fair-price"],
       ecoReason: "97% gốc thực vật (với bản thảo mộc 750ml); không paraben, ít bọt.",
+      shortTags: ["Không paraben","Ít bọt dễ xả","97% thực vật"],
       plasticSavedGrams: 105,
       price: 62000,
       conventionalPrice: 58000,
@@ -420,6 +501,7 @@ const SAMPLE_DATA = {
       storeName: "Sàn Xanh Mall Demo",
       filters: ["biodegradable", "plant-based", "water-safe"],
       ecoReason: "Dịu nhẹ cho da nhạy cảm, quần áo em bé và đồ lụa.",
+      shortTags: ["Cho da nhạy cảm","An toàn đồ bé","Dùng được đồ lụa"],
       plasticSavedGrams: 190,
       price: 155000,
       conventionalPrice: 140000,
@@ -446,6 +528,7 @@ const SAMPLE_DATA = {
       storeName: "Sàn Thuần Tự Nhiên Demo",
       filters: ["biodegradable", "plant-based", "water-safe"],
       ecoReason: "Làm mềm vải và giữ màu quần áo bằng tinh dầu thiên nhiên.",
+      shortTags: ["Làm mềm vải","Giữ màu quần áo","Tinh dầu tự nhiên"],
       plasticSavedGrams: 180,
       price: 245000,
       conventionalPrice: 195000,
@@ -470,6 +553,7 @@ const SAMPLE_DATA = {
       storeName: "Sàn Eco Demo",
       filters: ["biodegradable", "plant-based", "water-safe", "fair-price"],
       ecoReason: "Khử mùi, hỗ trợ xua đuổi muỗi kiến bằng tinh dầu sả chanh/quế.",
+      shortTags: ["Xua muỗi kiến","Khử mùi tự nhiên","Tinh dầu sả quế"],
       plasticSavedGrams: 120,
       price: 98000,
       conventionalPrice: 88000,
@@ -496,6 +580,7 @@ const SAMPLE_DATA = {
       storeName: "Sàn Eco Demo",
       filters: ["biodegradable", "plant-based", "water-safe", "fair-price"],
       ecoReason: "100% enzyme lên men từ vỏ dứa, làm sạch bụi bẩn và tạp chất.",
+      shortTags: ["100% enzyme dứa","An toàn rau sống","Sạch bụi tạp chất"],
       plasticSavedGrams: 85,
       price: 55000,
       conventionalPrice: 52000,
@@ -520,6 +605,7 @@ const SAMPLE_DATA = {
       storeName: "Sàn Xanh Mall Demo",
       filters: ["biodegradable", "plant-based", "water-safe"],
       ecoReason: "Lau sạch bếp, bàn ăn, mặt kính và các bề mặt gia đình.",
+      shortTags: ["Lau bếp & kính","Tinh dầu tự nhiên","Đa bề mặt"],
       plasticSavedGrams: 80,
       price: 95000,
       conventionalPrice: 82000,
@@ -544,6 +630,7 @@ const SAMPLE_DATA = {
       storeName: "Sàn Thuần Tự Nhiên Demo",
       filters: ["biodegradable", "plant-based", "water-safe"],
       ecoReason: "Nước rửa tay hữu cơ dạng gel hương quýt dịu nhẹ. Lưu ý: Cần hồ sơ công bố mỹ phẩm hợp lệ khi kinh doanh thực tế.",
+      shortTags: ["Dịu nhẹ da tay","Hương quýt tươi","Dạng gel hữu cơ"],
       plasticSavedGrams: 65,
       price: 86000,
       conventionalPrice: 68000,
@@ -567,6 +654,7 @@ const SAMPLE_DATA = {
       storeName: "Sàn Thuần Tự Nhiên Demo",
       filters: ["biodegradable", "plant-based", "water-safe"],
       ecoReason: "Tạo bọt sẵn giúp tiết kiệm nước, phù hợp cho trẻ em.",
+      shortTags: ["Tạo bọt sẵn","Tiết kiệm nước","Dịu nhẹ cho bé"],
       plasticSavedGrams: 70,
       price: 87000,
       conventionalPrice: 72000,
@@ -590,6 +678,7 @@ const SAMPLE_DATA = {
       storeName: "Sàn Eco Demo",
       filters: ["biodegradable", "water-safe", "fair-price"],
       ecoReason: "Không mùi clo gắt, làm sạch cặn bẩn bằng enzyme sinh học.",
+      shortTags: ["Không mùi clo","Tinh dầu khuynh diệp","Sạch cặn enzyme"],
       plasticSavedGrams: 90,
       price: 75000,
       conventionalPrice: 65000,
@@ -616,6 +705,7 @@ const SAMPLE_DATA = {
       storeName: "Sàn Xanh Mall Demo",
       filters: ["biodegradable", "water-safe"],
       ecoReason: "Không chứa vi nhựa, phân hủy sinh học hoàn toàn theo chuẩn EU/Mỹ.",
+      shortTags: ["Không vi nhựa","Tự hủy hoàn toàn","Chuẩn EU/Mỹ"],
       plasticSavedGrams: 180,
       price: 89250,
       conventionalPrice: 68000,
@@ -641,6 +731,7 @@ const SAMPLE_DATA = {
       storeName: "Sàn Eco Demo",
       filters: ["biodegradable", "plant-based"],
       ecoReason: "Dùng sơ chế thực phẩm, vệ sinh nhà bếp.",
+      shortTags: ["Sơ chế thực phẩm","Tự hủy hoàn toàn","An toàn nhà bếp"],
       plasticSavedGrams: 130,
       price: 140250,
       conventionalPrice: 105000,
@@ -664,6 +755,7 @@ const SAMPLE_DATA = {
       storeName: "Sàn Xanh Mall Demo",
       filters: ["biodegradable", "plant-based"],
       ecoReason: "Bảo quản thực phẩm tươi sống trong tủ lạnh thay túi nhựa PE.",
+      shortTags: ["Bảo quản tủ lạnh","Thay túi PE","Thực phẩm tươi"],
       plasticSavedGrams: 115,
       price: 97750,
       conventionalPrice: 75000,
@@ -687,6 +779,7 @@ const SAMPLE_DATA = {
       storeName: "Sàn Eco Demo",
       filters: ["biodegradable", "water-safe"],
       ecoReason: "Màu xanh, chịu lực tốt, không để lại vi nhựa.",
+      shortTags: ["Chịu lực tốt","Không vi nhựa","Tiện đi chợ"],
       plasticSavedGrams: 160,
       price: 129200,
       conventionalPrice: 95000,
@@ -710,6 +803,7 @@ const SAMPLE_DATA = {
       storeName: "Sàn Xanh Mall Demo",
       filters: ["plastic-free", "biodegradable", "plant-based"],
       ecoReason: "Ép khuôn từ bã mía, thay thế đĩa xốp/nhựa dùng 1 lần.",
+      shortTags: ["100% sợi bã mía","Thay đĩa xốp","Dùng tiệc dã ngoại"],
       plasticSavedGrams: 220,
       price: 109650,
       conventionalPrice: 88000,
@@ -733,6 +827,7 @@ const SAMPLE_DATA = {
       storeName: "Sàn Eco Demo",
       filters: ["plastic-free", "biodegradable", "plant-based"],
       ecoReason: "Không tan trong nước nóng/lạnh; thùng 2.000 ống đạt 5.0/5 sao.",
+      shortTags: ["Chịu nóng lạnh","Không rã nước","Từ bã mía"],
       plasticSavedGrams: 95,
       price: 54180,
       conventionalPrice: 42000,
@@ -757,6 +852,7 @@ const SAMPLE_DATA = {
       storeName: "Sàn Thuần Tự Nhiên Demo",
       filters: ["plastic-free", "biodegradable", "plant-based"],
       ecoReason: "Tận dụng phụ phẩm bã cà phê, giữ form tốt khi ngâm nước.",
+      shortTags: ["Từ bã cà phê","Giữ form lâu","Không rã nước"],
       plasticSavedGrams: 95,
       price: 54180,
       conventionalPrice: 42000,
@@ -780,6 +876,7 @@ const SAMPLE_DATA = {
       storeName: "Sàn Thuần Tự Nhiên Demo",
       filters: ["plastic-free", "biodegradable", "plant-based"],
       ecoReason: "100% nguồn gốc thực vật tự nhiên, phù hợp đồ uống lạnh.",
+      shortTags: ["100% cỏ bàng","Đồ uống lạnh","Thuần tự nhiên"],
       plasticSavedGrams: 90,
       price: 59000,
       conventionalPrice: 45000,
@@ -803,6 +900,7 @@ const SAMPLE_DATA = {
       storeName: "Sàn Eco Demo",
       filters: ["plastic-free", "biodegradable", "plant-based"],
       ecoReason: "Thay thế bộ thìa dĩa nhựa dùng 1 lần khi mang đi/dã ngoại.",
+      shortTags: ["Từ bã cà phê","Tiện mang đi","Thay thìa nhựa"],
       plasticSavedGrams: 110,
       price: 75000,
       conventionalPrice: 55000,
@@ -826,6 +924,7 @@ const SAMPLE_DATA = {
       storeName: "Sàn Xanh Mall Demo",
       filters: ["biodegradable", "plant-based", "fair-price"],
       ecoReason: "Phân hủy sinh học trong 6–12 tháng ở điều kiện phù hợp.",
+      shortTags: ["Tự hủy 6–12 tháng","Giấy kraft / PLA","Thay ống nhựa"],
       plasticSavedGrams: 85,
       price: 54000,
       conventionalPrice: 48000,
@@ -853,6 +952,7 @@ const SAMPLE_DATA = {
       storeName: "Sàn Xanh Mall Demo",
       filters: ["plastic-free", "durable", "water-safe"],
       ecoReason: "Phiên bản Trắng đạt 4.9/5; phiên bản Đen đạt 5.0/5 sao.",
+      shortTags: ["Inox 304/316","Không BPA","Giữ nhiệt tốt"],
       plasticSavedGrams: 350,
       price: 216750,
       conventionalPrice: 190000,
@@ -877,6 +977,7 @@ const SAMPLE_DATA = {
       storeName: "Sàn Thuần Tự Nhiên Demo",
       filters: ["plastic-free", "biodegradable", "plant-based", "fair-price"],
       ecoReason: "Thấm hút, dễ tách dầu mỡ, phân hủy sinh học sau khi thải bỏ.",
+      shortTags: ["Dễ tách dầu mỡ","Không vi nhựa","Không tẩy trắng"],
       plasticSavedGrams: 70,
       price: 30000,
       conventionalPrice: 28000,
@@ -902,6 +1003,7 @@ const SAMPLE_DATA = {
       storeName: "Sàn Eco Demo",
       filters: ["plastic-free", "biodegradable", "fair-price"],
       ecoReason: "Cán tre tự nhiên, lông mềm êm nướu, giảm rác thải nhựa.",
+      shortTags: ["Cán tre FSC","Lông mềm êm nướu","Giảm rác nhựa"],
       plasticSavedGrams: 45,
       price: 35000,
       conventionalPrice: 32000,
@@ -924,6 +1026,7 @@ const SAMPLE_DATA = {
       storeName: "Sàn Thuần Tự Nhiên Demo",
       filters: ["plastic-free", "biodegradable", "fair-price"],
       ecoReason: "Lông mềm hỗ trợ làm sạch nướu nhạy cảm.",
+      shortTags: ["Lông than tre","Cho nướu nhạy cảm","Cán tre tự nhiên"],
       plasticSavedGrams: 50,
       price: 40000,
       conventionalPrice: 36000,
@@ -949,6 +1052,7 @@ const SAMPLE_DATA = {
       storeName: "Sàn Eco Demo",
       filters: ["plastic-free", "durable", "fair-price"],
       ecoReason: "Bền bỉ, tái sử dụng lâu dài cho đồ uống lạnh.",
+      shortTags: ["Inox 304 bền bỉ","Kèm cọ & túi","Tái dùng lâu dài"],
       plasticSavedGrams: 180,
       price: 59000,
       conventionalPrice: 55000,
@@ -972,6 +1076,7 @@ const SAMPLE_DATA = {
       storeName: "Sàn Thuần Tự Nhiên Demo",
       filters: ["plastic-free", "biodegradable", "plant-based", "fair-price"],
       ecoReason: "Rửa nước mát, tái sử dụng thay màng bọc thực phẩm nhựa.",
+      shortTags: ["Rửa nước tái dùng","Vải phủ sáp ong","Thay màng nhựa"],
       plasticSavedGrams: 120,
       price: 35000,
       conventionalPrice: 34000,
@@ -994,6 +1099,7 @@ const SAMPLE_DATA = {
       storeName: "Sàn Xanh Mall Demo",
       filters: ["durable", "fair-price"],
       ecoReason: "Sợi nhẹ, dễ gấp gọn mang theo khi đi siêu thị.",
+      shortTags: ["Nhẹ dễ gấp gọn","Tái dùng nhiều lần","Tiện đi siêu thị"],
       plasticSavedGrams: 240,
       price: 19000,
       conventionalPrice: 19000,
@@ -1022,6 +1128,7 @@ const SAMPLE_DATA = {
       storeName: "Sàn Thuần Tự Nhiên Demo",
       filters: ["plant-based", "water-safe", "fair-price"],
       ecoReason: "Làm sạch bụi bẩn, lớp trang điểm và hỗ trợ giảm dầu thừa.",
+      shortTags: ["Cho da dầu mụn","Giảm dầu thừa","Thuần chay PETA"],
       plasticSavedGrams: 80,
       price: 143000,
       conventionalPrice: 140000,
@@ -1047,6 +1154,7 @@ const SAMPLE_DATA = {
       storeName: "Sàn Thuần Tự Nhiên Demo",
       filters: ["plant-based", "water-safe", "fair-price"],
       ecoReason: "Phù hợp da thường đến da khô, không gây khô căng.",
+      shortTags: ["Không khô căng","Cho da khô","Thuần chay"],
       plasticSavedGrams: 75,
       price: 122000,
       conventionalPrice: 125000,
@@ -1070,6 +1178,7 @@ const SAMPLE_DATA = {
       storeName: "Sàn Eco Demo",
       filters: ["plant-based", "water-safe", "fair-price"],
       ecoReason: "Dịu nhẹ cho mọi loại da, có phiên bản túi châm thêm giảm rác nhựa.",
+      shortTags: ["Cho mọi loại da","Có túi Refill","Chiết xuất ô liu"],
       plasticSavedGrams: 135,
       price: 133000,
       conventionalPrice: 135000,
@@ -1094,6 +1203,7 @@ const SAMPLE_DATA = {
       storeName: "Sàn Xanh Mall Demo",
       filters: ["plastic-free", "plant-based", "water-safe"],
       ecoReason: "Làm sạch sâu lớp trang điểm, không để lại màng nhờn.",
+      shortTags: ["Làm sạch sâu","Không nhờn rít","Thuần chay"],
       plasticSavedGrams: 95,
       price: 216750,
       conventionalPrice: 205000,
@@ -1117,6 +1227,7 @@ const SAMPLE_DATA = {
       storeName: "Sàn Thuần Tự Nhiên Demo",
       filters: ["biodegradable", "plant-based", "water-safe"],
       ecoReason: "Làm sạch dịu nhẹ, không chứa xà phòng mạnh hay hạt vi nhựa.",
+      shortTags: ["Không xà phòng","Không vi nhựa","Giảm dầu mụn"],
       plasticSavedGrams: 85,
       price: 154000,
       conventionalPrice: 145000,
@@ -1141,6 +1252,7 @@ const SAMPLE_DATA = {
       storeName: "Sàn Thuần Tự Nhiên Demo",
       filters: ["biodegradable", "plant-based", "water-safe"],
       ecoReason: "Chiết xuất nghệ tự nhiên giúp làm sạch và hỗ trợ đều màu da.",
+      shortTags: ["Sáng đều màu da","Nghệ Hưng Yên","Thuần chay"],
       plasticSavedGrams: 85,
       price: 154000,
       conventionalPrice: 148000,
@@ -1165,6 +1277,7 @@ const SAMPLE_DATA = {
       storeName: "Sàn Eco Demo",
       filters: ["biodegradable", "plant-based", "water-safe", "fair-price"],
       ecoReason: "Bột hạt cà phê xay mịn phân hủy sinh học, thay hạt vi nhựa.",
+      shortTags: ["Hạt cà phê mịn","Không vi nhựa","Thuần chay"],
       plasticSavedGrams: 90,
       price: 105000,
       conventionalPrice: 105000,
@@ -1190,6 +1303,7 @@ const SAMPLE_DATA = {
       storeName: "Sàn Thuần Tự Nhiên Demo",
       filters: ["plant-based", "water-safe"],
       ecoReason: "Cân bằng độ pH, hỗ trợ kiềm dầu và làm dịu da mụn.",
+      shortTags: ["Không cồn","Kiềm dầu dịu mụn","Cân bằng pH"],
       plasticSavedGrams: 80,
       price: 154000,
       conventionalPrice: 145000,
@@ -1214,6 +1328,7 @@ const SAMPLE_DATA = {
       storeName: "Sàn Thuần Tự Nhiên Demo",
       filters: ["plant-based", "water-safe"],
       ecoReason: "Hỗ trợ làm sáng, cải thiện vết thâm và cấp ẩm nhẹ.",
+      shortTags: ["Hỗ trợ mờ thâm","Cấp ẩm dịu nhẹ","Sáng da"],
       plasticSavedGrams: 80,
       price: 154000,
       conventionalPrice: 145000,
@@ -1238,6 +1353,7 @@ const SAMPLE_DATA = {
       storeName: "Sàn Eco Demo",
       filters: ["plant-based", "water-safe"],
       ecoReason: "Cấp ẩm nhanh, làm dịu da sau khi rửa mặt.",
+      shortTags: ["Cấp ẩm nhanh","Làm dịu da","Hoa hồng hữu cơ"],
       plasticSavedGrams: 75,
       price: 195000,
       conventionalPrice: 185000,
@@ -1261,6 +1377,7 @@ const SAMPLE_DATA = {
       storeName: "Sàn Thuần Tự Nhiên Demo",
       filters: ["plastic-free", "plant-based", "water-safe"],
       ecoReason: "Kết hợp bí đao, rau má và tràm trà giúp thông thoáng lỗ chân lông.",
+      shortTags: ["Thoáng lỗ chân lông","Bí đao rau má","Giảm dầu mụn"],
       plasticSavedGrams: 110,
       price: 145000,
       conventionalPrice: 140000,
@@ -1284,6 +1401,7 @@ const SAMPLE_DATA = {
       storeName: "Sàn Xanh Mall Demo",
       filters: ["plastic-free", "plant-based", "water-safe", "fair-price"],
       ecoReason: "Làm sáng và cải thiện độ mịn màng của bề mặt da.",
+      shortTags: ["Sáng da mờ thâm","Không vi nhựa","Nghệ & yến mạch"],
       plasticSavedGrams: 110,
       price: 122000,
       conventionalPrice: 125000,
@@ -1307,6 +1425,7 @@ const SAMPLE_DATA = {
       storeName: "Sàn Thuần Tự Nhiên Demo",
       filters: ["plastic-free", "plant-based", "water-safe"],
       ecoReason: "Bổ sung độ ẩm chuyên sâu cho làn da khô, thiếu nước.",
+      shortTags: ["Cấp ẩm sâu","Cho da khô","Cánh hoa hồng"],
       plasticSavedGrams: 110,
       price: 145000,
       conventionalPrice: 140000,
@@ -1330,6 +1449,7 @@ const SAMPLE_DATA = {
       storeName: "Sàn Xanh Mall Demo",
       filters: ["plant-based", "water-safe"],
       ecoReason: "Hỗ trợ giảm bóng nhờn, làm dịu nốt mụn và mờ vết thâm.",
+      shortTags: ["Kiềm dầu thừa","Dịu mụn mờ thâm","Thuần chay"],
       plasticSavedGrams: 75,
       price: 239000,
       conventionalPrice: 230000,
@@ -1354,6 +1474,7 @@ const SAMPLE_DATA = {
       storeName: "Sàn Thuần Tự Nhiên Demo",
       filters: ["plant-based", "water-safe"],
       ecoReason: "Dưỡng sáng đều màu da bằng chiết xuất nghệ tự nhiên.",
+      shortTags: ["Sáng đều màu da","Mờ vết thâm","Chiết xuất nghệ"],
       plasticSavedGrams: 70,
       price: 256000,
       conventionalPrice: 250000,
@@ -1378,6 +1499,7 @@ const SAMPLE_DATA = {
       storeName: "Sàn Eco Demo",
       filters: ["plant-based", "water-safe", "fair-price"],
       ecoReason: "Kết cấu thạch mỏng nhẹ, thấm nhanh, không gây bí da.",
+      shortTags: ["Thấm nhanh","Không bí da","Kết cấu thạch"],
       plasticSavedGrams: 80,
       price: 154000,
       conventionalPrice: 155000,
@@ -1402,6 +1524,7 @@ const SAMPLE_DATA = {
       storeName: "Sàn Xanh Mall Demo",
       filters: ["plant-based", "water-safe"],
       ecoReason: "Bảo vệ phổ rộng SPF 50+ PA++++, công thức thuần chay.",
+      shortTags: ["SPF 50+ PA++++","Bảo vệ phổ rộng","Thuần chay"],
       plasticSavedGrams: 75,
       price: 346000,
       conventionalPrice: 330000,
@@ -1428,6 +1551,7 @@ const SAMPLE_DATA = {
       storeName: "Sàn Thuần Tự Nhiên Demo",
       filters: ["biodegradable", "plant-based", "water-safe"],
       ecoReason: "Không sulfate, làm sạch da đầu dịu nhẹ và giảm gãy rụng.",
+      shortTags: ["Không sulfate","Giảm gãy rụng","Tinh dầu bưởi"],
       plasticSavedGrams: 95,
       price: 184000,
       conventionalPrice: 170000,
@@ -1452,6 +1576,7 @@ const SAMPLE_DATA = {
       storeName: "Sàn Thuần Tự Nhiên Demo",
       filters: ["biodegradable", "plant-based", "water-safe", "fair-price"],
       ecoReason: "Làm mềm mượt sợi tóc, hỗ trợ phục hồi tóc khô xơ.",
+      shortTags: ["Mềm mượt tóc","Phục hồi khô xơ","Thuần chay"],
       plasticSavedGrams: 90,
       price: 138700,
       conventionalPrice: 140000,
@@ -1475,6 +1600,7 @@ const SAMPLE_DATA = {
       storeName: "Sàn Xanh Mall Demo",
       filters: ["plant-based", "water-safe"],
       ecoReason: "Không cồn, không paraben; giúp tóc chắc khỏe và bồng bềnh.",
+      shortTags: ["Không cồn paraben","Tóc chắc bồng bềnh","Tinh dầu bưởi"],
       plasticSavedGrams: 70,
       price: 165000,
       conventionalPrice: 155000,
@@ -1498,6 +1624,7 @@ const SAMPLE_DATA = {
       storeName: "Sàn Eco Demo",
       filters: ["plant-based", "water-safe", "fair-price"],
       ecoReason: "Chiết xuất tinh dầu thiên nhiên chăm sóc da đầu hằng ngày.",
+      shortTags: ["Dưỡng da đầu","Bưởi sả gừng","Tinh dầu tự nhiên"],
       plasticSavedGrams: 60,
       price: 60000,
       conventionalPrice: 65000,
@@ -1523,6 +1650,7 @@ const SAMPLE_DATA = {
       storeName: "Sàn Xanh Mall Demo",
       filters: ["biodegradable", "plant-based", "water-safe"],
       ecoReason: "Chuyển đổi hoàn toàn sang công thức thuần chay, cấp ẩm mịn da.",
+      shortTags: ["Cấp ẩm mịn da","100% thuần chay","Bơ hạt mỡ"],
       plasticSavedGrams: 95,
       price: 299000,
       conventionalPrice: 265000,
@@ -1546,6 +1674,7 @@ const SAMPLE_DATA = {
       storeName: "Sàn Thuần Tự Nhiên Demo",
       filters: ["biodegradable", "plant-based", "water-safe", "fair-price"],
       ecoReason: "Làm mịn da cơ thể bằng hạt cà phê tự nhiên, không vi nhựa.",
+      shortTags: ["Cà phê Đắk Lắk","Không vi nhựa","Mịn da cơ thể"],
       plasticSavedGrams: 115,
       price: 125000,
       conventionalPrice: 125000,
@@ -1569,6 +1698,7 @@ const SAMPLE_DATA = {
       storeName: "Sàn Eco Demo",
       filters: ["biodegradable", "plant-based", "water-safe", "fair-price"],
       ecoReason: "Hỗ trợ làm đều màu và mềm mại bề mặt da cơ thể.",
+      shortTags: ["Đường thốt nốt","Không vi nhựa","Đều màu mềm da"],
       plasticSavedGrams: 110,
       price: 130000,
       conventionalPrice: 130000,
@@ -1592,6 +1722,7 @@ const SAMPLE_DATA = {
       storeName: "Sàn Thuần Tự Nhiên Demo",
       filters: ["biodegradable", "plant-based", "fair-price"],
       ecoReason: "Không chứa sáp ong/thành phần động vật, làm mềm môi khô.",
+      shortTags: ["Không sáp ong","Làm mềm môi khô","100% thuần chay"],
       plasticSavedGrams: 35,
       price: 59000,
       conventionalPrice: 60000,

@@ -434,17 +434,6 @@ function openClaimModal(product, claimId) {
         </div>
       </div>
 
-      <section class="claim-section claim-section--ugc">
-        <h4 class="claim-section-title">Nội dung áp dụng cho sản phẩm này</h4>
-        <p class="claim-statement">${claim.statement}</p>
-        <div class="claim-subhead">Cách sản phẩm đáp ứng tiêu chí</div>
-        <ul class="claim-bullet-list">${initiativesHtml}</ul>
-        <div class="claim-issuer">
-          <span class="claim-issuer-avatar" aria-hidden="true">${product.storeName.charAt(0).toUpperCase()}</span>
-          <span>Cung cấp bởi <strong>${product.storeName}</strong></span>
-        </div>
-      </section>
-
       <section class="claim-section">
         <div class="claim-scheme-head">
           <div>
@@ -457,6 +446,18 @@ function openClaimModal(product, claimId) {
         <div class="claim-validity-row">
           <span>Hiệu lực / Chu kỳ rà soát:</span>
           <strong>${claim.scheme.validUntil}</strong>
+        </div>
+        ${typeof GreenClaims.renderOfficialLinksHtml === "function" ? GreenClaims.renderOfficialLinksHtml(claim) : ""}
+      </section>
+
+      <section class="claim-section claim-section--ugc">
+        <h4 class="claim-section-title">Nội dung áp dụng cho sản phẩm này</h4>
+        <p class="claim-statement">${claim.statement}</p>
+        <div class="claim-subhead">Cách sản phẩm đáp ứng tiêu chí</div>
+        <ul class="claim-bullet-list">${initiativesHtml}</ul>
+        <div class="claim-issuer">
+          <span class="claim-issuer-avatar" aria-hidden="true">${product.storeName.charAt(0).toUpperCase()}</span>
+          <span>Cung cấp bởi <strong>${product.storeName}</strong></span>
         </div>
       </section>
 
@@ -869,7 +870,9 @@ function renderProductPage() {
         <div class="product-grid pdp-related-grid">
           ${related.map((p) => {
             const rShortStore = p.storeName.replace(/\s*Demo$/i, "");
-            const rTags = p.filters.slice(0, 2);
+            const rAllGreenLabels = p.filters.map((f) => FILTER_LABELS[f] || f);
+            const rShortTags = typeof getProductShortTags === "function" ? getProductShortTags(p) : [];
+            const esc = typeof escapeCardHtml === "function" ? escapeCardHtml : (s) => String(s || "");
             const rCheapest = typeof getCheapestVariant === "function" ? getCheapestVariant(p) : null;
             const rDisplayPrice = rCheapest ? rCheapest.price : p.price;
             const rRating = typeof p.rating === "number"
@@ -887,8 +890,16 @@ function renderProductPage() {
                     <span class="card-sold">Đã bán ${formatSoldCount(p.soldCount)}</span>
                   </div>
                   <h3 class="product-name">${p.name}</h3>
-                  <div class="badge-row badge-row--clean">
-                    ${rTags.map((f) => `<span class="eco-badge">${FILTER_LABELS[f] || f}</span>`).join("")}
+                  <div class="card-tags-stack">
+                    <div class="badge-row badge-row--clean" title="${esc(rAllGreenLabels.join(" · "))}">
+                      ${p.filters.map((f) => `<span class="eco-badge" data-tag-item>${esc(FILTER_LABELS[f] || f)}</span>`).join("")}
+                      <span class="eco-badge eco-badge--more" data-tag-more hidden></span>
+                    </div>
+                    ${rShortTags.length ? `
+                      <div class="short-tags-row" title="${esc(rShortTags.join(" · "))}">
+                        ${rShortTags.map((tag) => `<span class="short-tag" data-short-tag>${esc(tag)}</span>`).join("")}
+                      </div>
+                    ` : ""}
                   </div>
                   ${rRating ? `<div class="card-meta-sub">${rRating}</div>` : ""}
                   <div class="price-row">
@@ -902,6 +913,22 @@ function renderProductPage() {
       </section>
     ` : ""}
   `;
+
+  if (typeof fitSingleLineTagRows === "function") {
+    const relatedGrid = document.querySelector(".pdp-related-grid");
+    if (relatedGrid) {
+      fitSingleLineTagRows(relatedGrid);
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => fitSingleLineTagRows(relatedGrid));
+      }
+      if (!window.__pdpTagFitResizeBound) {
+        window.__pdpTagFitResizeBound = true;
+        window.addEventListener("resize", () => {
+          fitSingleLineTagRows(document.querySelector(".pdp-related-grid"));
+        });
+      }
+    }
+  }
 
   bindProductEvents();
 }

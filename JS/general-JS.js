@@ -505,6 +505,7 @@ function getFilteredProducts() {
 
     const groupLabel = (CATEGORY_GROUP_LABELS[getCategoryGroup(p)] || "").toLowerCase();
     const sectionLabel = (CATEGORY_GROUP_LABELS[getCategorySection(p)] || "").toLowerCase();
+    const shortTags = typeof getProductShortTags === "function" ? getProductShortTags(p) : [];
     const matchQuery = !q ||
       p.name.toLowerCase().includes(q) ||
       p.ecoReason.toLowerCase().includes(q) ||
@@ -512,6 +513,7 @@ function getFilteredProducts() {
       groupLabel.includes(q) ||
       sectionLabel.includes(q) ||
       subCats.some((tag) => (SUBCATEGORY_LABELS[tag] || tag).toLowerCase().includes(q)) ||
+      shortTags.some((tag) => tag.toLowerCase().includes(q)) ||
       p.filters.some((f) => (FILTER_LABELS[f] || f).toLowerCase().includes(q));
     return matchStore && matchFilter && matchCategoryGroup && matchSubCategories && matchQuery;
   });
@@ -664,8 +666,14 @@ function renderProducts() {
     const compareText = diff <= 0
       ? "Bằng giá thường"
       : `+${formatVND(diff)}`;
-    const primaryTags = p.filters.slice(0, 2);
-    const extraTagCount = Math.max(0, p.filters.length - 2);
+    const orderedFilters = p.filters.slice().sort((a, b) => {
+      const aSel = state.selectedFilters.has(a) ? 0 : 1;
+      const bSel = state.selectedFilters.has(b) ? 0 : 1;
+      return aSel - bSel;
+    });
+    const allGreenLabels = orderedFilters.map((f) => FILTER_LABELS[f] || f);
+    const shortTags = typeof getProductShortTags === "function" ? getProductShortTags(p) : [];
+    const esc = typeof escapeCardHtml === "function" ? escapeCardHtml : (s) => String(s || "");
     const shortStore = p.storeName.replace(/\s*Demo$/i, "");
     const ratingHtml = typeof p.rating === "number"
       ? `<span class="card-rating" aria-label="Đánh giá ${p.rating.toFixed(1)} trên 5 lá"><img src="assets/Leaf-ratings/leaf.png" alt="" class="card-leaf-icon" aria-hidden="true" />${p.rating.toFixed(1)}</span>`
@@ -687,9 +695,16 @@ function renderProducts() {
           <span class="card-sold">Đã bán ${formatSoldCount(p.soldCount)}</span>
         </div>
         <h3 class="product-name">${p.name}</h3>
-        <div class="badge-row badge-row--clean">
-          ${primaryTags.map((f) => `<span class="eco-badge">${FILTER_LABELS[f] || f}</span>`).join("")}
-          ${extraTagCount > 0 ? `<span class="eco-badge eco-badge--more">+${extraTagCount}</span>` : ""}
+        <div class="card-tags-stack">
+          <div class="badge-row badge-row--clean" title="${esc(allGreenLabels.join(" · "))}">
+            ${orderedFilters.map((f) => `<span class="eco-badge" data-tag-item>${esc(FILTER_LABELS[f] || f)}</span>`).join("")}
+            <span class="eco-badge eco-badge--more" data-tag-more hidden></span>
+          </div>
+          ${shortTags.length ? `
+            <div class="short-tags-row" title="${esc(shortTags.join(" · "))}">
+              ${shortTags.map((tag) => `<span class="short-tag" data-short-tag>${esc(tag)}</span>`).join("")}
+            </div>
+          ` : ""}
         </div>
         ${ratingHtml ? `<div class="card-meta-sub">${ratingHtml}</div>` : ""}
         <div class="price-row">
@@ -701,6 +716,10 @@ function renderProducts() {
 
     grid.appendChild(card);
   });
+
+  if (typeof fitSingleLineTagRows === "function") {
+    fitSingleLineTagRows(grid);
+  }
 }
 
 function recordGreenChoice(product) {
@@ -1179,17 +1198,6 @@ function openClaimModal(product, claimId) {
         </div>
       </div>
 
-      <section class="claim-section claim-section--ugc">
-        <h4 class="claim-section-title">Nội dung áp dụng cho sản phẩm này</h4>
-        <p class="claim-statement">${claim.statement}</p>
-        <div class="claim-subhead">Cách sản phẩm đáp ứng tiêu chí</div>
-        <ul class="claim-bullet-list">${initiativesHtml}</ul>
-        <div class="claim-issuer">
-          <span class="claim-issuer-avatar" aria-hidden="true">${product.storeName.charAt(0).toUpperCase()}</span>
-          <span>Cung cấp bởi <strong>${product.storeName}</strong></span>
-        </div>
-      </section>
-
       <section class="claim-section">
         <div class="claim-scheme-head">
           <div>
@@ -1202,6 +1210,18 @@ function openClaimModal(product, claimId) {
         <div class="claim-validity-row">
           <span>Hiệu lực / Chu kỳ rà soát:</span>
           <strong>${claim.scheme.validUntil}</strong>
+        </div>
+        ${typeof GreenClaims.renderOfficialLinksHtml === "function" ? GreenClaims.renderOfficialLinksHtml(claim) : ""}
+      </section>
+
+      <section class="claim-section claim-section--ugc">
+        <h4 class="claim-section-title">Nội dung áp dụng cho sản phẩm này</h4>
+        <p class="claim-statement">${claim.statement}</p>
+        <div class="claim-subhead">Cách sản phẩm đáp ứng tiêu chí</div>
+        <ul class="claim-bullet-list">${initiativesHtml}</ul>
+        <div class="claim-issuer">
+          <span class="claim-issuer-avatar" aria-hidden="true">${product.storeName.charAt(0).toUpperCase()}</span>
+          <span>Cung cấp bởi <strong>${product.storeName}</strong></span>
         </div>
       </section>
 
@@ -1497,6 +1517,21 @@ renderStoreTabs();
 renderProducts();
 initCartUi();
 autoOpenDailyStorePopup();
+
+if (typeof fitSingleLineTagRows === "function") {
+  let tagFitRaf = 0;
+  const scheduleTagFit = () => {
+    if (tagFitRaf) cancelAnimationFrame(tagFitRaf);
+    tagFitRaf = requestAnimationFrame(() => {
+      tagFitRaf = 0;
+      fitSingleLineTagRows(document.getElementById("product-grid"));
+    });
+  };
+  window.addEventListener("resize", scheduleTagFit);
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(scheduleTagFit);
+  }
+}
 
  
 // 6. GIỎ HÀNG — thao tác trên thẻ sản phẩm, nút header, drawer mini cart

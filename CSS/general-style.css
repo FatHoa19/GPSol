@@ -1962,6 +1962,84 @@ button:active {
   color: var(--text);
 }
 
+.claim-official-links {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 8px;
+  margin-top: 2px;
+  border-top: 1px solid var(--border);
+}
+
+.claim-official-links-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.claim-official-links-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.claim-official-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 11px;
+  border-radius: 10px;
+  background: var(--primary-tint);
+  border: 1px solid #d5e5cd;
+  color: var(--primary-dark);
+  text-decoration: none;
+  transition: background 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+}
+
+.claim-official-link:hover {
+  background: var(--primary-light);
+  border-color: var(--primary-mid);
+  transform: translateY(-1px);
+}
+
+.claim-official-link:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.claim-official-link-main {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.claim-official-link-text {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--primary-dark);
+  line-height: 1.35;
+}
+
+.claim-official-link-host {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.claim-official-link-ico {
+  width: 15px;
+  height: 15px;
+  color: var(--primary);
+  flex-shrink: 0;
+}
+
 .claim-issuer {
   display: flex;
   align-items: center;
@@ -6145,6 +6223,31 @@ html[data-theme="mint"] .eco-badge {
   border-color: #c2e3e3;
 }
 
+html[data-theme="mint"] .short-tag {
+  background: #f4faf9;
+  color: #36524b;
+  border-color: #cde2df;
+}
+
+html[data-theme="mint"] .claim-official-link {
+  background: #e8f6f6;
+  border-color: #bde0de;
+  color: #1f5a4f;
+}
+
+html[data-theme="mint"] .claim-official-link:hover {
+  background: #d9f0ef;
+  border-color: #55a99c;
+}
+
+html[data-theme="mint"] .claim-official-link-text {
+  color: #1f5a4f;
+}
+
+html[data-theme="mint"] .claim-official-link-ico {
+  color: #286e5c;
+}
+
 html[data-theme="mint"] .btn-impact {
   border-color: #b7dfdf;
 }
@@ -7060,21 +7163,78 @@ html[data-theme="mint"] .claim-issuer-avatar {
   min-height: 43px;
 }
 
-.badge-row--clean {
+.card-tags-stack {
+  display: flex;
+  flex-direction: column;
   gap: 5px;
   margin-top: 2px;
+  min-width: 0;
+}
+
+.badge-row--clean {
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 4px;
+  margin-top: 0;
+  min-width: 0;
+  overflow: hidden;
 }
 
 .badge-row--clean .eco-badge {
-  font-size: var(--text-xs);
+  font-size: 11px;
   font-weight: 500;
-  padding: 3px 9px;
+  line-height: 1.25;
+  padding: 2px 7px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.badge-row--clean.is-single-tag .eco-badge:first-child {
+  flex-shrink: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .eco-badge--more {
   background: var(--surface-soft);
   color: var(--muted);
   border-color: var(--border);
+}
+
+.badge-row--clean .eco-badge--more {
+  flex-shrink: 0;
+  padding: 2px 6px;
+}
+
+.short-tags-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 4px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.short-tag {
+  display: inline-block;
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 1.25;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: var(--surface-soft);
+  color: var(--text-soft);
+  border: 1px solid var(--border-strong);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.short-tags-row.is-single-tag .short-tag:first-child {
+  flex-shrink: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .shop-main .price-row {
